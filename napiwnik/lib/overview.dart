@@ -94,6 +94,12 @@ class PeriodStats {
   final int salesTotal;
   final int salesTipsGross;
 
+  /// Napiwki netto i liczba wpisów, które liczą się do stawki godzinowej: wpisy połączone z już
+  /// rozpoczętą zmianą oraz wpisy samodzielne z godzinami. Null (stare wywołania) oznacza „wszystkie
+  /// wpisy okresu” ([tipsNet] i [tipCount]).
+  final int? rateTipsNet;
+  final int? rateTipCount;
+
   const PeriodStats({
     required this.tipsNet,
     required this.tipsGross,
@@ -106,13 +112,19 @@ class PeriodStats {
     this.remainingWages = 0,
     this.salesTotal = 0,
     this.salesTipsGross = 0,
+    this.rateTipsNet,
+    this.rateTipCount,
   });
 
   int get total => wages + tipsNet;
 
-  /// Napiwki netto na godzinę (grosze) albo null, gdy brak godzin lub wpisów.
-  int? get tipsPerHour =>
-      (workedMin > 0 && tipCount > 0) ? (tipsNet * 60 / workedMin).round() : null;
+  /// Napiwki netto na godzinę (grosze) albo null, gdy brak godzin lub kwalifikujących się wpisów.
+  /// Licznik to tylko wpisy kwalifikujące się ([rateTipsNet]), mianownik to [workedMin].
+  int? get tipsPerHour {
+    final net = rateTipsNet ?? tipsNet;
+    final count = rateTipCount ?? tipCount;
+    return (workedMin > 0 && count > 0) ? (net * 60 / workedMin).round() : null;
+  }
 
   /// Napiwki jako procent utargu (tylko wpisy z utargiem) albo null.
   double? get tipsPercent => salesTotal > 0 ? salesTipsGross * 100 / salesTotal : null;
@@ -168,6 +180,10 @@ int _pay(int rate, int minutes) => (rate * minutes / 60).round();
 /// Podsumowanie okresu. Godziny liczą się raz: ze zmian z grafiku, a z wpisów napiwków tylko
 /// z tych, które nie są połączone z żadną zmianą. Zmiana należy do okresu dniem rozpoczęcia.
 /// [rates] to stawki godzinowe miejsc pracy (id -> grosze za godzinę).
+///
+/// Do stawki godzinowej (napiwki na godzinę) liczą się tylko wpisy połączone z już rozpoczętą
+/// zmianą oraz wpisy samodzielne z godzinami; wpisy samodzielne bez godzin i wpisy połączone ze
+/// zmianą jeszcze niezaczętą zostają w sumie napiwków netto, ale nie w tej stawce.
 PeriodStats computePeriodStats({
   required BillingPeriod period,
   required List<Shift> shifts,
@@ -176,6 +192,10 @@ PeriodStats computePeriodStats({
   required DateTime now,
 }) {
   final linked = <int>{for (final s in shifts) if (s.tipId != null) s.tipId!};
+  final started = <int>{
+    for (final s in shifts)
+      if (s.tipId != null && elapsedMin(s, now) > 0) s.tipId!,
+  };
   var worked = 0;
   var remaining = 0;
   var wages = 0;
@@ -196,6 +216,8 @@ PeriodStats computePeriodStats({
   var tipCount = 0;
   var salesTotal = 0;
   var salesGross = 0;
+  var rateNet = 0;
+  var rateCount = 0;
   for (final t in tips) {
     if (!period.contains(t.date)) continue;
     tipCount++;
@@ -207,12 +229,21 @@ PeriodStats computePeriodStats({
       salesGross += t.gross;
     }
     final id = t.id;
-    if (id != null && linked.contains(id)) continue; // godziny policzone ze zmiany
+    if (id != null && linked.contains(id)) {
+      // godziny policzone ze zmiany; do stawki godzinowej tylko, gdy zmiana już się zaczęła
+      if (started.contains(id)) {
+        rateNet += t.net;
+        rateCount++;
+      }
+      continue;
+    }
     final h = t.hours;
     if (h != null && h > 0) {
       final m = (h * 60).round();
       worked += m;
       wages += _pay(rates[t.workplaceId] ?? 0, m);
+      rateNet += t.net;
+      rateCount++;
     }
   }
   return PeriodStats(
@@ -227,6 +258,8 @@ PeriodStats computePeriodStats({
     remainingWages: remainingWages,
     salesTotal: salesTotal,
     salesTipsGross: salesGross,
+    rateTipsNet: rateNet,
+    rateTipCount: rateCount,
   );
 }
 
