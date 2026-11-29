@@ -4,6 +4,8 @@ import 'package:intl/intl.dart';
 
 import '../buckets.dart';
 import '../dates.dart';
+import '../hourly.dart';
+import '../hourly_view.dart';
 import '../models.dart';
 import '../period.dart';
 import '../store.dart';
@@ -39,6 +41,22 @@ class _StatsScreenState extends State<StatsScreen> {
         return !t.date.isBefore(addMonths(monthStart(today), -11));
       case StatsRange.all:
         return true;
+    }
+  }
+
+  /// Okno dat zakresu (te same granice co [_inRange]; bez górnej granicy dla 7 dni, roku i całości)
+  /// dla wskaźnika „napiwki na godzinę”.
+  BillingPeriod _window(DateTime today, BillingPeriod period) {
+    final far = DateTime(9999, 12, 31);
+    switch (_range) {
+      case StatsRange.week:
+        return BillingPeriod(addDays(today, -6), far);
+      case StatsRange.period:
+        return period;
+      case StatsRange.year:
+        return BillingPeriod(addMonths(monthStart(today), -11), far);
+      case StatsRange.all:
+        return BillingPeriod(DateTime(1970), far);
     }
   }
 
@@ -106,7 +124,11 @@ class _StatsScreenState extends State<StatsScreen> {
                   child: Text('Brak wpisów w tym okresie.', textAlign: TextAlign.center),
                 )
               else ...[
-                _Summary(tips: tips),
+                _Summary(
+                  tips: tips,
+                  window: _window(today, period),
+                  windowName: _range == StatsRange.period ? 'okres' : 'zakres',
+                ),
                 const SizedBox(height: 12),
                 _TimeChart(tips: tips, range: _range, today: today, period: period),
                 const SizedBox(height: 12),
@@ -128,25 +150,43 @@ class _StatsScreenState extends State<StatsScreen> {
 
 class _Summary extends StatelessWidget {
   final List<Tip> tips;
-  const _Summary({required this.tips});
+
+  /// Okno dat zakresu i jego nazwa w etykiecie („okres” albo „zakres”).
+  final BillingPeriod window;
+  final String windowName;
+  const _Summary({required this.tips, required this.window, required this.windowName});
 
   @override
   Widget build(BuildContext context) {
     final total = tips.fold<int>(0, (s, t) => s + t.net);
     final avg = (total / tips.length).round();
-    final withHours = tips.where((t) => t.hours != null && t.hours! > 0).toList();
-    final hrs = withHours.fold<double>(0, (s, t) => s + t.hours!);
-    final netH = withHours.fold<int>(0, (s, t) => s + t.net);
+    // Wskaźnik godzinowy jest liczony wspólnie z Dashboardem (zmiany + wpisy), z pełnej listy wpisów:
+    // para zmiana + wpis należy do zakresu datą zmiany.
+    final hourly = hourlyResult(
+      mode: store.tipsPerHourMode,
+      period: window,
+      shifts: store.visibleShifts,
+      tips: store.visible,
+      now: DateTime.now(),
+    );
+    final hourlyNote = hourlyCaptionLines(store.tipsPerHourMode, hourly, window: windowName)
+        .skip(1)
+        .join('\n');
     final best = tips.reduce((a, b) => a.net >= b.net ? a : b);
     final out = tips.fold<int>(0, (s, t) => s + t.tipOut);
 
-    Widget cell(String label, String value) => Expanded(
+    Widget cell(String label, String value, {String? note}) => Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(label, style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant)),
               const SizedBox(height: 2),
               Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, fontFeatures: tabular)),
+              if (note != null && note.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Text(note, style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                ),
             ],
           ),
         );
@@ -159,9 +199,13 @@ class _Summary extends StatelessWidget {
             cell('Liczba zmian', '${tips.length}'),
           ]),
           const SizedBox(height: 14),
-          Row(children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             cell('Średnio na zmianę', fmtMoney(avg)),
-            cell('Średnio na godzinę', hrs > 0 ? fmtMoney((netH / hrs).round()) : 'brak godzin'),
+            cell(
+              hourlyLabel(store.tipsPerHourMode, window: windowName),
+              hourlyValueText(hourly),
+              note: hourlyNote,
+            ),
           ]),
           const SizedBox(height: 14),
           Row(children: [
