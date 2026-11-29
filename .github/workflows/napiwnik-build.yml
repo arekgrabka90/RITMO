@@ -2,7 +2,10 @@ name: Napiwnik APK
 
 on:
   push:
-    branches: [napiwnik-flutter]
+    branches:
+      - napiwnik-flutter
+      - ritmo-develop
+      - 'm0-*'
     paths:
       - "napiwnik/**"
       - ".github/workflows/napiwnik-build.yml"
