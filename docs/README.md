@@ -11,6 +11,7 @@ GitHub jest jedynym źródłem prawdy. Dokumentacja v1.3 czeka na formalne zatwi
 | **Kanoniczny** (jedyne źródło wymagań produktowych) | RITMO v1.3: Product Specification | [`product/RITMO_Product_Specification.md`](product/RITMO_Product_Specification.md) |
 | **Techniczny** (stan zweryfikowany, rekomendacje, decyzje techniczne) | RITMO v1.3: Architecture & Technical Decisions | [`architecture/RITMO_Architecture_Technical_Decisions.md`](architecture/RITMO_Architecture_Technical_Decisions.md) |
 | **Wykonawczy** (Etapy 1–3: plan, testy, kryteria `E1-K`, `E2-K`, `E3-K`, NEXT STEP) | RITMO v1.3: Etapy 1–3, specyfikacja szczegółowa | [`development/RITMO_Stages_1-3.md`](development/RITMO_Stages_1-3.md) |
+| **Status** (dokument żywy: statusy pakietów M0, dowody, ograniczenia) | RITMO: status M0 | [`development/RITMO_M0_Status.md`](development/RITMO_M0_Status.md) |
 | **Historyczny** (zmiany v1.2 → v1.3, funkcje odłożone) | RITMO v1.3: Changelog v1.2 → v1.3 | [`history/RITMO_Changelog_v1.2-v1.3.md`](history/RITMO_Changelog_v1.2-v1.3.md) |
 | **Historyczny** (referencja dla funkcji świadomie odłożonych, nie obowiązuje) | RITMO Professional: koncepcja produktu v1.2 | [`history/RITMO_v1.2_Original_Concept.md`](history/RITMO_v1.2_Original_Concept.md) |
 | **Historyczny** (poprzedni opis koncepcji 0.0.1: Kotlin, Compose, Room) | README sprzed v1.3 | [`history/RITMO_README_0.0.1_Kotlin_concept.md`](history/RITMO_README_0.0.1_Kotlin_concept.md) |
@@ -29,4 +30,4 @@ Aplikacja znajduje się w katalogu `napiwnik/` (Flutter, sqflite). Jej nazwa wy�
 
 ## Następny krok
 
-Sekcja „NEXT STEP: START DEVELOPMENT” w dokumencie Etapy 1–3: najpierw E1-AUDIT (dokończenie audytu, tylko odczyt), potem M0-A „Jedno źródło godzin i etykiety”.
+Bieżący stan implementacji i następny krok opisuje [`development/RITMO_M0_Status.md`](development/RITMO_M0_Status.md). Sekcja „NEXT STEP: START DEVELOPMENT” w dokumencie Etapy 1–3 opisuje start rozwoju i pozostaje bez zmian (zamrożona baza).
