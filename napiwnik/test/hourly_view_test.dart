@@ -28,16 +28,16 @@ void main() {
     );
   });
 
-  test('wartość: brak wpisu to myślnik, potwierdzone zero to zero', () {
+  test('wartość: brak wpisu to myślnik, potwierdzone zero to zero (zawsze netto)', () {
     expect(hourlyValueText(res()), '—');
-    expect(hourlyValueText(res(perHour: 0)), '${fmtMoney(0)}/h');
-    expect(hourlyValueText(res(perHour: 1800)), '${fmtMoney(1800)}/h');
+    expect(hourlyValueText(res(perHour: 0)), '${fmtMoney(0)}/h netto');
+    expect(hourlyValueText(res(perHour: 1800)), '${fmtMoney(1800)}/h netto');
   });
 
   test('wartość: oznaczenie, gdy w wyniku jest zmiana bieżąca', () {
     expect(
       hourlyValueText(res(perHour: 1800, current: true)),
-      '${fmtMoney(1800)}/h (z bieżącą zmianą)',
+      '${fmtMoney(1800)}/h netto (z bieżącą zmianą)',
     );
   });
 
@@ -47,7 +47,7 @@ void main() {
       res(perHour: 1286, counted: 2, without: 1),
     );
     expect(lines, [
-      'Średnio na godzinę – okres: ${fmtMoney(1286)}/h',
+      'Średnio na godzinę – okres: ${fmtMoney(1286)}/h netto',
       'zmiany bez wpisu: 1',
     ]);
   });
@@ -58,7 +58,7 @@ void main() {
       res(perHour: 1800, counted: 2, without: 1),
     );
     expect(lines, [
-      'Średnio na godzinę – zmiany z wpisem: ${fmtMoney(1800)}/h',
+      'Średnio na godzinę – zmiany z wpisem: ${fmtMoney(1800)}/h netto',
       'uwzględnione zmiany: 2',
       'zmiany bez wpisu: 1',
     ]);
@@ -75,9 +75,12 @@ void main() {
     );
   });
 
-  test('wynik zmiany: oznaczenie zmiany bieżącej', () {
-    expect(shiftRateText(const ShiftRate(2000, current: false)), '${fmtMoney(2000)}/h');
-    expect(shiftRateText(const ShiftRate(3000, current: true)), '${fmtMoney(3000)}/h (bieżąca)');
-    expect(shiftRateText(const ShiftRate(0, current: false)), '${fmtMoney(0)}/h');
+  test('wynik zmiany: netto i oznaczenie zmiany bieżącej', () {
+    expect(shiftRateText(const ShiftRate(2000, current: false)), '${fmtMoney(2000)}/h netto');
+    expect(
+      shiftRateText(const ShiftRate(3000, current: true)),
+      '${fmtMoney(3000)}/h netto (bieżąca)',
+    );
+    expect(shiftRateText(const ShiftRate(0, current: false)), '${fmtMoney(0)}/h netto');
   });
 }

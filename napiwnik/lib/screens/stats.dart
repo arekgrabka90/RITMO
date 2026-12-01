@@ -6,6 +6,7 @@ import '../buckets.dart';
 import '../dates.dart';
 import '../hourly.dart';
 import '../hourly_view.dart';
+import '../labels.dart';
 import '../models.dart';
 import '../period.dart';
 import '../store.dart';
@@ -200,7 +201,7 @@ class _Summary extends StatelessWidget {
           ]),
           const SizedBox(height: 14),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            cell('Średnio na zmianę', fmtMoney(avg)),
+            cell(statsAvgPerShiftLabel, fmtMoney(avg)),
             cell(
               hourlyLabel(store.tipsPerHourMode, window: windowName),
               hourlyValueText(hourly),
@@ -209,7 +210,7 @@ class _Summary extends StatelessWidget {
           ]),
           const SizedBox(height: 14),
           Row(children: [
-            cell('Najlepsza zmiana', '${fmtMoney(best.net)} (${DateFormat('d.MM', 'pl').format(best.date)})'),
+            cell(statsBestShiftLabel, '${fmtMoney(best.net)} (${DateFormat('d.MM', 'pl').format(best.date)})'),
             cell('Suma odliczeń', fmtMoney(out)),
           ]),
         ],
@@ -348,7 +349,7 @@ class _WeekdayChart extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Średnio na zmianę wg dnia tygodnia', style: TextStyle(fontWeight: FontWeight.w700)),
+          const Text(statsWeekdayChartTitle, style: TextStyle(fontWeight: FontWeight.w700)),
           const SizedBox(height: 16),
           SizedBox(height: 150, child: BarChart(_barData(context, b, width: 20, color: kBrass))),
         ],
@@ -411,7 +412,7 @@ class _ByWorkplace extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Wg miejsca pracy', style: TextStyle(fontWeight: FontWeight.w700)),
+          const Text(statsByWorkplaceTitle, style: TextStyle(fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
           for (final e in entries)
             Padding(

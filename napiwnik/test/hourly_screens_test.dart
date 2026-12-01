@@ -74,20 +74,23 @@ void main() {
   });
 
   group('Dashboard', () {
-    testWidgets('tryb okresowy: etykieta, wartość i zmiany bez wpisu', (tester) async {
+    testWidgets('tryb okresowy: etykieta, wartość netto i zmiany bez wpisu', (tester) async {
       if (_tooEarly()) return;
       await _pump(tester, const DashboardScreen());
-      expect(find.textContaining('Średnio na godzinę – okres: ${fmtMoney(_periodRate)}/h'), findsOneWidget);
+      expect(
+        find.textContaining('Średnio na godzinę – okres: ${fmtMoney(_periodRate)}/h netto'),
+        findsOneWidget,
+      );
       expect(find.textContaining('zmiany bez wpisu: 1'), findsOneWidget);
       expect(find.textContaining('uwzględnione zmiany'), findsNothing);
     });
 
-    testWidgets('tryb „Na zmianę”: etykieta, wartość i liczba uwzględnionych zmian', (tester) async {
+    testWidgets('tryb „Na zmianę”: etykieta, wartość netto i liczba uwzględnionych zmian', (tester) async {
       if (_tooEarly()) return;
       await _pump(tester, const DashboardScreen());
       await _setMode(tester, TipsPerHourMode.shift);
       expect(
-        find.textContaining('Średnio na godzinę – zmiany z wpisem: ${fmtMoney(_shiftRate)}/h'),
+        find.textContaining('Średnio na godzinę – zmiany z wpisem: ${fmtMoney(_shiftRate)}/h netto'),
         findsOneWidget,
       );
       expect(find.textContaining('uwzględnione zmiany: 1'), findsOneWidget);
@@ -99,10 +102,13 @@ void main() {
     testWidgets('tryb okresowy i tryb „Na zmianę”', (tester) async {
       if (_tooEarly()) return;
       await _pump(tester, const PeriodDetailsScreen());
-      expect(find.textContaining('Średnio na godzinę – okres: ${fmtMoney(_periodRate)}/h'), findsOneWidget);
+      expect(
+        find.textContaining('Średnio na godzinę – okres: ${fmtMoney(_periodRate)}/h netto'),
+        findsOneWidget,
+      );
       await _setMode(tester, TipsPerHourMode.shift);
       expect(
-        find.textContaining('Średnio na godzinę – zmiany z wpisem: ${fmtMoney(_shiftRate)}/h'),
+        find.textContaining('Średnio na godzinę – zmiany z wpisem: ${fmtMoney(_shiftRate)}/h netto'),
         findsOneWidget,
       );
       expect(find.textContaining('uwzględnione zmiany: 1'), findsOneWidget);
@@ -114,13 +120,13 @@ void main() {
       if (_tooEarly()) return;
       await _pump(tester, const StatsScreen());
       expect(find.text('Średnio na godzinę – okres'), findsOneWidget);
-      expect(find.text('${fmtMoney(_periodRate)}/h'), findsOneWidget);
+      expect(find.text('${fmtMoney(_periodRate)}/h netto'), findsOneWidget);
 
       await tester.tap(find.text('Całość'));
       await tester.pump();
       expect(find.text('Średnio na godzinę – zakres'), findsOneWidget);
       expect(find.text('Średnio na godzinę – okres'), findsNothing);
-      expect(find.text('${fmtMoney(_periodRate)}/h'), findsOneWidget);
+      expect(find.text('${fmtMoney(_periodRate)}/h netto'), findsOneWidget);
     });
 
     testWidgets('tryb „Na zmianę”: etykieta i wartość z wpisów zmian', (tester) async {
@@ -128,14 +134,15 @@ void main() {
       await _pump(tester, const StatsScreen());
       await _setMode(tester, TipsPerHourMode.shift);
       expect(find.text('Średnio na godzinę – zmiany z wpisem'), findsOneWidget);
-      expect(find.text('${fmtMoney(_shiftRate)}/h'), findsOneWidget);
+      expect(find.text('${fmtMoney(_shiftRate)}/h netto'), findsOneWidget);
     });
   });
 
   group('Grafik', () {
-    testWidgets('kafelek zmiany pokazuje jej indywidualny wynik, niezależnie od trybu', (tester) async {
+    testWidgets('kafelek zmiany pokazuje jej indywidualny wynik netto, niezależnie od trybu', (tester) async {
       if (_tooEarly()) return;
-      final expected = 'Napiwki wpisane: netto ${fmtMoney(600)} · ${fmtMoney(_shiftRate)}/h';
+      final expected =
+          'Napiwki wpisane: netto ${fmtMoney(600)} · ${fmtMoney(_shiftRate)}/h netto';
       await _pump(tester, const ScheduleScreen());
       expect(find.text(expected), findsOneWidget);
       await _setMode(tester, TipsPerHourMode.shift);
