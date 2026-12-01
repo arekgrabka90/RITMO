@@ -1,6 +1,6 @@
 # RITMO: status M0 (dokument żywy)
 
-*Stan na 30.11.2026 · gałąź `m0-a1` (PR #1 otwarty, nie scalony) · kod aplikacji do commita `c2372b8`*
+*Stan na 1.12.2026 · gałąź `m0-a1` (PR #1 otwarty, nie scalony) · kod aplikacji do commita `c2372b8`*
 
 To dokument roboczy, który śledzi realizację pakietów M0. Nie zmienia zamrożonej bazy v1.3 (Product Specification, Architecture, Etapy 1–3). Statusy pakietów: **In code → Tests passed → Accepted**. „Tests passed” wymaga dowodu z uruchomienia GitHub Actions, a „Accepted” akceptacji właściciela na urządzeniu, nie samego zielonego CI.
 
@@ -10,22 +10,39 @@ To dokument roboczy, który śledzi realizację pakietów M0. Nie zmienia zamro�
 | --- | --- | --- | --- |
 | **M0-A1** logika wskaźnika „na godzinę” i testy | Accepted | Accepted | Accepted |
 | **M0-A2** ustawienie trybu, UI, testy Store i widżetów | Accepted | Accepted | Accepted |
-| **M0-A3** etykiety brutto i netto ([`RITMO_M0A3_Labels.md`](RITMO_M0A3_Labels.md)): zakres zatwierdzony, implementacja nie zatwierdzona | nie rozpoczęto | nie rozpoczęto | nie rozpoczęto |
-| M0-B, część restore ([`RITMO_D14_Safe_Restore.md`](RITMO_D14_Safe_Restore.md)): **D14 = A Accepted**, implementacja nie zatwierdzona | nie rozpoczęto | nie rozpoczęto | nie rozpoczęto |
+| **M0-A3** etykiety brutto i netto ([`RITMO_M0A3_Labels.md`](RITMO_M0A3_Labels.md)): zakres zatwierdzony, w planie jako 1., **czeka na zgodę na start** | nie rozpoczęto | nie rozpoczęto | nie rozpoczęto |
+| M0-B, część restore ([`RITMO_D14_Safe_Restore.md`](RITMO_D14_Safe_Restore.md)): **D14 = A Accepted** (z stanem awaryjnym), w planie jako 4., czeka na zgodę na start | nie rozpoczęto | nie rozpoczęto | nie rozpoczęto |
 | M0-B, część `await` w setterach ustawień: zakres nie zatwierdzony | nie rozpoczęto | nie rozpoczęto | nie rozpoczęto |
-| M0-C obsługa `payOffset` (kontrolka, `Store.daysToPay` w Dashboardzie): zakres nie zatwierdzony | nie rozpoczęto | nie rozpoczęto | nie rozpoczęto |
-| M0-D usunięcie duplikatu `home.dart` / `shared.dart`: zakres nie zatwierdzony | nie rozpoczęto | nie rozpoczęto | nie rozpoczęto |
-| M0-E testy bazy i migracji (`sqflite_common_ffi`), fikstury `calc_version = 1`: zakres nie zatwierdzony | nie rozpoczęto | nie rozpoczęto | nie rozpoczęto |
+| M0-C obsługa `payOffset` (kontrolka, `Store.daysToPay` w Dashboardzie): w planie jako 5., zakres nie zatwierdzony | nie rozpoczęto | nie rozpoczęto | nie rozpoczęto |
+| M0-D usunięcie duplikatu `home.dart` / `shared.dart`: w planie jako 2., zakres nie zatwierdzony | nie rozpoczęto | nie rozpoczęto | nie rozpoczęto |
+| M0-E testy bazy i migracji (`sqflite_common_ffi`), fikstury `calc_version = 1`: w planie jako 3., zakres nie zatwierdzony | nie rozpoczęto | nie rozpoczęto | nie rozpoczęto |
 
-Podział B–E pochodzi z propozycji w raporcie E1-AUDIT i **nie jest zatwierdzony** (poza decyzją D14 i zakresem A3 poniżej). Zamknięcie Etapu 1 i errata do v1.3 pozostają nierozstrzygnięte (decyzja właściciela).
+Podział B–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejność jako plan (patrz niżej) oraz zakres M0-A3 i D14. Zakres pozostałych pakietów (D, E, `await` w setterach, C), zamknięcie Etapu 1 i errata do v1.3 pozostają nierozstrzygnięte (decyzja właściciela).
+
+## Plan kolejności M0 (zatwierdzony jako plan 1.12.2026)
+
+1. **M0-A3** (etykiety): domyka wymagania etykiet.
+2. **M0-D** (duplikat `TipTile` i pomocników): usuwa duplikację przed dalszymi zmianami.
+3. **M0-E** (testy bazy i migracji, `sqflite_common_ffi`, fikstury `calc_version = 1`): przygotowuje testy przed restore.
+4. **M0-B** (restore wg D14 i pozostałe zmiany setterów).
+5. **M0-C** (`payOffset`): osobny pakiet funkcjonalny.
+
+**Zatwierdzenie kolejności nie jest pozwoleniem na rozpoczęcie wszystkich pakietów.** Start każdego pakietu wymaga osobnej zgody właściciela. Aktualnie nic nie jest rozpoczęte, czekamy na zgodę na start M0-A3.
 
 ## Decyzje właściciela z 30.11.2026 (po zamknięciu M0-A2)
 
 - M0-A1 i M0-A2: Accepted. Commity `b401b74` (poprawka `Panel`) i `c2372b8` (workflow APK) zostają w PR #1, bez revertów. Dokumentacja M0-A2 (`abdc1c4`) zaakceptowana. PR #1 pozostaje otwarty i nie jest scalany.
-- **Roadmapowy M0-A nie jest zamknięty jako w pełni zgodny z specyfikacją** do czasu wykonania M0-A3 (etykiety brutto i netto).
+- **Roadmapowy M0-A nie jest zamknięty jako w pełni zgodny ze specyfikacją** do czasu wykonania M0-A3 (etykiety brutto i netto).
 - **M0-A3:** zatwierdzony zakres L1, L2, L3, L5. L4 (brutto, odliczenie i netto w `TipTile` i formularzu) odrzucone na tym etapie. CSV, JSON, schemat i wzory bez zmian. Obie kopie `TipTile`, bez zależności od M0-D.
-- **D14 = A: Accepted**, zgodnie z Architecture §6a, z warunkami: wycofanie także po zatwierdzeniu transakcji SQLite, brak usuwania flagi i plików przy nieudanym wycofaniu, Dokńcz i Wycofaj odporne na ponowne uruchomienie, dokładny wcześniejszy stan prefs (także brak klucza), jawnie udokumentowana prywatność i niezweryfikowane `allowBackup`, minimalne porty. Retencja plików tylko ostatniej operacji, bez opcji „Odłóż”.
+- **D14 = A: Accepted**, zgodnie z Architecture §6a, z warunkami: wycofanie także po zatwierdzeniu transakcji SQLite, brak usuwania flagi i plików przy nieudanym wycofaniu, Dokończ i Wycofaj odporne na ponowne uruchomienie, dokładny wcześniejszy stan prefs (także brak klucza), jawnie udokumentowana prywatność i niezweryfikowane `allowBackup`, minimalne porty. Retencja plików tylko ostatniej operacji, bez opcji „Odłóż”.
 - Nie zatwierdzono implementacji M0-A3 ani M0-B. Nie zmieniamy zamrożonej bazy v1.3.
+
+## Decyzje właściciela z 1.12.2026
+
+- Dokumentacja zapisana w `113a59a` przyjęta.
+- **D14, stan awaryjny:** gdy `restore_in_progress` istnieje, a wszystkie wymagane pliki odzyskiwania są niedostępne, aplikacja nie wykonuje Dokończ ani Wycofaj, nie usuwa flagi, nie usuwa ani nie nadpisuje pozostałych danych, blokuje normalne korzystanie i pokazuje komunikat o braku możliwości bezpiecznego odzyskania. Brak opcji „Odłóż”. Stan bazy jest opisywany jako **nieznany**. Szczegóły i kryteria D14-K15, K16, K17 w `RITMO_D14_Safe_Restore.md`.
+- **Kolejność M0 zatwierdzona jako plan:** M0-A3, M0-D, M0-E, M0-B, M0-C (bez zgody na start któregokolwiek pakietu).
+- Bez zmian w kodzie, w zamrożonej bazie v1.3 i w PR #1 (otwarty, nie scalany).
 
 ## M0-A1: dowody
 
@@ -68,16 +85,6 @@ Podział B–E pochodzi z propozycji w raporcie E1-AUDIT i **nie jest zatwierdzo
 - **Etykiety brutto i netto:** niezrealizowane dosłownie w M0-A1 i M0-A2. Zakres naprawy (M0-A3) jest zatwierdzony, implementacja czeka na decyzję.
 - Pliki objęte zmianą wykraczają poza listę z roadmapy (`stats.dart`, `overview.dart`, testy): doszły `store.dart`, `settings.dart`, `dashboard.dart`, `period_details.dart`, `schedule.dart`, `theme.dart` (poprawka właściciela), `hourly.dart`, `hourly_view.dart`.
 
-## Propozycja kolejności realizacji (niezatwierdzona)
-
-1. **M0-A3** (etykiety): mały, bez zależności, domyka roadmapowy M0-A.
-2. **M0-D** (duplikat `TipTile` i pomocników): mały, bez zmiany zachowania. Wykonany przed M0-B i M0-C zmniejsza ryzyko rozjazdu dwóch kopii.
-3. **M0-E** (testy bazy i migracji, `sqflite_common_ffi`, fikstury `calc_version = 1`): siatka bezpieczeństwa przed zmianą `restore`.
-4. **M0-B** (restore wg D14, potem `await` w setterach).
-5. **M0-C** (`payOffset`): funkcja widoczna dla użytkownika, niezależna od pozostałych.
-
-Każda zmiana kolejności i każdy pakiet wymagają osobnej decyzji właściciela.
-
 ## Następny etap wg roadmapy
 
-Kolejność: Etap 1 (audyt) → **M0** → Etap 2 (czas) → M1b → Etap 3 (rozliczenie) → test terenowy. M0 nie jest ukończone. Etap 2 nie startuje przed zakończeniem M0 i rozstrzygnięciem D1, D9, D13. Merge PR #1 do `ritmo-develop` czeka na osobną decyzję.
+Kolejność: Etap 1 (audyt) → **M0** → Etap 2 (czas) → M1b → Etap 3 (rozliczenie) → test terenowy. M0 nie jest ukończone. Etap 2 nie startuje przed zakończeniem M0 i rozstrzygnięciem D1, D9, D13. Merge PR #1 do `ritmo-develop` czeka na osobną decyzję. Najbliższy krok: zgoda właściciela na start M0-A3.
