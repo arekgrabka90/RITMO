@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../dates.dart';
 import '../hourly.dart';
 import '../hourly_view.dart';
+import '../labels.dart';
 import '../models.dart';
 import '../overview.dart';
 import '../period.dart';
@@ -128,7 +129,7 @@ class _PeriodDetailsScreenState extends State<PeriodDetailsScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Napiwki według miejsca', style: TextStyle(fontSize: 13, color: muted)),
+                      Text(periodByPlaceTitle, style: TextStyle(fontSize: 13, color: muted)),
                       const SizedBox(height: 8),
                       for (final e in byPlace)
                         Padding(

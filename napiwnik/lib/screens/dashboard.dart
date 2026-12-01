@@ -6,9 +6,9 @@ import 'package:intl/intl.dart';
 import '../dates.dart';
 import '../hourly.dart';
 import '../hourly_view.dart';
+import '../labels.dart';
 import '../models.dart';
 import '../overview.dart';
-import '../percent.dart';
 import '../period.dart';
 import '../store.dart';
 import '../theme.dart';
@@ -172,7 +172,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                       ),
                                     ),
                                     const SizedBox(height: 4),
-                                    Text('Cel ${fmtMoney(goal)}',
+                                    Text(goalLabel(goal),
                                         style: TextStyle(fontSize: 12, color: muted)),
                                   ],
                                 ),
@@ -279,7 +279,7 @@ class _TodayCard extends StatelessWidget {
           final pct = tip?.tipPercent;
           status = tip == null
               ? 'Napiwki wpisane'
-              : 'Napiwki netto ${fmtMoney(tip.net)}${rate != null ? ' · ${shiftRateText(rate)}' : ''}${pct != null ? ' · ${fmtPercent(pct)} utargu' : ''}';
+              : 'Napiwki netto ${fmtMoney(tip.net)}${rate != null ? ' · ${shiftRateText(rate)}' : ''}${pct != null ? ' · ${salesShareOfSalesText(pct)}' : ''}';
         } else {
           status = 'Dotknij, aby wpisać napiwki';
           statusColor = _gold;
