@@ -10,12 +10,22 @@ To dokument roboczy, który śledzi realizację pakietów M0. Nie zmienia zamro�
 | --- | --- | --- | --- |
 | **M0-A1** logika wskaźnika „na godzinę” i testy | Accepted | Accepted | Accepted |
 | **M0-A2** ustawienie trybu, UI, testy Store i widżetów | Accepted | Accepted | Accepted |
-| M0-B `await` w setterach ustawień + bezpieczny restore (D14) | nie rozpoczęto | nie rozpoczęto | nie rozpoczęto |
-| M0-C obsługa `payOffset` (kontrolka, `Store.daysToPay` w Dashboardzie) | nie rozpoczęto | nie rozpoczęto | nie rozpoczęto |
-| M0-D usunięcie duplikatu `home.dart` / `shared.dart` | nie rozpoczęto | nie rozpoczęto | nie rozpoczęto |
-| M0-E testy bazy i migracji (`sqflite_common_ffi`), fikstury `calc_version = 1` | nie rozpoczęto | nie rozpoczęto | nie rozpoczęto |
+| **M0-A3** etykiety brutto i netto ([`RITMO_M0A3_Labels.md`](RITMO_M0A3_Labels.md)): zakres zatwierdzony, implementacja nie zatwierdzona | nie rozpoczęto | nie rozpoczęto | nie rozpoczęto |
+| M0-B, część restore ([`RITMO_D14_Safe_Restore.md`](RITMO_D14_Safe_Restore.md)): **D14 = A Accepted**, implementacja nie zatwierdzona | nie rozpoczęto | nie rozpoczęto | nie rozpoczęto |
+| M0-B, część `await` w setterach ustawień: zakres nie zatwierdzony | nie rozpoczęto | nie rozpoczęto | nie rozpoczęto |
+| M0-C obsługa `payOffset` (kontrolka, `Store.daysToPay` w Dashboardzie): zakres nie zatwierdzony | nie rozpoczęto | nie rozpoczęto | nie rozpoczęto |
+| M0-D usunięcie duplikatu `home.dart` / `shared.dart`: zakres nie zatwierdzony | nie rozpoczęto | nie rozpoczęto | nie rozpoczęto |
+| M0-E testy bazy i migracji (`sqflite_common_ffi`), fikstury `calc_version = 1`: zakres nie zatwierdzony | nie rozpoczęto | nie rozpoczęto | nie rozpoczęto |
 
-Podział B–E pochodzi z propozycji w raporcie E1-AUDIT. Zakres B–E, zamknięcie Etapu 1 i errata do v1.3 pozostają nierozstrzygnięte (decyzja właściciela).
+Podział B–E pochodzi z propozycji w raporcie E1-AUDIT i **nie jest zatwierdzony** (poza decyzją D14 i zakresem A3 poniżej). Zamknięcie Etapu 1 i errata do v1.3 pozostają nierozstrzygnięte (decyzja właściciela).
+
+## Decyzje właściciela z 30.11.2026 (po zamknięciu M0-A2)
+
+- M0-A1 i M0-A2: Accepted. Commity `b401b74` (poprawka `Panel`) i `c2372b8` (workflow APK) zostają w PR #1, bez revertów. Dokumentacja M0-A2 (`abdc1c4`) zaakceptowana. PR #1 pozostaje otwarty i nie jest scalany.
+- **Roadmapowy M0-A nie jest zamknięty jako w pełni zgodny z specyfikacją** do czasu wykonania M0-A3 (etykiety brutto i netto).
+- **M0-A3:** zatwierdzony zakres L1, L2, L3, L5. L4 (brutto, odliczenie i netto w `TipTile` i formularzu) odrzucone na tym etapie. CSV, JSON, schemat i wzory bez zmian. Obie kopie `TipTile`, bez zależności od M0-D.
+- **D14 = A: Accepted**, zgodnie z Architecture §6a, z warunkami: wycofanie także po zatwierdzeniu transakcji SQLite, brak usuwania flagi i plików przy nieudanym wycofaniu, Dokńcz i Wycofaj odporne na ponowne uruchomienie, dokładny wcześniejszy stan prefs (także brak klucza), jawnie udokumentowana prywatność i niezweryfikowane `allowBackup`, minimalne porty. Retencja plików tylko ostatniej operacji, bez opcji „Odłóż”.
+- Nie zatwierdzono implementacji M0-A3 ani M0-B. Nie zmieniamy zamrożonej bazy v1.3.
 
 ## M0-A1: dowody
 
@@ -50,14 +60,24 @@ Podział B–E pochodzi z propozycji w raporcie E1-AUDIT. Zakres B–E, zamknię
 - **Północ:** testy widżetów używają zmian dzisiaj o 00:00 i 00:10 i pomijają się do 00:12. W tym oknie nie dają dowodu.
 - **DST:** CI działa w UTC, a `elapsedMin` w trakcie zmiany liczy z różnicy `DateTime` (czas rzeczywisty), więc zachowanie w noc zmiany czasu nie jest testowane. M0 go nie zmienia.
 - **Karta „Dziś”:** zmiana pokazywana jest 4 godziny po końcu, więc jej tekstu nie da się stabilnie przetestować względem zegara. Wynik zmiany jest pokryty testami czystych funkcji, a sama karta tylko kodem i testem ręcznym. Gałąź zmiany w toku z wpisem nie ma testu widżetu.
-- `Store.load()` i `restore()` wymagają bazy, więc nie są testowane (M0-E).
+- `Store.load()` i `restore()` wymagają bazy, więc nie są testowane (M0-E; dla restore plan w `RITMO_D14_Safe_Restore.md`).
 - `flutter analyze` uruchamia się z `--no-fatal-infos --no-fatal-warnings`: błędy blokują, ostrzeżenia nie.
 
 ## Różnice względem planu M0-A z roadmapy
 
-- **Etykiety brutto i netto:** niezrealizowane dosłownie. Wskaźnik godzinowy jest netto z definicji, ale podpis „netto/h” nie został dodany, a etykiety brutto/netto przy procencie utargu i `Tip.perHour` zostały bez zmian. Czy to warunek zamknięcia roadmapowego M0-A, rozstrzyga właściciel.
+- **Etykiety brutto i netto:** niezrealizowane dosłownie w M0-A1 i M0-A2. Zakres naprawy (M0-A3) jest zatwierdzony, implementacja czeka na decyzję.
 - Pliki objęte zmianą wykraczają poza listę z roadmapy (`stats.dart`, `overview.dart`, testy): doszły `store.dart`, `settings.dart`, `dashboard.dart`, `period_details.dart`, `schedule.dart`, `theme.dart` (poprawka właściciela), `hourly.dart`, `hourly_view.dart`.
+
+## Propozycja kolejności realizacji (niezatwierdzona)
+
+1. **M0-A3** (etykiety): mały, bez zależności, domyka roadmapowy M0-A.
+2. **M0-D** (duplikat `TipTile` i pomocników): mały, bez zmiany zachowania. Wykonany przed M0-B i M0-C zmniejsza ryzyko rozjazdu dwóch kopii.
+3. **M0-E** (testy bazy i migracji, `sqflite_common_ffi`, fikstury `calc_version = 1`): siatka bezpieczeństwa przed zmianą `restore`.
+4. **M0-B** (restore wg D14, potem `await` w setterach).
+5. **M0-C** (`payOffset`): funkcja widoczna dla użytkownika, niezależna od pozostałych.
+
+Każda zmiana kolejności i każdy pakiet wymagają osobnej decyzji właściciela.
 
 ## Następny etap wg roadmapy
 
-Kolejność: Etap 1 (audyt) → **M0** → Etap 2 (czas) → M1b → Etap 3 (rozliczenie) → test terenowy. M0 nie jest ukończone (pakiety B–E). Następny krok to decyzja właściciela o zakresie M0 po M0-A i o zamknięciu Etapu 1. Pierwszym kandydatem jest M0-B (restore i `await` w setterach), który wymaga decyzji D14. Etap 2 nie startuje przed zakończeniem M0 i rozstrzygnięciem D1, D9, D13. Merge PR #1 do `ritmo-develop` czeka na osobną decyzję.
+Kolejność: Etap 1 (audyt) → **M0** → Etap 2 (czas) → M1b → Etap 3 (rozliczenie) → test terenowy. M0 nie jest ukończone. Etap 2 nie startuje przed zakończeniem M0 i rozstrzygnięciem D1, D9, D13. Merge PR #1 do `ritmo-develop` czeka na osobną decyzję.
