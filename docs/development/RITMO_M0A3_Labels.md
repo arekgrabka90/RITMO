@@ -1,8 +1,16 @@
 # RITMO M0-A3: etykiety brutto i netto
 
-*Specyfikacja zakresu · zatwierdzona decyzją właściciela 30.11.2026 · zaimplementowana 1.12.2026 na gałęzi `m0-a1` · czeka na ocenę i akceptację właściciela*
+*Specyfikacja zakresu · zatwierdzona decyzją właściciela 30.11.2026 · zaimplementowana 1.12.2026 na gałęzi `m0-a1` · **zaakceptowana przez właściciela 1.12.2026** (test APK na urządzeniu pomyślny)*
 
 Dokument roboczy, nie zmienia zamrożonej bazy v1.3. Pakiet domyka roadmapowy punkt M0 „etykiety brutto i netto”, który w M0-A1 i M0-A2 nie został zrealizowany dosłownie (patrz `RITMO_M0_Status.md`). Oznaczenia: **Z** = zweryfikowane w kodzie, **Spec** = zapis z zamrożonej dokumentacji, **Propozycja** = propozycja techniczna.
+
+## Akceptacja (1.12.2026)
+
+- **Test APK na urządzeniu:** zakończony pomyślnie (potwierdzenie właściciela, 1.12.2026). Układ interfejsu jest prawidłowy: bez problemów z zawijaniem etykiet, wysokością `TipTile` i rozmieszczeniem elementów. Weryfikacja obejmuje zmiany opisane w raporcie A3. Zakres ręcznego testu nie jest rozpisany punkt po punkcie.
+- **Statusy:** In code: **Accepted**. Tests passed: **Accepted**. Accepted: **Accepted** (właściciel, 1.12.2026).
+- Kryterium A3-K9 (zielone CI i sprawdzenie APK na urządzeniu) jest spełnione. Pozostałe kryteria A3-K1…K8 i K10 uznane w zakresie raportu i testu APK.
+- Akceptacja **nie zmienia** ograniczeń testów automatycznych (sekcja Ryzyka i ograniczenia): miejsca bez testu widżetu pozostają bez testu automatycznego.
+- PR #1 pozostaje otwarty i nie jest scalany. Start M0-D i kolejnych pakietów wymaga osobnej zgody właściciela.
 
 ## Wymaganie (źródła)
 
@@ -20,7 +28,7 @@ Dokument roboczy, nie zmienia zamrożonej bazy v1.3. Pakiet domyka roadmapowy pu
 - Etykiety zatwierdzone wcześniej („Średnio na godzinę – okres”, „– zakres”, „– zmiany z wpisem”) zostają bez zmian. Dopisek „netto” dochodzi przy wartości, nie w etykiecie.
 - 1.12.2026: zgoda na start M0-A3 i wolna ręka w realizacji zgodnie z dokumentacją.
 
-## Zakres i miejsca zmian (Z, stan na `m0-a1`)
+## Zakres i miejsca zmian (Z, stan sprzed A3)
 
 **L1: wartości godzinowe jako netto**
 
@@ -73,8 +81,8 @@ Dokument roboczy, nie zmienia zamrożonej bazy v1.3. Pakiet domyka roadmapowy pu
 6. **A3-K6:** brak zmian w CSV, JSON v2, schemacie, modelach i wzorach (potwierdzone listą plików w PR: `export.dart`, `backup.dart`, `models.dart`, `store.dart`, `db.dart` bez zmian).
 7. **A3-K7:** L4 nie jest wprowadzone: w `TipTile` i formularzu nie ma wiersza „brutto X · odliczenie Y · netto Z”.
 8. **A3-K8:** test etykiet (czyste funkcje tekstowe i widżety) wymagany przez NEXT STEP.
-9. **A3-K9:** zielone `checks` i `build` w GitHub Actions oraz sprawdzenie APK na urządzeniu przez właściciela (zawijanie dłuższych tekstów w kafelkach).
-10. Statusy: In code → Tests passed → Accepted, każdy osobno.
+9. **A3-K9:** zielone `checks` i `build` w GitHub Actions oraz sprawdzenie APK na urządzeniu przez właściciela (zawijanie dłuższych tekstów w kafelkach). **Spełnione 1.12.2026.**
+10. Statusy: In code → Tests passed → Accepted, każdy osobno. **Wszystkie trzy Accepted 1.12.2026.**
 
 ## Testy
 
@@ -86,11 +94,12 @@ Dokument roboczy, nie zmienia zamrożonej bazy v1.3. Pakiet domyka roadmapowy pu
 - **Commity na `m0-a1`:** `a730c5c` (`labels.dart`, `hourly_view.dart`, `overview.dart`), `38960e6` (`TipTile` w obu kopiach, formularz), `3b4f111` (Dashboard, szczegóły okresu), `9e7d137` (Statystyki, testy tekstowe), `4d2143a` (nowe testy i asercje w `overview_extras_test` i `sales_test`).
 - **CI dla `4d2143a`:** zadania `checks` [`46624240950`](https://github.com/arekgrabka90/RITMO/actions/runs/46624240950/job/142561640486) i [`46624229591`](https://github.com/arekgrabka90/RITMO/actions/runs/46624229591/job/142561599953) oraz `build` [`46624229555`](https://github.com/arekgrabka90/RITMO/actions/runs/46624229555/job/142561599716), wszystkie `success`. Logi nie były czytane, więc liczba testów i ostrzeżeń analizy jest nieznana.
 - **Diff testów liczbowych:** w `overview_extras_test` i `sales_test` zmieniły się wyłącznie asercje tekstowe (3 i 2 linie wg diffu PR).
+- **Test na urządzeniu i akceptacja:** patrz sekcja Akceptacja.
 
 ## Ryzyka i ograniczenia
 
-- Dłuższe teksty w kafelkach i komórce Statystyk zawijają się (sprawdzenie na urządzeniu przez właściciela, kryterium A3-K9). Podpis „netto” w `TipTile` zwiększa wysokość wiersza.
-- **Niepokryte testem widżetu (tylko kod):** karta „Dziś” (godzina i procent), pasek celu na Dashboardzie („Cel netto”), tytuł „Napiwki według miejsca (netto)” w szczegółach okresu (wymaga dwóch miejsc pracy) i etykiety kwot netto w Statystykach (pokryte tylko jako stałe w `labels_test`).
+- Dłuższe teksty w kafelkach i komórce Statystyk zawijają się, a podpis „netto” w `TipTile` zwiększa wysokość wiersza. Właściciel sprawdził to na urządzeniu 1.12.2026 (bez problemów).
+- **Bez testu automatycznego widżetu (tylko kod i test ręczny właściciela):** karta „Dziś” (godzina i procent), pasek celu na Dashboardzie („Cel netto”), tytuł „Napiwki według miejsca (netto)” w szczegółach okresu (wymaga dwóch miejsc pracy) i etykiety kwot netto w Statystykach (pokryte automatycznie tylko jako stałe w `labels_test`).
 - `periodReportText` (tekst raportu okresu) nie jest wywoływany w żadnym z przeczytanych plików aplikacji, w tym w `main.dart` i ekranach (Z), więc zmiana brzmienia dotyczy tylko testów i ewentualnego przyszłego użycia.
 - Ograniczenia testów widżetów z M0-A2 (północ, DST, karta „Dziś”) pozostają w mocy i nie są tu przedstawiane jako przetestowane.
 
