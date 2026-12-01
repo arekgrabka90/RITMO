@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../labels.dart';
 import '../models.dart';
-import '../percent.dart';
 import '../store.dart';
 import '../theme.dart';
 import '../util.dart';
@@ -146,11 +146,11 @@ class TipTile extends StatelessWidget {
     final hoursText = tip.hours == null
         ? null
         : '${fmtHours(tip.hours!)} h'
-            '${ph != null ? ' · ${fmtMoney(ph.round())}/h' : ''}';
+            '${ph != null ? ' · ${perHourNet(ph.round())}' : ''}';
     final pct = tip.tipPercent;
     final salesText = tip.sales == null
         ? null
-        : 'utarg ${fmtMoney(tip.sales!)}${pct != null ? ' · ${fmtPercent(pct)}' : ''}';
+        : 'utarg ${fmtMoney(tip.sales!)}${pct != null ? ' · ${salesShareShortText(pct)}' : ''}';
 
     return Dismissible(
       key: ValueKey('tip-${tip.id}'),
@@ -193,8 +193,15 @@ class TipTile extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 12),
-                Text(fmtMoney(tip.net),
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, fontFeatures: tabular)),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(fmtMoney(tip.net),
+                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, fontFeatures: tabular)),
+                    Text(netLabel, style: TextStyle(color: s.onSurfaceVariant, fontSize: 12)),
+                  ],
+                ),
               ],
             ),
           ),
