@@ -1,4 +1,5 @@
 import 'dates.dart';
+import 'labels.dart';
 import 'models.dart';
 import 'percent.dart';
 import 'period.dart';
@@ -139,11 +140,11 @@ class PeriodStats {
   }
 }
 
-/// „utarg 15 000,00 zł · 8% napiwków” albo null, gdy w okresie nikt nie podał utargu.
+/// „utarg 15 000,00 zł · 8% napiwków brutto” albo null, gdy w okresie nikt nie podał utargu.
 String? salesLine(PeriodStats s) {
   if (s.salesTotal <= 0) return null;
   final p = s.tipsPercent;
-  return 'utarg ${fmtMoney(s.salesTotal)}${p != null ? ' · ${fmtPercent(p)} napiwków' : ''}';
+  return 'utarg ${fmtMoney(s.salesTotal)}${p != null ? ' · ${salesShareText(p)}' : ''}';
 }
 
 /// Porównanie z poprzednim okresem: „+150,00 zł (+10%) wobec poprzedniego okresu”.
@@ -165,7 +166,7 @@ String periodReportText({required BillingPeriod period, required PeriodStats sta
     'Godziny: ${fmtDuration(stats.workedMin)}',
   ];
   final ph = stats.tipsPerHour;
-  if (ph != null) lines.add('Napiwki na godzinę: ${fmtMoney(ph)}');
+  if (ph != null) lines.add('$reportHourlyLabel: ${fmtMoney(ph)}');
   final sales = salesLine(stats);
   if (sales != null) lines.add('${sales[0].toUpperCase()}${sales.substring(1)}');
   if (stats.hasRates) {

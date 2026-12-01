@@ -1,5 +1,5 @@
 import 'hourly.dart';
-import 'util.dart';
+import 'labels.dart';
 
 /// Nazwa trybu w Ustawieniach.
 String tipsPerHourModeName(TipsPerHourMode m) =>
@@ -13,11 +13,11 @@ String hourlyLabel(TipsPerHourMode mode, {String window = 'okres'}) =>
         : 'Średnio na godzinę – $window';
 
 /// Wartość wskaźnika: „—” przy braku kwalifikującego się wpisu (to nie jest zero),
-/// a „0,00 zł/h” to potwierdzone zero.
+/// a „0,00 zł/h netto” to potwierdzone zero. Wartość jest zawsze netto.
 String hourlyValueText(HourlyResult r) {
   final v = r.perHour;
   if (v == null) return '—';
-  return '${fmtMoney(v)}/h${r.hasCurrent ? ' (z bieżącą zmianą)' : ''}';
+  return '${perHourNet(v)}${r.hasCurrent ? ' (z bieżącą zmianą)' : ''}';
 }
 
 /// Linie podpisu pod wskaźnikiem: etykieta i wartość, liczba uwzględnionych zmian (tryb „Na zmianę”)
@@ -29,5 +29,5 @@ List<String> hourlyCaptionLines(TipsPerHourMode mode, HourlyResult r, {String wi
       if (r.shiftsWithoutEntry > 0) 'zmiany bez wpisu: ${r.shiftsWithoutEntry}',
     ];
 
-/// Indywidualny wynik zmiany, np. „25,00 zł/h” albo „25,00 zł/h (bieżąca)”.
-String shiftRateText(ShiftRate r) => '${fmtMoney(r.perHour)}/h${r.current ? ' (bieżąca)' : ''}';
+/// Indywidualny wynik zmiany (netto), np. „25,00 zł/h netto” albo „25,00 zł/h netto (bieżąca)”.
+String shiftRateText(ShiftRate r) => '${perHourNet(r.perHour)}${r.current ? ' (bieżąca)' : ''}';
