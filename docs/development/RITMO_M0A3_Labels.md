@@ -1,6 +1,6 @@
 # RITMO M0-A3: etykiety brutto i netto
 
-*Specyfikacja zakresu · zatwierdzona decyzją właściciela 30.11.2026 · implementacja nie rozpoczęta · gałąź `m0-a1`*
+*Specyfikacja zakresu · zatwierdzona decyzją właściciela 30.11.2026 · zaimplementowana 1.12.2026 na gałęzi `m0-a1` · czeka na ocenę i akceptację właściciela*
 
 Dokument roboczy, nie zmienia zamrożonej bazy v1.3. Pakiet domyka roadmapowy punkt M0 „etykiety brutto i netto”, który w M0-A1 i M0-A2 nie został zrealizowany dosłownie (patrz `RITMO_M0_Status.md`). Oznaczenia: **Z** = zweryfikowane w kodzie, **Spec** = zapis z zamrożonej dokumentacji, **Propozycja** = propozycja techniczna.
 
@@ -18,6 +18,7 @@ Dokument roboczy, nie zmienia zamrożonej bazy v1.3. Pakiet domyka roadmapowy pu
 - Bez zmian: CSV (nagłówek i wartości), JSON v2, schemat bazy, wzory obliczeń, semantyka `Tip.perHour`, zaokrąglanie `.round()`.
 - Zmiana obejmuje **obie kopie `TipTile`** (`home.dart` i `shared.dart`). A3 **nie zależy** od wcześniejszego wykonania M0-D.
 - Etykiety zatwierdzone wcześniej („Średnio na godzinę – okres”, „– zakres”, „– zmiany z wpisem”) zostają bez zmian. Dopisek „netto” dochodzi przy wartości, nie w etykiecie.
+- 1.12.2026: zgoda na start M0-A3 i wolna ręka w realizacji zgodnie z dokumentacją.
 
 ## Zakres i miejsca zmian (Z, stan na `m0-a1`)
 
@@ -45,22 +46,22 @@ Dokument roboczy, nie zmienia zamrożonej bazy v1.3. Pakiet domyka roadmapowy pu
 
 **L5: testy** etykiet oraz aktualizacja testów, które sprawdzają zmienione teksty (patrz Testy).
 
-## Brzmienie (Propozycja, finalne teksty zamraża test)
+## Brzmienie (zrealizowane, zamraża je test)
 
-- Wartość godzinowa: „12,86 zl/h netto”, z dotychczasowymi oznaczeniami zmiany bieżącej po słowie „netto”. Raport: „Napiwki na godzinę (netto): …”.
-- Procent utargu: sufiks „brutto” (np. „utarg X · P% napiwków brutto” w `salesLine`, „utarg X · P% brutto” w `TipTile`, „napiwek brutto ok. P% utargu” w formularzu).
-- Pozostałe kwoty: dopisek „(netto)” w etykiecie, a w `TipTile` mały podpis „netto” pod kwotą.
-- **Jedno źródło tekstów (Propozycja):** teksty etykiet w jednym module (rozszerzenie `hourly_view.dart` albo mały `labels.dart`), używane przez wszystkie ekrany i obie kopie `TipTile`, żeby nie dublować łańcuchów.
+- Wartość godzinowa: „12,86 zł/h netto”, z dotychczasowymi oznaczeniami zmiany bieżącej po słowie „netto”. Raport: „Napiwki na godzinę (netto): …”.
+- Procent utargu: „utarg X · P% napiwków brutto” w `salesLine`, „utarg X · P% brutto” w `TipTile`, „napiwek brutto ok. P% utargu” w formularzu, „P% utargu (brutto)” na karcie „Dziś”.
+- Pozostałe kwoty: dopisek „(netto)” w etykiecie, „Cel netto X”, a w `TipTile` mały podpis „netto” pod kwotą.
+- **Jedno źródło tekstów:** nowy moduł `napiwnik/lib/labels.dart`, używany przez wszystkie ekrany i obie kopie `TipTile`.
 
-## Pliki do zmiany
+## Pliki zmienione w A3
 
-`hourly_view.dart` (albo nowy `labels.dart`), `overview.dart`, `stats.dart`, `period_details.dart`, `dashboard.dart`, `schedule.dart` (przez `shiftRateText`), `home.dart` i `shared.dart` (obie kopie `TipTile`), `entry_form.dart`. Testy: `hourly_view_test.dart`, `hourly_screens_test.dart`, `overview_extras_test.dart` (teksty raportu), nowy test etykiet. **Nie zmieniamy:** `export.dart`, `backup.dart`, `models.dart`, `store.dart`, `db.dart`.
+`labels.dart` (nowy), `hourly_view.dart`, `overview.dart`, `stats.dart`, `period_details.dart`, `dashboard.dart`, `home.dart` i `shared.dart` (obie kopie `TipTile`), `entry_form.dart`. `schedule.dart` korzysta z `shiftRateText`, więc bez zmian w A3. **Nie zmieniono:** `export.dart`, `backup.dart`, `models.dart`, `store.dart`, `db.dart`.
 
 ## Zależności
 
 - Wymaga M0-A1 i M0-A2 (wykonane).
-- **Nie zależy** od M0-B, M0-C, M0-D ani M0-E. Przy późniejszym M0-D zmiana musi zachować etykiety w jedynej kopii `TipTile`.
-- Testy tekstowe w `sales_test`, `csv_test` i innych nieprzeczytanych plikach testowych trzeba sprawdzić przed implementacją (Niezweryfikowane, czy sprawdzają zmieniane teksty).
+- **Nie zależy** od M0-B, M0-C, M0-D ani M0-E. Przy późniejszym M0-D zmiana musi zachować etykiety w jedynej kopii `TipTile` (test `tiptile_labels_test` pokrywa obie kopie).
+- `csv_test` i inne pliki testowe, których treści nie czytałem, przeszły w CI bez edycji (CSV bez zmian).
 
 ## Kryteria akceptacji
 
@@ -77,15 +78,21 @@ Dokument roboczy, nie zmienia zamrożonej bazy v1.3. Pakiet domyka roadmapowy pu
 
 ## Testy
 
-- Czyste funkcje: etykiety i wartości godzinowe, `salesLine`, `periodReportText`, teksty wspólnego modułu (zamrażają finalne brzmienie).
-- Widżety: `TipTile` w obu kopiach (godziny, utarg, podpis netto), Dashboard, szczegóły okresu, Statystyki, Grafik.
-- Aktualizacja istniejących testów tekstowych (`hourly_view_test`, `hourly_screens_test`, `overview_extras_test`) bez zmiany asercji liczbowych.
+- **Nowe:** `labels_test` (czyste teksty, w tym brak mieszania brutto i netto w jednym tekście), `tiptile_labels_test` (obie kopie `TipTile`), `entry_form_labels_test` (podgląd procentu w formularzu).
+- **Zaktualizowane (tylko asercje tekstowe):** `hourly_view_test`, `hourly_screens_test`, `overview_extras_test` (dwie asercje), `sales_test` (jedna asercja).
+
+## Realizacja i dowody (1.12.2026)
+
+- **Commity na `m0-a1`:** `a730c5c` (`labels.dart`, `hourly_view.dart`, `overview.dart`), `38960e6` (`TipTile` w obu kopiach, formularz), `3b4f111` (Dashboard, szczegóły okresu), `9e7d137` (Statystyki, testy tekstowe), `4d2143a` (nowe testy i asercje w `overview_extras_test` i `sales_test`).
+- **CI dla `4d2143a`:** zadania `checks` [`46624240950`](https://github.com/arekgrabka90/RITMO/actions/runs/46624240950/job/142561640486) i [`46624229591`](https://github.com/arekgrabka90/RITMO/actions/runs/46624229591/job/142561599953) oraz `build` [`46624229555`](https://github.com/arekgrabka90/RITMO/actions/runs/46624229555/job/142561599716), wszystkie `success`. Logi nie były czytane, więc liczba testów i ostrzeżeń analizy jest nieznana.
+- **Diff testów liczbowych:** w `overview_extras_test` i `sales_test` zmieniły się wyłącznie asercje tekstowe (3 i 2 linie wg diffu PR).
 
 ## Ryzyka i ograniczenia
 
-- Dłuższe teksty w kafelkach i komórce Statystyk zawijają się (sprawdzenie na urządzeniu). Podpis „netto” w `TipTile` zwiększa wysokość wiersza.
-- `periodReportText` jest udostępniany jako tekst. Zmiana brzmienia jest widoczna dla odbiorców raportu. Jego wywołań nie znalazłem w przeczytanych ekranach (Niezweryfikowane: `main.dart`).
-- Ograniczenia testów widgetów z M0-A2 (północ, DST, karta „Dziś”) pozostają w mocy i nie są tu przedstawiane jako przetestowane.
+- Dłuższe teksty w kafelkach i komórce Statystyk zawijają się (sprawdzenie na urządzeniu przez właściciela, kryterium A3-K9). Podpis „netto” w `TipTile` zwiększa wysokość wiersza.
+- **Niepokryte testem widżetu (tylko kod):** karta „Dziś” (godzina i procent), pasek celu na Dashboardzie („Cel netto”), tytuł „Napiwki według miejsca (netto)” w szczegółach okresu (wymaga dwóch miejsc pracy) i etykiety kwot netto w Statystykach (pokryte tylko jako stałe w `labels_test`).
+- `periodReportText` (tekst raportu okresu) nie jest wywoływany w żadnym z przeczytanych plików aplikacji, w tym w `main.dart` i ekranach (Z), więc zmiana brzmienia dotyczy tylko testów i ewentualnego przyszłego użycia.
+- Ograniczenia testów widżetów z M0-A2 (północ, DST, karta „Dziś”) pozostają w mocy i nie są tu przedstawiane jako przetestowane.
 
 ## Czego pakiet nie robi
 
