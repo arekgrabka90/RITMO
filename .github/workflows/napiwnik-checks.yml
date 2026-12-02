@@ -41,6 +41,10 @@ jobs:
           if [ -d /tmp/test_bak ]; then cp -r /tmp/test_bak test; fi
           cp /tmp/pubspec_bak.yaml pubspec.yaml
 
+      # Testy bazy (sqflite_common_ffi) potrzebuja biblioteki SQLite w systemie.
+      - name: Biblioteka SQLite dla testow bazy
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+
       - run: flutter pub get
 
       - name: Analiza statyczna

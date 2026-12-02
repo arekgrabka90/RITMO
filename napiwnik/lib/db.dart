@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
@@ -5,11 +6,22 @@ class AppDb {
   static Database? _db;
   static Future<Database> get instance async => _db ??= await _open();
 
+  /// Tylko dla testów: podmienia bazę używaną przez aplikację (null = następne otwarcie czyta plik).
+  @visibleForTesting
+  static set testInstance(Database? db) => _db = db;
+
   static Future<Database> _open() async {
     final dir = await getDatabasesPath();
+    return openAt(p.join(dir, 'napiwnik.db'));
+  }
+
+  /// Otwiera bazę w podanej ścieżce z obecnym schematem i migracjami (wersja 4). Aplikacja woła to
+  /// z [_open] ze ścieżką `napiwnik.db`; testy podają własną ścieżkę (plik tymczasowy albo baza w pamięci).
+  static Future<Database> openAt(String path, {bool singleInstance = true}) {
     return openDatabase(
-      p.join(dir, 'napiwnik.db'),
+      path,
       version: 4,
+      singleInstance: singleInstance,
       onConfigure: (db) async => db.execute('PRAGMA foreign_keys = ON'),
       onCreate: (db, v) async {
         await db.execute('''
