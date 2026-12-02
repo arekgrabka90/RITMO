@@ -13,7 +13,7 @@ import '../store.dart';
 import '../theme.dart';
 import '../util.dart';
 import '../widgets.dart';
-import 'home.dart';
+import 'shared.dart';
 import 'tiles.dart';
 
 /// Zakres statystyk: ostatnie 7 dni, wybrany okres rozliczeniowy (ten sam co na Dashboardzie),

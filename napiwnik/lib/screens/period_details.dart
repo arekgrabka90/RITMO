@@ -12,7 +12,7 @@ import '../store.dart';
 import '../theme.dart';
 import '../util.dart';
 import '../widgets.dart';
-import 'home.dart';
+import 'shared.dart';
 import 'tiles.dart';
 
 /// Szczegóły okresu rozliczeniowego: sumy, podział na miejsca i lista wpisów napiwków.
