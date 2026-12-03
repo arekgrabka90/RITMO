@@ -1,6 +1,6 @@
 # RITMO: status M0 (dokument żywy)
 
-*Stan na 3.12.2026 · gałąź `m0-a1` (PR #1 otwarty, nie scalony) · kod aplikacji i testów do commita `f187291`*
+*Stan na 3.12.2026 · gałąź `m0-a1` (PR #1 otwarty, nie scalony) · kod aplikacji i testów do commita `d771b50`*
 
 To dokument roboczy, który śledzi realizację pakietów M0. Nie zmienia zamrożonej bazy v1.3 (Product Specification, Architecture, Etapy 1–3). Statusy pakietów: **In code → Tests passed → Accepted**. „Tests passed” wymaga dowodu z uruchomienia GitHub Actions, a „Accepted” akceptacji właściciela na urządzeniu, nie samego zielonego CI.
 
@@ -71,11 +71,11 @@ Podział B–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejnoś
 - **Testy Store na prawdziwej bazie w pamięci (`store_db_test`):** `load`, miejsca pracy, wpisy, `addTipForShift` (transakcja i `StateError` przy drugim wpisie), usuwanie zmiany, wpisu i miejsca, `applyBulk` i `revertBulk`, kopia zapasowa i restore (przywrócenie z zachowaniem identyfikatorów, zastąpienie danych, uszkodzony plik bez zmian danych). To opis OBECNEGO zachowania, w tym nieatomowego restore (siatka bezpieczeństwa przed M0-B).
 - **CI:** w obu workflow krok instalacji `libsqlite3-dev` (testy bazy potrzebują biblioteki SQLite).
 
-**Commity na `m0-a1`:** `8b1a740` (infrastruktura, `calc_version`, fikstury, CI), `6174220` (testy migracji), `861109d` (testy Store), `f187291` (poprawka jednego testu), a także tymczasowa diagnostyka CI `8a133a3` usunięta w `63ffae1`.
+**Commity na `m0-a1`:** `8b1a740` (infrastruktura, `calc_version`, fikstury, CI), `6174220` (testy migracji), `861109d` (testy Store), `f187291` (poprawka jednego testu), `d771b50` (dokumentacja i komentarz w `calc_version.dart`), a także tymczasowa diagnostyka CI `8a133a3` usunięta w `63ffae1`.
 
 **Przebieg CI (jawnie):** `861109d` był **czerwony**. Logi nie są dla mnie dostępne, więc dodano tymczasowy workflow z osobnym zadaniem na test. Wskazał jedyny czerwony test: asercja, że `revertBulk` przywraca zastąpioną zmianę pod starym `id`. Kod aplikacji wstawia ją bez `id` (nowy rekord), co zgadza się z audytem E1. Poprawiono test (`f187291`), a nie aplikację, więc to **obecne zachowanie, nie błąd wprowadzony przez M0-E**. Diagnostykę usunięto.
 
-**CI zielone:** `checks` dla `8b1a740` [`46881655141`](https://github.com/arekgrabka90/RITMO/actions/runs/46881655141/job/143462026778), [`46881648333`](https://github.com/arekgrabka90/RITMO/actions/runs/46881648333/job/143462004077) i `build` [`46881647754`](https://github.com/arekgrabka90/RITMO/actions/runs/46881647754/job/143462001072); `checks` dla `6174220` [`46998229178`](https://github.com/arekgrabka90/RITMO/actions/runs/46998229178/job/143883367101), [`46998219139`](https://github.com/arekgrabka90/RITMO/actions/runs/46998219139/job/143883332354); `checks` dla `63ffae1` (po poprawce testu, wszystkie testy i analiza) [`47061149023`](https://github.com/arekgrabka90/RITMO/actions/runs/47061149023/job/144096682212), `success`. Logi nie były czytane, więc liczba testów i ostrzeżeń analizy jest nieznana.
+**CI zielone dla głowy `d771b50` (analiza, wszystkie testy i APK):** `checks` [`47061993836`](https://github.com/arekgrabka90/RITMO/actions/runs/47061993836/job/144099501134) i [`47061984609`](https://github.com/arekgrabka90/RITMO/actions/runs/47061984609/job/144099469488) oraz `build` [`47061984488`](https://github.com/arekgrabka90/RITMO/actions/runs/47061984488/job/144099469538), wszystkie `success`. Wcześniej zielone: `checks` i `build` dla `8b1a740`, `checks` dla `6174220` i `63ffae1`. Logi nie były czytane, więc liczba testów i ostrzeżeń analizy jest nieznana.
 
 **Kryteria akceptacji M0-E:**
 
@@ -84,7 +84,7 @@ Podział B–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejnoś
 3. **E-K3:** Store (zapisy, transakcja wpisu ze zmianą, usuwanie, bulk, kopia i restore) opisany testami na prawdziwej bazie. Spełnione.
 4. **E-K4:** fikstury `calc_version` z `f39ac37` oraz udokumentowane zmiany C1 i C2. Spełnione.
 5. **E-K5:** zero zmian zachowania aplikacji, schematu, JSON v2, CSV i wzorów. Spełnione wg diffu (poza dodanym szwem `openAt` i `testInstance`, bez wpływu na działanie).
-6. **E-K6:** zielone `checks` (analyze i wszystkie testy) na głowie `m0-a1`. Spełnione. `build` (APK) dla zmian M0-E: patrz następna sekcja.
+6. **E-K6:** zielone `checks` (analyze i wszystkie testy) i `build` (APK) na głowie `m0-a1`. Spełnione.
 7. **E-K7:** sprawdzenie APK na urządzeniu i decyzja właściciela (szew w `db.dart` dotyczy otwarcia bazy w aplikacji). **Czeka.**
 
 **Ograniczenia i uwagi:**
