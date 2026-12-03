@@ -1,6 +1,6 @@
 # RITMO: status M0 (dokument żywy)
 
-*Stan na 2.12.2026 · gałąź `m0-a1` (PR #1 otwarty, nie scalony) · kod aplikacji do commita `08f6c7d`*
+*Stan na 3.12.2026 · gałąź `m0-a1` (PR #1 otwarty, nie scalony) · kod aplikacji i testów do commita `f187291`*
 
 To dokument roboczy, który śledzi realizację pakietów M0. Nie zmienia zamrożonej bazy v1.3 (Product Specification, Architecture, Etapy 1–3). Statusy pakietów: **In code → Tests passed → Accepted**. „Tests passed” wymaga dowodu z uruchomienia GitHub Actions, a „Accepted” akceptacji właściciela na urządzeniu, nie samego zielonego CI.
 
@@ -11,29 +11,29 @@ To dokument roboczy, który śledzi realizację pakietów M0. Nie zmienia zamro�
 | **M0-A1** logika wskaźnika „na godzinę” i testy | Accepted | Accepted | Accepted |
 | **M0-A2** ustawienie trybu, UI, testy Store i widżetów | Accepted | Accepted | Accepted |
 | **M0-A3** etykiety brutto i netto ([`RITMO_M0A3_Labels.md`](RITMO_M0A3_Labels.md)) | Accepted | Accepted | Accepted |
-| **M0-D** usunięcie duplikatu `home.dart` / `shared.dart` (patrz „M0-D: zakres i dowody”) | zaimplementowane, czeka na akceptację | CI zielone (dowody niżej), czeka na akceptację | czeka na test na urządzeniu i decyzję właściciela |
-| M0-E testy bazy i migracji (`sqflite_common_ffi`), fikstury `calc_version = 1`: w planie jako 3., zakres nie zatwierdzony | nie rozpoczęto | nie rozpoczęto | nie rozpoczęto |
+| **M0-D** usunięcie duplikatu `home.dart` / `shared.dart` | Accepted | Accepted | Accepted |
+| **M0-E** testy bazy i migracji, fikstury `calc_version` (patrz „M0-E: zakres i dowody”) | zaimplementowane, czeka na akceptację | CI zielone (dowody niżej), czeka na akceptację | czeka na test na urządzeniu i decyzję właściciela |
 | M0-B, część restore ([`RITMO_D14_Safe_Restore.md`](RITMO_D14_Safe_Restore.md)): **D14 = A Accepted** (ze stanem awaryjnym), w planie jako 4., czeka na zgodę na start | nie rozpoczęto | nie rozpoczęto | nie rozpoczęto |
 | M0-B, część `await` w setterach ustawień: zakres nie zatwierdzony | nie rozpoczęto | nie rozpoczęto | nie rozpoczęto |
 | M0-C obsługa `payOffset` (kontrolka, `Store.daysToPay` w Dashboardzie): w planie jako 5., zakres nie zatwierdzony | nie rozpoczęto | nie rozpoczęto | nie rozpoczęto |
 
-Podział B–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejność jako plan (patrz niżej) oraz zakres M0-A3 i D14. Zakres pozostałych pakietów (E, `await` w setterach, C), zamknięcie Etapu 1 i errata do v1.3 pozostają nierozstrzygnięte (decyzja właściciela).
+Podział B–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejność jako plan (patrz niżej) oraz zakres M0-A3 i D14. Zakres pozostałych pakietów (`await` w setterach, C), zamknięcie Etapu 1 i errata do v1.3 pozostają nierozstrzygnięte (decyzja właściciela).
 
 ## Plan kolejności M0 (zatwierdzony jako plan 1.12.2026)
 
-1. **M0-A3** (etykiety): zaimplementowane i zaakceptowane 1.12.2026.
-2. **M0-D** (duplikat `TipTile` i pomocników): zaimplementowane 2.12.2026, czeka na akceptację.
-3. **M0-E** (testy bazy i migracji, `sqflite_common_ffi`, fikstury `calc_version = 1`): przygotowuje testy przed restore.
+1. **M0-A3** (etykiety): zaakceptowane 1.12.2026.
+2. **M0-D** (duplikat `TipTile` i pomocników): zaakceptowane 2.12.2026.
+3. **M0-E** (testy bazy i migracji, `sqflite_common_ffi`, fikstury `calc_version`): zaimplementowane 2–3.12.2026, czeka na akceptację.
 4. **M0-B** (restore wg D14 i pozostałe zmiany setterów).
 5. **M0-C** (`payOffset`): osobny pakiet funkcjonalny.
 
-**Zatwierdzenie kolejności nie jest pozwoleniem na rozpoczęcie wszystkich pakietów.** Start każdego pakietu wymaga osobnej zgody właściciela. Zgoda na start M0-A3 została udzielona 1.12.2026, a na M0-D 2.12.2026 (polecenie „Kontynuuj zgodnie z planem”, patrz niżej). Pozostałe pakiety nie są rozpoczęte.
+**Zatwierdzenie kolejności nie jest pozwoleniem na rozpoczęcie wszystkich pakietów.** Start każdego pakietu wymaga osobnej zgody właściciela. Zgoda na start M0-A3 została udzielona 1.12.2026, na M0-D 2.12.2026 („Kontynuuj zgodnie z planem”), a na M0-E 2.12.2026 („Zacznij kolejny etap wg planu”). M0-B i M0-C nie są rozpoczęte.
 
 ## Decyzje właściciela z 30.11.2026 (po zamknięciu M0-A2)
 
 - M0-A1 i M0-A2: Accepted. Commity `b401b74` (poprawka `Panel`) i `c2372b8` (workflow APK) zostają w PR #1, bez revertów. Dokumentacja M0-A2 (`abdc1c4`) zaakceptowana. PR #1 pozostaje otwarty i nie jest scalany.
 - Roadmapowy M0-A nie był zamknięty jako w pełni zgodny ze specyfikacją do czasu zaakceptowania M0-A3 (etykiety brutto i netto). M0-A3 zostało zaakceptowane 1.12.2026.
-- **M0-A3:** zatwierdzony zakres L1, L2, L3, L5. L4 (brutto, odliczenie i netto w `TipTile` i formularzu) odrzucone na tym etapie. CSV, JSON, schemat i wzory bez zmian. Obie kopie `TipTile`, bez zależności od M0-D.
+- **M0-A3:** zatwierdzony zakres L1, L2, L3, L5. L4 (brutto, odliczenie i netto w `TipTile` i formularzu) odrzucone na tym etapie. CSV, JSON, schemat i wzory bez zmian.
 - **D14 = A: Accepted**, zgodnie z Architecture §6a, z warunkami: wycofanie także po zatwierdzeniu transakcji SQLite, brak usuwania flagi i plików przy nieudanym wycofaniu, Dokończ i Wycofaj odporne na ponowne uruchomienie, dokładny wcześniejszy stan prefs (także brak klucza), jawnie udokumentowana prywatność i niezweryfikowane `allowBackup`, minimalne porty. Retencja plików tylko ostatniej operacji, bez opcji „Odłóż”.
 
 ## Decyzje właściciela z 1.12.2026
@@ -42,38 +42,58 @@ Podział B–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejnoś
 - **D14, stan awaryjny:** gdy `restore_in_progress` istnieje, a wszystkie wymagane pliki odzyskiwania są niedostępne, aplikacja nie wykonuje Dokończ ani Wycofaj, nie usuwa flagi, nie usuwa ani nie nadpisuje pozostałych danych, blokuje normalne korzystanie i pokazuje komunikat o braku możliwości bezpiecznego odzyskania. Brak opcji „Odłóż”. Stan bazy jest opisywany jako **nieznany**. Szczegóły i kryteria D14-K15, K16, K17 w `RITMO_D14_Safe_Restore.md`.
 - **Kolejność M0 zatwierdzona jako plan:** M0-A3, M0-D, M0-E, M0-B, M0-C (bez zgody na start pakietów poza M0-A3).
 - **Zgoda na start M0-A3** i wolna ręka w realizacji zgodnie z dokumentacją i ustaleniami.
-- **M0-A3: Accepted** (In code, Tests passed, Accepted). Test APK na urządzeniu zakończony pomyślnie, układ interfejsu prawidłowy (bez problemów z zawijaniem etykiet, wysokością `TipTile` i rozmieszczeniem elementów). Weryfikacja obejmuje zmiany opisane w raporcie A3.
-- PR #1 pozostaje otwarty i nie jest scalany. Start M0-D i każdego kolejnego pakietu wymaga osobnej zgody.
+- **M0-A3: Accepted** (In code, Tests passed, Accepted). Test APK na urządzeniu zakończony pomyślnie, układ interfejsu prawidłowy.
+- PR #1 pozostaje otwarty i nie jest scalany.
 - Zamrożona baza v1.3 bez zmian.
 
 ## Decyzje właściciela z 2.12.2026
 
-- Polecenie „**Kontynuuj zgodnie z planem**”. Zostało odczytane jako zgoda na start następnego pakietu z planu, czyli **M0-D**. Zakres M0-D nie był wcześniej formalnie zatwierdzony, więc przyjęto najwęższy zakres wynikający z raportu E1-AUDIT i planu (patrz „M0-D: zakres i dowody”). Jeśli zakres lub odczyt polecenia jest inny, zmiana jest odwracalna (dwa małe commity).
-- M0-E, M0-B i M0-C nie są rozpoczęte.
+- Polecenie „**Kontynuuj zgodnie z planem**” zostało odczytane jako zgoda na start **M0-D**. Zakres M0-D (najwęższy, z raportu E1-AUDIT) był odwracalny.
+- **M0-D: Accepted** (In code, Tests passed, Accepted). APK sprawdzone na urządzeniu („APK ok”).
+- Polecenie „**Zacznij kolejny etap wg planu**”: zgoda na start **M0-E**. Zakres M0-E nie był wcześniej formalnie zatwierdzony, więc przyjęto zakres z roadmapy (Etapy 1–3, pakiet M0: testy bazy z `sqflite_common_ffi`, fikstury `calc_version`) i Architecture §5a i §6 (patrz niżej).
+- M0-B i M0-C nie są rozpoczęte.
 
-## M0-D: zakres i dowody (2.12.2026)
+## M0-D: dowody (2.12.2026)
 
-**Zakres (przyjęty, minimalny):** usunięcie duplikatu pomocników UI (`openForm`, `WorkplaceChips`, `deleteTipWithUndo`, `showTipOptions`, `TipTile`), które były w dwóch identycznych plikach (`home.dart`, `shared.dart`). Zostaje `shared.dart`, a `home.dart` jest usunięty. **Bez zmiany zachowania:** żadnych zmian etykiet, formatów, obliczeń, CSV, JSON v2, schematu, modeli ani `store.dart`.
+- **Zakres:** usunięcie duplikatu pomocników UI (`home.dart` usunięty, zostaje `shared.dart`). Bez zmian zachowania.
+- **Commity:** `fe7cb25` (trzy ekrany importują `shared.dart`, +1/−1 w każdym; test `TipTile` na jednej kopii) i `08f6c7d` (usunięcie `home.dart`).
+- **CI dla `08f6c7d`:** `checks` [`46877510856`](https://github.com/arekgrabka90/RITMO/actions/runs/46877510856/job/143447479727) i [`46877502590`](https://github.com/arekgrabka90/RITMO/actions/runs/46877502590/job/143447447879) oraz `build` [`46877502717`](https://github.com/arekgrabka90/RITMO/actions/runs/46877502717/job/143447448161), wszystkie `success`.
+- **Akceptacja:** właściciel, 2.12.2026, po teście APK.
 
-**Sprawdzone importy (Z, odczyt kodu na `m0-a1`):** `home.dart` importowały `dashboard.dart`, `period_details.dart` i `stats.dart`. `shared.dart` importowały `schedule.dart` i `shift_actions.dart`. Żadnego z plików nie importowały `main.dart`, `shift_form.dart`, `bulk_plan.dart`, `entry_form.dart` ani `settings.dart`. Żaden plik nie importował obu naraz.
+## M0-E: zakres i dowody (2–3.12.2026)
 
-**Commity na `m0-a1`:**
+**Zakres (przyjęty, bez zmiany zachowania aplikacji):**
 
-- `fe7cb25`: `dashboard.dart`, `period_details.dart` i `stats.dart` importują `shared.dart` (w każdym po jednej linii importu, +1/−1 wg statystyk commita), a `tiptile_labels_test.dart` testuje jednę kopię `TipTile`.
-- `08f6c7d`: usunięcie `napiwnik/lib/screens/home.dart`.
+- **Zależność tylko do testów:** `sqflite_common_ffi` w `dev_dependencies` (nie trafia do aplikacji).
+- **Minimalny szew w `db.dart`:** `AppDb.openAt(path, {singleInstance})` z tą samą konfiguracją co dotąd (wersja 4, `onConfigure`, `onCreate`, `onUpgrade`), wołane przez `_open()` ze ścieżką `napiwnik.db`, oraz `AppDb.testInstance` (`@visibleForTesting`). Schemat i migracje bez zmian (Z, odczyt kodu).
+- **`calc_version.dart`:** stała `calcVersion = 1` (nigdzie jeszcze nieużywana poza testem) i `calc_fixtures_test`.
+- **Testy schematu i migracji (`db_migration_test`):** migracje z wersji 1, 2 i 3 do 4 (dane wiersz po wierszu, wartości domyślne, sumy, `user_version` 4, klucze obce), schemat po migracji taki sam jak w bazie od zera, ponowne otwarcie bez zmian, `ON DELETE SET NULL`, odrzucanie wpisu z nieistniejącym miejscem oraz obecne zachowanie: brak `UNIQUE` na `shifts.tip_id`.
+- **Testy Store na prawdziwej bazie w pamięci (`store_db_test`):** `load`, miejsca pracy, wpisy, `addTipForShift` (transakcja i `StateError` przy drugim wpisie), usuwanie zmiany, wpisu i miejsca, `applyBulk` i `revertBulk`, kopia zapasowa i restore (przywrócenie z zachowaniem identyfikatorów, zastąpienie danych, uszkodzony plik bez zmian danych). To opis OBECNEGO zachowania, w tym nieatomowego restore (siatka bezpieczeństwa przed M0-B).
+- **CI:** w obu workflow krok instalacji `libsqlite3-dev` (testy bazy potrzebują biblioteki SQLite).
 
-**CI dla `08f6c7d`:** `checks` [`46877510856`](https://github.com/arekgrabka90/RITMO/actions/runs/46877510856/job/143447479727) i [`46877502590`](https://github.com/arekgrabka90/RITMO/actions/runs/46877502590/job/143447447879) oraz `build` (analyze, testy, APK) [`46877502717`](https://github.com/arekgrabka90/RITMO/actions/runs/46877502717/job/143447448161), wszystkie `success`. Logi nie były czytane, więc liczba testów i ostrzeżeń analizy jest nieznana.
+**Commity na `m0-a1`:** `8b1a740` (infrastruktura, `calc_version`, fikstury, CI), `6174220` (testy migracji), `861109d` (testy Store), `f187291` (poprawka jednego testu), a także tymczasowa diagnostyka CI `8a133a3` usunięta w `63ffae1`.
 
-**Kryteria akceptacji M0-D:**
+**Przebieg CI (jawnie):** `861109d` był **czerwony**. Logi nie są dla mnie dostępne, więc dodano tymczasowy workflow z osobnym zadaniem na test. Wskazał jedyny czerwony test: asercja, że `revertBulk` przywraca zastąpioną zmianę pod starym `id`. Kod aplikacji wstawia ją bez `id` (nowy rekord), co zgadza się z audytem E1. Poprawiono test (`f187291`), a nie aplikację, więc to **obecne zachowanie, nie błąd wprowadzony przez M0-E**. Diagnostykę usunięto.
 
-1. **D-K1:** w kodzie jest jedna kopia pomocników (`shared.dart`), a wszystkie importy wskazują na nią. Spełnione (lista importów wyżej, CI kompiluje).
-2. **D-K2:** zero zmian zachowania. Spełnione wg diffu: trzy ekrany zmieniły tylko po jednej linii importu, a symbole w usuniętym pliku były identyczne z `shared.dart` (obie kopie edytowane identycznie w A3).
-3. **D-K3:** zielone `checks` i `build`. Spełnione.
-4. **D-K4:** brak zmian etykiet, formatów, CSV, JSON v2, schematu, modeli i `store.dart`. Spełnione (lista plików w commitach).
-5. **D-K5:** test `TipTile` działa na jednej kopii. Spełnione.
-6. **D-K6:** sprawdzenie APK na urządzeniu i decyzja właściciela. **Czeka.**
+**CI zielone:** `checks` dla `8b1a740` [`46881655141`](https://github.com/arekgrabka90/RITMO/actions/runs/46881655141/job/143462026778), [`46881648333`](https://github.com/arekgrabka90/RITMO/actions/runs/46881648333/job/143462004077) i `build` [`46881647754`](https://github.com/arekgrabka90/RITMO/actions/runs/46881647754/job/143462001072); `checks` dla `6174220` [`46998229178`](https://github.com/arekgrabka90/RITMO/actions/runs/46998229178/job/143883367101), [`46998219139`](https://github.com/arekgrabka90/RITMO/actions/runs/46998219139/job/143883332354); `checks` dla `63ffae1` (po poprawce testu, wszystkie testy i analiza) [`47061149023`](https://github.com/arekgrabka90/RITMO/actions/runs/47061149023/job/144096682212), `success`. Logi nie były czytane, więc liczba testów i ostrzeżeń analizy jest nieznana.
 
-**Ograniczenie:** nie porównywałem kodu `home.dart` z `shared.dart` w momencie usunięcia (Niezweryfikowane): zakładam tożsamość na podstawie ostatnich commitów (A3 zmienił obie kopie identycznie, żadne późniejsze zmiany nie dotyczyły `home.dart`). Zielone CI potwierdza, że po usunięciu aplikacja się kompiluje i testy przechodzą.
+**Kryteria akceptacji M0-E:**
+
+1. **E-K1:** migracje z v1, v2 i v3 do v4 zachowują dane i prowadzą do schematu bazy od zera. Spełnione (CI), ale na odtworzonym DDL (patrz ograniczenia).
+2. **E-K2:** klucze obce i `ON DELETE SET NULL` zweryfikowane na prawdziwej bazie. Spełnione.
+3. **E-K3:** Store (zapisy, transakcja wpisu ze zmianą, usuwanie, bulk, kopia i restore) opisany testami na prawdziwej bazie. Spełnione.
+4. **E-K4:** fikstury `calc_version` z `f39ac37` oraz udokumentowane zmiany C1 i C2. Spełnione.
+5. **E-K5:** zero zmian zachowania aplikacji, schematu, JSON v2, CSV i wzorów. Spełnione wg diffu (poza dodanym szwem `openAt` i `testInstance`, bez wpływu na działanie).
+6. **E-K6:** zielone `checks` (analyze i wszystkie testy) na głowie `m0-a1`. Spełnione. `build` (APK) dla zmian M0-E: patrz następna sekcja.
+7. **E-K7:** sprawdzenie APK na urządzeniu i decyzja właściciela (szew w `db.dart` dotyczy otwarcia bazy w aplikacji). **Czeka.**
+
+**Ograniczenia i uwagi:**
+
+- DDL wersji 1–3 jest odtworzony z kroków `onUpgrade`, bo oryginalnych instalacji nie mamy. Testy nie są dowodem na prawdziwe stare bazy z telefonów.
+- Testy działają na SQLite z systemu komputera (biblioteka z CI), nie na SQLite z Androida.
+- Testy opisują obecne zachowanie, w tym: nieatomowy restore, `revertBulk` wstawiający zmianę pod nowym `id`, brak `UNIQUE` na `shifts.tip_id`.
+- `Store.load()` pokryte tylko dla pustej bazy i jako część restore. Nie testowano: `Store.load()` po przerwanym restore, przeniesienia ustawień z SharedPreferences po restore (poza celem) ani migracji na urządzeniu.
+- **Do decyzji właściciela (wynik tego pakietu):** wartość `calcVersion`. Zasada z Architecture §5a mówi, że numer rośnie, gdy to samo wejście daje inny wynik. M0-A (C1, C2, zaakceptowane) zmieniło wynik wskaźnika godzinowego dla dwóch klas wejść względem `f39ac37`, więc ściśle to wersja 2. Przyjęto tymczasowo 1 (numer jeszcze nigdzie nie jest zapisywany, pierwszy zapis to M4). Zmiana wartości jest jednolinijkowa i nie wpływa dziś na dane. Rekomendacja: erratum do §5a lub decyzja, od którego momentu liczy się numeracja.
 
 ## M0-A1: dowody
 
@@ -117,14 +137,13 @@ Podział B–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejnoś
 - **DST:** CI działa w UTC, a `elapsedMin` w trakcie zmiany liczy z różnicy `DateTime` (czas rzeczywisty), więc zachowanie w noc zmiany czasu nie jest testowane. M0 go nie zmienia.
 - **Karta „Dziś”:** zmiana pokazywana jest 4 godziny po końcu, więc jej tekstu nie da się stabilnie przetestować względem zegara. Wynik zmiany jest pokryty testami czystych funkcji, a sama karta tylko kodem i testem ręcznym. Gałąź zmiany w toku z wpisem nie ma testu widżetu. Dotyczy to też oznaczenia procentu utargu („brutto”) na tej karcie w A3.
 - **A3, tylko kod i test ręczny (bez testu widżetu):** pasek celu („Cel netto”), tytuł „Napiwki według miejsca (netto)” i etykiety kwot netto w Statystykach (pokryte automatycznie tylko jako stałe w `labels_test`).
-- `Store.load()` i `restore()` wymagają bazy, więc nie są testowane (M0-E; dla restore plan w `RITMO_D14_Safe_Restore.md`).
 - `flutter analyze` uruchamia się z `--no-fatal-infos --no-fatal-warnings`: błędy blokują, ostrzeżenia nie.
 
 ## Różnice względem planu M0-A z roadmapy
 
 - **Etykiety brutto i netto:** niezrealizowane dosłownie w M0-A1 i M0-A2, naprawione w M0-A3 (Accepted 1.12.2026).
-- Pliki objęte zmianą wykraczają poza listę z roadmapy (`stats.dart`, `overview.dart`, testy): doszły `store.dart`, `settings.dart`, `dashboard.dart`, `period_details.dart`, `schedule.dart`, `theme.dart` (poprawka właściciela), `hourly.dart`, `hourly_view.dart`, a w A3 `labels.dart`, `home.dart`, `shared.dart`, `entry_form.dart`. W M0-D usunięto `home.dart`.
+- Pliki objęte zmianą wykraczają poza listę z roadmapy (`stats.dart`, `overview.dart`, testy): doszły `store.dart`, `settings.dart`, `dashboard.dart`, `period_details.dart`, `schedule.dart`, `theme.dart` (poprawka właściciela), `hourly.dart`, `hourly_view.dart`, a w A3 `labels.dart`, `home.dart`, `shared.dart`, `entry_form.dart`. W M0-D usunięto `home.dart`, a w M0-E zmieniono `db.dart` (szew testowy) i dodano `calc_version.dart`.
 
 ## Następny etap wg roadmapy
 
-Kolejność: Etap 1 (audyt) → **M0** → Etap 2 (czas) → M1b → Etap 3 (rozliczenie) → test terenowy. M0 nie jest ukończone. Etap 2 nie startuje przed zakończeniem M0 i rozstrzygnięciem D1, D9, D13. Merge PR #1 do `ritmo-develop` czeka na osobną decyzję. Najbliższy krok: ocena i akceptacja M0-D (test APK) przez właściciela. Start M0-E i kolejnych pakietów wymaga osobnej zgody.
+Kolejność: Etap 1 (audyt) → **M0** → Etap 2 (czas) → M1b → Etap 3 (rozliczenie) → test terenowy. M0 nie jest ukończone. Etap 2 nie startuje przed zakończeniem M0 i rozstrzygnięciem D1, D9, D13. Merge PR #1 do `ritmo-develop` czeka na osobną decyzję. Najbliższy krok: ocena i akceptacja M0-E (test APK, decyzja o `calcVersion`). Start M0-B i M0-C wymaga osobnej zgody.
