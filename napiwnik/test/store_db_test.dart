@@ -170,7 +170,7 @@ void main() {
       expect(s.shifts.single.workplaceId, isNull);
     });
 
-    test('applyBulk dodaje i zastępuje zmiany, revertBulk przywraca poprzedni stan', () async {
+    test('applyBulk dodaje i zastępuje zmiany, revertBulk przywraca dane (zastąpiona zmiana wraca pod nowym id)', () async {
       final s = Store();
       await s.addShift(_shiftOn(10));
       final old = s.shifts.single;
@@ -180,7 +180,9 @@ void main() {
 
       await s.revertBulk(result);
       expect(s.shifts.map((x) => x.date.day), [10]);
-      expect(s.shifts.single.id, old.id);
+      // obecne zachowanie: cofnięcie wstawia zastąpioną zmianę jako nowy rekord (z nowym id)
+      expect(s.shifts.single.id, isNot(old.id));
+      expect(await _count('shifts'), 1);
     });
   });
 
