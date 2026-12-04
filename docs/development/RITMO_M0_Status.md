@@ -1,6 +1,6 @@
 # RITMO: status M0 (dokument żywy)
 
-*Stan na 3.12.2026 · gałąź `m0-a1` (PR #1 otwarty, nie scalony) · kod aplikacji i testów do commita `d771b50`*
+*Stan na 3.12.2026 · gałąź `m0-a1` (PR #1 otwarty, nie scalony) · kod aplikacji i testów do commita `58398a9`*
 
 To dokument roboczy, który śledzi realizację pakietów M0. Nie zmienia zamrożonej bazy v1.3 (Product Specification, Architecture, Etapy 1–3). Statusy pakietów: **In code → Tests passed → Accepted**. „Tests passed” wymaga dowodu z uruchomienia GitHub Actions, a „Accepted” akceptacji właściciela na urządzeniu, nie samego zielonego CI.
 
@@ -12,7 +12,7 @@ To dokument roboczy, który śledzi realizację pakietów M0. Nie zmienia zamro�
 | **M0-A2** ustawienie trybu, UI, testy Store i widżetów | Accepted | Accepted | Accepted |
 | **M0-A3** etykiety brutto i netto ([`RITMO_M0A3_Labels.md`](RITMO_M0A3_Labels.md)) | Accepted | Accepted | Accepted |
 | **M0-D** usunięcie duplikatu `home.dart` / `shared.dart` | Accepted | Accepted | Accepted |
-| **M0-E** testy bazy i migracji, fikstury `calc_version` (patrz „M0-E: zakres i dowody”) | zaimplementowane, czeka na akceptację | CI zielone (dowody niżej), czeka na akceptację | czeka na test na urządzeniu i decyzję właściciela |
+| **M0-E** testy bazy i migracji, fikstury `calc_version` (patrz „M0-E: zakres i dowody”) | pozytywna ocena właściciela (3.12.2026) | pozytywna ocena dotychczasowych przebiegów CI; ponowne CI po zmianie `calcVersion` na 2 wymagane (patrz M0-E) | czeka na test APK właściciela |
 | M0-B, część restore ([`RITMO_D14_Safe_Restore.md`](RITMO_D14_Safe_Restore.md)): **D14 = A Accepted** (ze stanem awaryjnym), w planie jako 4., czeka na zgodę na start | nie rozpoczęto | nie rozpoczęto | nie rozpoczęto |
 | M0-B, część `await` w setterach ustawień: zakres nie zatwierdzony | nie rozpoczęto | nie rozpoczęto | nie rozpoczęto |
 | M0-C obsługa `payOffset` (kontrolka, `Store.daysToPay` w Dashboardzie): w planie jako 5., zakres nie zatwierdzony | nie rozpoczęto | nie rozpoczęto | nie rozpoczęto |
@@ -23,7 +23,7 @@ Podział B–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejnoś
 
 1. **M0-A3** (etykiety): zaakceptowane 1.12.2026.
 2. **M0-D** (duplikat `TipTile` i pomocników): zaakceptowane 2.12.2026.
-3. **M0-E** (testy bazy i migracji, `sqflite_common_ffi`, fikstury `calc_version`): zaimplementowane 2–3.12.2026, czeka na akceptację.
+3. **M0-E** (testy bazy i migracji, `sqflite_common_ffi`, fikstury `calc_version`): zaimplementowane 2–3.12.2026, czeka na test APK i akceptację.
 4. **M0-B** (restore wg D14 i pozostałe zmiany setterów).
 5. **M0-C** (`payOffset`): osobny pakiet funkcjonalny.
 
@@ -53,6 +53,12 @@ Podział B–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejnoś
 - Polecenie „**Zacznij kolejny etap wg planu**”: zgoda na start **M0-E**. Zakres M0-E nie był wcześniej formalnie zatwierdzony, więc przyjęto zakres z roadmapy (Etapy 1–3, pakiet M0: testy bazy z `sqflite_common_ffi`, fikstury `calc_version`) i Architecture §5a i §6 (patrz niżej).
 - M0-B i M0-C nie są rozpoczęte.
 
+## Decyzje właściciela z 3.12.2026
+
+- **Niezależna ocena M0-E** (kod, testy, migracje, dokumentacja, GitHub Actions): ocena techniczna pozytywna, nie ma potrzeby cofania zmian aplikacji.
+- **`calcVersion = 2`.** Architecture §5a definiuje wersję 1 jako logikę z `f39ac37`, a C1 i C2 zmieniają wyniki dla tych samych wejść, więc według przyjętej reguły to zmiana algorytmu. **Reguła §5a nie jest zmieniana.** Zachowane historyczne fikstury wersji 1 (C1 = 2500, C2 = 2250) oraz fikstury wersji 2 (C1 = 1500, C2 = 1500).
+- Statusy M0-E wg właściciela: In code pozytywna ocena, Tests passed pozytywna ocena dotychczasowych przebiegów (wymagane ponowne CI po zmianie wersji), Accepted czeka na test APK. M0-B i M0-C nie są rozpoczęte. PR #1 pozostaje otwarty i nie jest scalany.
+
 ## M0-D: dowody (2.12.2026)
 
 - **Zakres:** usunięcie duplikatu pomocników UI (`home.dart` usunięty, zostaje `shared.dart`). Bez zmian zachowania.
@@ -66,34 +72,40 @@ Podział B–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejnoś
 
 - **Zależność tylko do testów:** `sqflite_common_ffi` w `dev_dependencies` (nie trafia do aplikacji).
 - **Minimalny szew w `db.dart`:** `AppDb.openAt(path, {singleInstance})` z tą samą konfiguracją co dotąd (wersja 4, `onConfigure`, `onCreate`, `onUpgrade`), wołane przez `_open()` ze ścieżką `napiwnik.db`, oraz `AppDb.testInstance` (`@visibleForTesting`). Schemat i migracje bez zmian (Z, odczyt kodu).
-- **`calc_version.dart`:** stała `calcVersion = 1` (nigdzie jeszcze nieużywana poza testem) i `calc_fixtures_test`.
+- **`calc_version.dart`:** stała `calcVersion = 2` (od 3.12.2026, wcześniej tymczasowo 1) i `calc_fixtures_test` z fiksturami wersji 1 i 2.
+- **Fikstury kalkulatora (`calc_fixtures_test`):**
+  - **wersja 2 (obecna logika):** A (okres 16–22.11, 136 zł/h i prognoza 47044), B (prognoza 28000), C (kwoty, godziny, zaokrąglanie), C1 = 1500, C2 = 1500;
+  - **wersja 1 (historyczna, logika z `f39ac37`):** A i B dają ten sam wynik co wersja 2, C1 = 2500, C2 = 2250. Aplikacja wersji 1 już nie liczy, więc wzorem jest odtworzona w teście formuła stawki godzinowej v1 (licznik: napiwki netto wszystkich wpisów okresu, mianownik: odpracowane minuty, `.round()`), zastosowana do sum zwracanych przez obecny kod (napiwki netto, minuty i liczba wpisów nie różnią się między wersjami).
 - **Testy schematu i migracji (`db_migration_test`):** migracje z wersji 1, 2 i 3 do 4 (dane wiersz po wierszu, wartości domyślne, sumy, `user_version` 4, klucze obce), schemat po migracji taki sam jak w bazie od zera, ponowne otwarcie bez zmian, `ON DELETE SET NULL`, odrzucanie wpisu z nieistniejącym miejscem oraz obecne zachowanie: brak `UNIQUE` na `shifts.tip_id`.
 - **Testy Store na prawdziwej bazie w pamięci (`store_db_test`):** `load`, miejsca pracy, wpisy, `addTipForShift` (transakcja i `StateError` przy drugim wpisie), usuwanie zmiany, wpisu i miejsca, `applyBulk` i `revertBulk`, kopia zapasowa i restore (przywrócenie z zachowaniem identyfikatorów, zastąpienie danych, uszkodzony plik bez zmian danych). To opis OBECNEGO zachowania, w tym nieatomowego restore (siatka bezpieczeństwa przed M0-B).
 - **CI:** w obu workflow krok instalacji `libsqlite3-dev` (testy bazy potrzebują biblioteki SQLite).
 
-**Commity na `m0-a1`:** `8b1a740` (infrastruktura, `calc_version`, fikstury, CI), `6174220` (testy migracji), `861109d` (testy Store), `f187291` (poprawka jednego testu), `d771b50` (dokumentacja i komentarz w `calc_version.dart`), a także tymczasowa diagnostyka CI `8a133a3` usunięta w `63ffae1`.
+**Commity na `m0-a1`:** `8b1a740` (infrastruktura, `calc_version`, fikstury, CI), `6174220` (testy migracji), `861109d` (testy Store), `f187291` (poprawka jednego testu), `d771b50` i `968d716` (dokumentacja), `58398a9` (`calcVersion = 2` i fikstury wersji 1 i 2), a także tymczasowa diagnostyka CI `8a133a3` usunięta w `63ffae1`.
 
 **Przebieg CI (jawnie):** `861109d` był **czerwony**. Logi nie są dla mnie dostępne, więc dodano tymczasowy workflow z osobnym zadaniem na test. Wskazał jedyny czerwony test: asercja, że `revertBulk` przywraca zastąpioną zmianę pod starym `id`. Kod aplikacji wstawia ją bez `id` (nowy rekord), co zgadza się z audytem E1. Poprawiono test (`f187291`), a nie aplikację, więc to **obecne zachowanie, nie błąd wprowadzony przez M0-E**. Diagnostykę usunięto.
 
-**CI zielone dla głowy `d771b50` (analiza, wszystkie testy i APK):** `checks` [`47061993836`](https://github.com/arekgrabka90/RITMO/actions/runs/47061993836/job/144099501134) i [`47061984609`](https://github.com/arekgrabka90/RITMO/actions/runs/47061984609/job/144099469488) oraz `build` [`47061984488`](https://github.com/arekgrabka90/RITMO/actions/runs/47061984488/job/144099469538), wszystkie `success`. Wcześniej zielone: `checks` i `build` dla `8b1a740`, `checks` dla `6174220` i `63ffae1`. Logi nie były czytane, więc liczba testów i ostrzeżeń analizy jest nieznana.
+**CI zielone przed zmianą `calcVersion` (głowa `d771b50`, analiza, wszystkie testy i APK):** `checks` [`47061993836`](https://github.com/arekgrabka90/RITMO/actions/runs/47061993836/job/144099501134) i [`47061984609`](https://github.com/arekgrabka90/RITMO/actions/runs/47061984609/job/144099469488) oraz `build` [`47061984488`](https://github.com/arekgrabka90/RITMO/actions/runs/47061984488/job/144099469538), wszystkie `success`.
+
+**CI po zmianie `calcVersion = 2` (commit `58398a9`):** **w trakcie sporządzania tej notatki wynik nie był jeszcze widoczny** (lista przebiegów dla głowy PR była pusta). Wynik `checks` i `build` oraz APK z tego commitu należy odczytać na stronie Actions gałęzi `m0-a1` (artefakt `napiwnik-apk` w przebiegu `Napiwnik APK`). Dopóki nie ma zielonego wyniku po zmianie, status Tests passed dla M0-E pozostaje warunkowy (zgodnie z decyzją właściciela o wymaganym ponownym CI).
 
 **Kryteria akceptacji M0-E:**
 
 1. **E-K1:** migracje z v1, v2 i v3 do v4 zachowują dane i prowadzą do schematu bazy od zera. Spełnione (CI), ale na odtworzonym DDL (patrz ograniczenia).
 2. **E-K2:** klucze obce i `ON DELETE SET NULL` zweryfikowane na prawdziwej bazie. Spełnione.
 3. **E-K3:** Store (zapisy, transakcja wpisu ze zmianą, usuwanie, bulk, kopia i restore) opisany testami na prawdziwej bazie. Spełnione.
-4. **E-K4:** fikstury `calc_version` z `f39ac37` oraz udokumentowane zmiany C1 i C2. Spełnione.
+4. **E-K4:** fikstury kalkulatora: historyczne wersji 1 (z `f39ac37`, w tym C1 = 2500 i C2 = 2250) oraz obecne wersji 2 (C1 = 1500, C2 = 1500). Spełnione w kodzie (wynik CI po zmianie: patrz wyżej).
 5. **E-K5:** zero zmian zachowania aplikacji, schematu, JSON v2, CSV i wzorów. Spełnione wg diffu (poza dodanym szwem `openAt` i `testInstance`, bez wpływu na działanie).
-6. **E-K6:** zielone `checks` (analyze i wszystkie testy) i `build` (APK) na głowie `m0-a1`. Spełnione.
-7. **E-K7:** sprawdzenie APK na urządzeniu i decyzja właściciela (szew w `db.dart` dotyczy otwarcia bazy w aplikacji). **Czeka.**
+6. **E-K6:** zielone `checks` (analyze i wszystkie testy) i `build` (APK) na głowie `m0-a1`. Spełnione dla `d771b50`. **Dla `58398a9` (po zmianie `calcVersion`) oczekuje na odczyt wyniku.**
+7. **E-K7:** `calcVersion = 2`, reguła §5a bez zmian. Spełnione w kodzie.
+8. **E-K8:** sprawdzenie APK na urządzeniu i decyzja właściciela (szew w `db.dart` dotyczy otwarcia bazy w aplikacji). **Czeka.**
 
 **Ograniczenia i uwagi:**
 
-- DDL wersji 1–3 jest odtworzony z kroków `onUpgrade`, bo oryginalnych instalacji nie mamy. Testy nie są dowodem na prawdziwe stare bazy z telefonów.
+- DDL wersji 1–3 bazy jest odtworzony z kroków `onUpgrade`, bo oryginalnych instalacji nie mamy. Testy nie są dowodem na prawdziwe stare bazy z telefonów.
 - Testy działają na SQLite z systemu komputera (biblioteka z CI), nie na SQLite z Androida.
 - Testy opisują obecne zachowanie, w tym: nieatomowy restore, `revertBulk` wstawiający zmianę pod nowym `id`, brak `UNIQUE` na `shifts.tip_id`.
 - `Store.load()` pokryte tylko dla pustej bazy i jako część restore. Nie testowano: `Store.load()` po przerwanym restore, przeniesienia ustawień z SharedPreferences po restore (poza celem) ani migracji na urządzeniu.
-- **Do decyzji właściciela (wynik tego pakietu):** wartość `calcVersion`. Zasada z Architecture §5a mówi, że numer rośnie, gdy to samo wejście daje inny wynik. M0-A (C1, C2, zaakceptowane) zmieniło wynik wskaźnika godzinowego dla dwóch klas wejść względem `f39ac37`, więc ściśle to wersja 2. Przyjęto tymczasowo 1 (numer jeszcze nigdzie nie jest zapisywany, pierwszy zapis to M4). Zmiana wartości jest jednolinijkowa i nie wpływa dziś na dane. Rekomendacja: erratum do §5a lub decyzja, od którego momentu liczy się numeracja.
+- Fikstury wersji 1 dla C1 i C2 opierają się na odtworzonym w teście wzorze, a nie na uruchomieniu starego kodu (kodu `f39ac37` w aplikacji już nie ma). Zgodność wzoru z `f39ac37` wynika z odczytu poprzedniej wersji `PeriodStats.tipsPerHour` (Z), a nie z automatycznego porównania.
 
 ## M0-A1: dowody
 
@@ -146,4 +158,4 @@ Podział B–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejnoś
 
 ## Następny etap wg roadmapy
 
-Kolejność: Etap 1 (audyt) → **M0** → Etap 2 (czas) → M1b → Etap 3 (rozliczenie) → test terenowy. M0 nie jest ukończone. Etap 2 nie startuje przed zakończeniem M0 i rozstrzygnięciem D1, D9, D13. Merge PR #1 do `ritmo-develop` czeka na osobną decyzję. Najbliższy krok: ocena i akceptacja M0-E (test APK, decyzja o `calcVersion`). Start M0-B i M0-C wymaga osobnej zgody.
+Kolejność: Etap 1 (audyt) → **M0** → Etap 2 (czas) → M1b → Etap 3 (rozliczenie) → test terenowy. M0 nie jest ukończone. Etap 2 nie startuje przed zakończeniem M0 i rozstrzygnięciem D1, D9, D13. Merge PR #1 do `ritmo-develop` czeka na osobną decyzję. Najbliższy krok: odczyt wyniku CI dla `58398a9`, test APK i decyzja o akceptacji M0-E. Start M0-B i M0-C wymaga osobnej zgody.
