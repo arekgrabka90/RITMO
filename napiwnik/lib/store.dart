@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'backup.dart';
 import 'dates.dart';
 import 'db.dart';
+import 'hourly.dart';
 import 'models.dart';
 import 'period.dart';
 import 'planning.dart';
@@ -54,6 +55,10 @@ class Store extends ChangeNotifier {
   DateTime? lastBackupAt;
 
   bool onboarded = false;
+
+  /// Jak pokazywać „napiwki na godzinę”: na okres rozliczeniowy (domyślnie) albo na zmianę.
+  /// Ustawienie jest tylko w SharedPreferences (nie ma go w kopii zapasowej); brak klucza = okresowo.
+  TipsPerHourMode tipsPerHourMode = TipsPerHourMode.period;
 
   // Blokada PIN: w pamięci telefonu jest tylko hash z solą, nigdy sam PIN.
   String? _pinHash;
@@ -160,6 +165,7 @@ class Store extends ChangeNotifier {
     _pinHash = prefs.getString('pin_hash');
     _pinSalt = prefs.getString('pin_salt');
     onboarded = prefs.getBool('onboarded') ?? false;
+    tipsPerHourMode = tipsPerHourModeFromPref(prefs.getString(tipsPerHourModePrefKey));
     notifyListeners();
   }
 
@@ -429,6 +435,15 @@ class Store extends ChangeNotifier {
     onboarded = true;
     (await SharedPreferences.getInstance()).setBool('onboarded', true);
     notifyListeners();
+  }
+
+  /// Tryb pokazywania „napiwków na godzinę”. Zmiana jest od razu widoczna, a zapis do pamięci
+  /// telefonu jest oczekiwany (w odróżnieniu od starszych ustawień).
+  Future<void> setTipsPerHourMode(TipsPerHourMode m) async {
+    tipsPerHourMode = m;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(tipsPerHourModePrefKey, tipsPerHourModeToPref(m));
   }
 
   // ---- blokada PIN ----

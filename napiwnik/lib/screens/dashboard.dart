@@ -4,15 +4,17 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../dates.dart';
+import '../hourly.dart';
+import '../hourly_view.dart';
+import '../labels.dart';
 import '../models.dart';
 import '../overview.dart';
-import '../percent.dart';
 import '../period.dart';
 import '../store.dart';
 import '../theme.dart';
 import '../util.dart';
-import 'home.dart';
 import 'period_details.dart';
+import 'shared.dart';
 import 'shift_actions.dart';
 import 'shift_form.dart';
 import 'tiles.dart';
@@ -86,7 +88,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
         final left = period.daysLeft(today);
         final goal = store.goal;
         final muted = Theme.of(context).colorScheme.onSurfaceVariant;
-        final perHour = stats.tipsPerHour;
+        final hourly = hourlyResult(
+          mode: store.tipsPerHourMode,
+          period: period,
+          shifts: shifts,
+          tips: tipList,
+          now: now,
+        );
         final sales = salesLine(stats);
 
         return Scaffold(
@@ -144,7 +152,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         label: 'Napiwki netto',
                         value: fmtMoney(stats.tipsNet),
                         caption: [
-                          perHour == null ? 'brak wpisów' : '${fmtMoney(perHour)} na godzinę',
+                          ...hourlyCaptionLines(store.tipsPerHourMode, hourly),
                           if (sales != null) sales,
                         ].join('\n'),
                         onTap: _openDetails,
@@ -164,7 +172,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                       ),
                                     ),
                                     const SizedBox(height: 4),
-                                    Text('Cel ${fmtMoney(goal)}',
+                                    Text(goalLabel(goal),
                                         style: TextStyle(fontSize: 12, color: muted)),
                                   ],
                                 ),
@@ -251,6 +259,8 @@ class _TodayCard extends StatelessWidget {
       final phase = phaseOf(s, now);
       final elapsed = elapsedMin(s, now);
       final tip = s.tipId == null ? null : store.tipById(s.tipId!);
+      // Indywidualny wynik zmiany (z czasu zmiany), niezależnie od trybu z Ustawień.
+      final rate = shiftRate(s, tip, now);
       if (phase == ShiftPhase.upcoming) {
         big = fmtDuration(s.durationMin);
         bigCaption = 'zaplanowana zmiana';
@@ -261,15 +271,15 @@ class _TodayCard extends StatelessWidget {
         bigCaption = 'przepracowane dzisiaj';
         progress = s.durationMin > 0 ? elapsed / s.durationMin : null;
         status = 'Zostało ${fmtDuration(s.durationMin - elapsed)}, do ${fmtTime(s.endMin)}';
+        if (rate != null) status += ' · ${shiftRateText(rate)}';
       } else {
         big = fmtDuration(s.durationMin);
         bigCaption = 'przepracowane dzisiaj';
         if (s.isDone) {
-          final ph = tip?.perHour;
           final pct = tip?.tipPercent;
           status = tip == null
               ? 'Napiwki wpisane'
-              : 'Napiwki netto ${fmtMoney(tip.net)}${ph != null ? ' · ${fmtMoney(ph.round())}/h' : ''}${pct != null ? ' · ${fmtPercent(pct)} utargu' : ''}';
+              : 'Napiwki netto ${fmtMoney(tip.net)}${rate != null ? ' · ${shiftRateText(rate)}' : ''}${pct != null ? ' · ${salesShareOfSalesText(pct)}' : ''}';
         } else {
           status = 'Dotknij, aby wpisać napiwki';
           statusColor = _gold;

@@ -25,6 +25,8 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
+  # Tylko testy: prawdziwa baza SQLite na komputerze (testy migracji i Store), bez wpływu na aplikację.
+  sqflite_common_ffi: ^2.3.3
 
 flutter:
   uses-material-design: true

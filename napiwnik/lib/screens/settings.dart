@@ -6,6 +6,8 @@ import 'package:intl/intl.dart';
 
 import '../dates.dart';
 import '../export.dart';
+import '../hourly.dart';
+import '../hourly_view.dart';
 import '../models.dart';
 import '../period.dart';
 import '../store.dart';
@@ -100,7 +102,20 @@ class SettingsScreen extends StatelessWidget {
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => _goalDialog(context),
                     ),
+                    ListTile(
+                      title: const Text('Napiwki na godzinę'),
+                      subtitle: Text(tipsPerHourModeName(store.tipsPerHourMode)),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => _tipsPerHourDialog(context),
+                    ),
                   ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+                child: Text(
+                  'Wskaźnik „na godzinę” liczy każdą minioną zmianę jako przepracowaną (aplikacja nie ma statusu zmiany), więc usuń zmiany, które się nie odbyły. „Na okres rozliczeniowy” wlicza do godzin także zmiany bez wpisu napiwków, „Na zmianę” liczy tylko zmiany z wpisem. Szczegóły zmiany zawsze pokazują jej własny wynik.',
+                  style: TextStyle(color: muted, fontSize: 13),
                 ),
               ),
               _section(context, 'Tydzień'),
@@ -235,6 +250,19 @@ class SettingsScreen extends StatelessWidget {
       [for (final t in PeriodType.values) MapEntry(t, periodTypeName(t))],
     );
     if (t != null) await store.setPeriodType(t);
+  }
+
+  Future<void> _tipsPerHourDialog(BuildContext context) async {
+    final m = await _choose<TipsPerHourMode>(
+      context,
+      'Napiwki na godzinę',
+      store.tipsPerHourMode,
+      [
+        for (final m in const [TipsPerHourMode.period, TipsPerHourMode.shift])
+          MapEntry(m, tipsPerHourModeName(m)),
+      ],
+    );
+    if (m != null) await store.setTipsPerHourMode(m);
   }
 
   Future<void> _anchorPicker(BuildContext context) async {
