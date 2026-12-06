@@ -12,6 +12,7 @@ import 'hourly.dart';
 import 'models.dart';
 import 'period.dart';
 import 'planning.dart';
+import 'restore.dart';
 
 final store = Store();
 
@@ -494,42 +495,14 @@ class Store extends ChangeNotifier {
         ),
       );
 
-  /// Zastępuje całą bazę zawartością kopii. Plik jest w całości sprawdzany ZANIM cokolwiek zostanie
-  /// usunięte, a zapis do bazy to jedna transakcja (przy błędzie stare dane zostają).
-  /// Ustawienia z kopii (jeśli są) nadpisują obecne. Rzuca FormatException przy złym pliku.
+  /// Zastępuje całą bazę zawartością kopii wg D14 (orkiestracja w restore.dart). Plik jest w całości
+  /// sprawdzany ZANIM cokolwiek się zmieni, a przed zmianą danych zapisywane są pliki odzyskiwania i
+  /// znacznik `restore_in_progress`. Przy błędzie dane i ustawienia wracają do stanu sprzed operacji;
+  /// jeśli wycofanie się nie uda, znacznik i pliki zostają, a przy następnym starcie działa ekran
+  /// odzyskiwania. Ustawienia z kopii (jeśli są) nadpisują obecne. Rzuca FormatException przy złym
+  /// pliku, a przy innych błędach [RestoreFailure].
   Future<void> restore(String json) async {
-    final backup = parseBackup(json);
-    final db = await AppDb.instance;
-    await db.transaction((txn) async {
-      await txn.delete('shifts');
-      await txn.delete('tips');
-      await txn.delete('workplaces');
-      for (final w in backup.workplaces) {
-        await txn.insert('workplaces', w.toMap());
-      }
-      for (final t in backup.tips) {
-        await txn.insert('tips', t.toMap());
-      }
-      for (final s in backup.shifts) {
-        await txn.insert('shifts', s.toMap());
-      }
-    });
-    await setGoal(backup.goal);
-    final st = backup.settings;
-    if (st != null) {
-      final ws = st.weekStartDay;
-      if (ws != null) await setWeekStartDay(ws);
-      final pt = st.periodType;
-      if (pt != null) await setPeriodType(pt);
-      final pa = st.periodAnchor;
-      if (pa != null) await setPeriodAnchor(pa);
-      final pd = st.payDay;
-      if (pd != null) await setPayDay(pd);
-      final po = st.payOffset;
-      if (po != null) await setPayOffset(po);
-      final tl = st.templates;
-      if (tl != null) await setTemplates(tl);
-    }
+    await productionRestoreService().run(json);
     filterId = null;
     await load();
   }
