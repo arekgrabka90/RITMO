@@ -1,13 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:napiwnik/db.dart';
 import 'package:napiwnik/models.dart';
+import 'package:napiwnik/restore.dart';
 import 'package:napiwnik/store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import 'restore_fakes.dart';
+
 // Testy Store na prawdziwej bazie SQLite w pamięci (sqflite_common_ffi), przez ten sam kod co
-// aplikacja. Opisują OBECNE zachowanie (M0-E: siatka bezpieczeństwa przed zmianą restore w M0-B),
-// w tym nieatomowy restore, którego tu nie zmieniamy.
+// aplikacja. Od M0-B restore idzie przez orkiestrację D14 (restore.dart), a pliki robocze są tu
+// w pamięci (FakeFiles). Szczegółowe scenariusze błędów restore są w restore_test.dart (atrapy).
 
 late Database _db;
 
@@ -64,11 +67,13 @@ void main() {
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
+    testRestoreFiles = FakeFiles();
     _db = await _freshDb();
   });
 
   tearDown(() async {
     AppDb.testInstance = null;
+    testRestoreFiles = null;
     await _db.close();
   });
 
@@ -144,7 +149,7 @@ void main() {
       expect(await _count('shifts'), 0);
     });
 
-    test('usunięcie wpisu odłącza go od zmiany, zmiana zostaje', () async {
+    test('usunięcie wpisu odczącza go od zmiany, zmiana zostaje', () async {
       final s = Store();
       await s.addShift(_shiftOn(10));
       await s.addTipForShift(_tipOn(10), s.shifts.single);
@@ -186,7 +191,7 @@ void main() {
     });
   });
 
-  group('kopia zapasowa i restore (obecne zachowanie)', () {
+  group('kopia zapasowa i restore (przez orkiestrację D14)', () {
     test('kopia przywrócona do pustej bazy daje te same dane i identyfikatory', () async {
       final src = await _populated();
       final json = src.backupJson();
@@ -225,6 +230,21 @@ void main() {
       expect(_tips(other), tips);
       expect(other.shifts.length, 1);
       expect(await _count('tips'), 2);
+    });
+
+    test('po udanym restore nie ma znacznika, a pliki ostatniej operacji zostają', () async {
+      final src = await _populated();
+      final json = src.backupJson();
+      final files = FakeFiles();
+      testRestoreFiles = files;
+
+      await _db.close();
+      _db = await _freshDb();
+      await Store().restore(json);
+
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.containsKey(restoreFlagKey), isFalse);
+      expect(files.files.length, 3);
     });
 
     test('uszkodzony plik: FormatException i dane bez zmian (w pamięci i w bazie)', () async {

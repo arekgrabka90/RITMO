@@ -41,6 +41,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
     try {
       await action();
       await widget.onResolved();
+      if (mounted) setState(() => _busy = false);
     } catch (e) {
       RecoveryState? fresh;
       try {

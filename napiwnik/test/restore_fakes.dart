@@ -7,14 +7,17 @@ import 'package:napiwnik/restore.dart';
 // Atrapy portów restore (D14) z wstrzykiwaniem błędów i symulacją zabicia procesu.
 // To nie jest plik testowy (nie ma „_test” w nazwie), tylko wspólne narzędzia testów.
 
-/// Wspólny licznik operacji wszystkich portów. Po [killAfter] operacjach każde kolejne wywołanie
-/// rzuca wyjątek, jakby proces został zabity (stan atrap zostaje zamrożony).
+/// Wspólny licznik operacji wszystkich portów. Po ustawieniu [killAfter] = n, po n kolejnych
+/// operacjach (liczonych od teraz) każde wywołanie rzuca wyjątek, jakby proces został zabity
+/// (stan atrap zostaje zamrożony). null = działa normalnie.
 class FakeEnv {
   int ops = 0;
-  int? killAfter;
+  int? _killAt;
+
+  set killAfter(int? n) => _killAt = n == null ? null : ops + n;
 
   void tick() {
-    final k = killAfter;
+    final k = _killAt;
     if (k != null && ops >= k) throw Exception('proces przerwany');
     ops++;
   }
