@@ -13,21 +13,21 @@ To dokument roboczy, który śledzi realizację pakietów M0. Nie zmienia zamro�
 | **M0-A3** etykiety brutto i netto ([`RITMO_M0A3_Labels.md`](RITMO_M0A3_Labels.md)) | Accepted | Accepted | Accepted |
 | **M0-D** usunięcie duplikatu `home.dart` / `shared.dart` | Accepted | Accepted | Accepted |
 | **M0-E** testy bazy i migracji, fikstury `calc_version` | Accepted (wg właściciela, 5.12.2026) | Accepted (wg właściciela, 5.12.2026) | Accepted (właściciel, 5.12.2026, „APK OK”) |
-| **M0-B, część restore** ([`RITMO_D14_Safe_Restore.md`](RITMO_D14_Safe_Restore.md), D14 = A Accepted) | w kodzie (6.12.2026), do oceny właściciela | `checks` i `build` zielone dla `f770c15` (patrz „M0-B restore: zakres i dowody”), do oceny właściciela | czeka na test APK na urządzeniu i decyzję |
+| **M0-B, część restore** ([`RITMO_D14_Safe_Restore.md`](RITMO_D14_Safe_Restore.md), D14 = A) | Accepted (wg właściciela, 6.12.2026) | Accepted (wg właściciela, 6.12.2026; CI zielone dla `f770c15`) | Accepted (właściciel, 6.12.2026, test APK pozytywny) |
 | M0-B, część `await` w setterach ustawień: zakres nie zatwierdzony | nie rozpoczęto | nie rozpoczęto | nie rozpoczęto |
 | M0-C obsługa `payOffset` (kontrolka, `Store.daysToPay` w Dashboardzie): w planie jako 5., zakres nie zatwierdzony | nie rozpoczęto | nie rozpoczęto | nie rozpoczęto |
 
-Podział B–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejność jako plan (patrz niżej) oraz zakres M0-A3 i D14. Zakres pozostałych pakietów (`await` w setterach, C), zamknięcie Etapu 1 i errata do v1.3 pozostają nierozstrzygnięte (decyzja właściciela).
+Podział B–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejność jako plan (patrz niżej) oraz zakres M0-A3 i D14. Akceptacja M0-B z 6.12.2026 dotyczy **wyłącznie części restore wg D14**. Zakres pozostałych części (`await` w setterach, C), zamknięcie Etapu 1 i errata do v1.3 pozostają nierozstrzygnięte (decyzja właściciela).
 
 ## Plan kolejności M0 (zatwierdzony jako plan 1.12.2026)
 
 1. **M0-A3** (etykiety): zaakceptowane 1.12.2026.
 2. **M0-D** (duplikat `TipTile` i pomocników): zaakceptowane 2.12.2026.
 3. **M0-E** (testy bazy i migracji, `sqflite_common_ffi`, fikstury `calc_version`): zaimplementowane 2–3.12.2026, **zaakceptowane przez właściciela 5.12.2026** („APK OK”).
-4. **M0-B** (restore wg D14 i pozostałe zmiany setterów): **część restore w kodzie od 6.12.2026**, część `await` w setterach nie rozpoczęta.
+4. **M0-B** (restore wg D14 i pozostałe zmiany setterów): **część restore zaakceptowana przez właściciela 6.12.2026** (test APK pozytywny), część `await` w setterach nie rozpoczęta.
 5. **M0-C** (`payOffset`): osobny pakiet funkcjonalny.
 
-**Zatwierdzenie kolejności nie jest pozwoleniem na rozpoczęcie wszystkich pakietów.** Start każdego pakietu wymaga osobnej zgody właściciela. Zgoda na start M0-A3 została udzielona 1.12.2026, na M0-D 2.12.2026 („Kontynuuj zgodnie z planem”), na M0-E 2.12.2026 („Zacznij kolejny etap wg planu”), a na M0-B 6.12.2026 („Okay, startuj z M0-B”, odczytane jako zgoda na część restore wg zaakceptowanego D14). M0-C nie jest rozpoczęte.
+**Zatwierdzenie kolejności nie jest pozwoleniem na rozpoczęcie wszystkich pakietów.** Start każdego pakietu wymaga osobnej zgody właściciela. Zgoda na start M0-A3 została udzielona 1.12.2026, na M0-D 2.12.2026 („Kontynuuj zgodnie z planem”), na M0-E 2.12.2026 („Zacznij kolejny etap wg planu”), a na M0-B 6.12.2026 („Okay, startuj z M0-B”, odczytane jako zgoda na część restore wg zaakceptowanego D14). M0-C i prace nad `await` w setterach nie są rozpoczęte i wymagają osobnej zgody.
 
 ## Decyzje właściciela z 30.11.2026 (po zamknięciu M0-A2)
 
@@ -66,10 +66,12 @@ Podział B–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejnoś
 
 ## Decyzje właściciela z 6.12.2026
 
-- **Zgoda na start M0-B** („Okay, startuj z M0-B”). Odczytana wężej: obejmuje **tylko część restore wg zaakceptowanego D14**. Zakres `await` w dziesięciu setterach ustawień nie jest zatwierdzony, więc nie został rozpoczęty. M0-C nie jest rozpoczęte.
+- **Zgoda na start M0-B** („Okay, startuj z M0-B”). Odczytana wężej: obejmuje **tylko część restore wg zaakceptowanego D14**. Zakres `await` w dziesięciu setterach ustawień nie jest zatwierdzony, więc nie został rozpoczęty.
+- **M0-B (część restore): Accepted** we wszystkich trzech statusach (In code, Tests passed, Accepted), po teście APK na urządzeniu („APK przetestowane, działa poprawnie”). Zakres akceptacji bez zmian: restore wg D14. To rozstrzyga D14-K14 (test na urządzeniu).
+- Bez osobnej zgody nie rozpoczyna się M0-C ani prac nad `await` w setterach.
 - PR #1 pozostaje otwarty i nie jest scalany. Zamrożona baza v1.3 bez zmian.
 
-## M0-B restore: zakres i dowody (6.12.2026)
+## M0-B restore: zakres i dowody (6.12.2026, akceptacja 6.12.2026)
 
 **Zakres (wg D14, bez zmiany formatu kopii, schematu, CSV i JSON v2):**
 
@@ -78,7 +80,7 @@ Podział B–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejnoś
 - **`main.dart`:** znacznik `restore_in_progress` jest sprawdzany **przed** `Store.load()` i otwarciem bazy (`buildRootApp`). Gdy jest, pokazuje się ekran odzyskiwania zamiast aplikacji. Ponowienie z ekranu błędu startu idzie tą samą ścieżką.
 - **`screens/recovery.dart` (nowy):** ekran z opcjami Dokończ i Wycofaj (bez „Odłóż”), przy jednej dostępnej opcji tylko ona i powód niedostępności drugiej, a w stanie awaryjnym sam komunikat bez akcji. Bez okien potwierdzenia.
 
-**Szczegóły implementacji (Propozycja, do oceny):**
+**Szczegóły implementacji (Propozycja, przyjęte razem z akceptacją pakietu):**
 
 - Wartość znacznika to JSON: id operacji i skróty SHA-256 trzech plików (potrzebne, by wykryć plik niezgodny). Specyfikacja mówi „= <id>”, to jest rozszerzenie.
 - `pre-restore-<id>.json` to zwykły plik v2 z danymi i celem, **bez** sekcji ustawień. Ustawienia sprzed operacji są w `pre-restore-settings-<id>.json` (wartość albo „brak klucza” dla każdego z siedmiu kluczy: `goal`, `week_start`, `period_type`, `period_anchor`, `pay_day`, `pay_offset`, `templates`, nawet jeśli kopia ich nie zapisuje).
@@ -86,31 +88,33 @@ Podział B–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejnoś
 - Przed jakimkolwiek zapisem wycofanie wczytuje i sprawdza wszystkie wymagane pliki (skrót, parsowanie).
 - Gdy obecnych danych nie da się bezpiecznie wyeksportować (plik `pre-restore` nie przechodzi walidacji kopii albo odcisk się różni), restore jest przerywany bez zmian.
 - Po błędzie z `recoveryNeeded` (nieudane wycofanie) aplikacja działa dalej do restartu, a komunikat mówi, że po ponownym uruchomieniu pojawi się ekran odzyskiwania.
-- Treść komunikatu stanu awaryjnego to propozycja z D14, **do potwierdzenia przez właściciela**.
+- Treść komunikatu stanu awaryjnego to propozycja z D14. **Osobnego potwierdzenia treści komunikatu właściciel nie przekazał** (akceptacja pakietu obejmuje aplikację w obecnym kształcie, w tym ten komunikat).
 
-**Commity na `m0-a1`:** `6681d38` (restore.dart, ekran odzyskiwania, main.dart), `6ae3d95` (Store, atrapy do testów), `ed61850` (testy restore i ekranu), `f770c15` (testy Store z plikami w pamięci, poprawka symulacji zabicia procesu w atrapach, reset znacznika zajętości ekranu).
+**Commity na `m0-a1`:** `6681d38` (restore.dart, ekran odzyskiwania, main.dart), `6ae3d95` (Store, atrapy do testów), `ed61850` (testy restore i ekranu), `f770c15` (testy Store z plikami w pamięci, poprawka symulacji zabicia procesu w atrapach, reset znacznika zajętości ekranu), a także dokumentacja `bf6d359` i commit z akceptacją.
 
 **Testy:**
 
 - `restore_test` (atrapy portów, błąd wstrzykiwany w każdym kroku, zabicie procesu po każdej operacji dla Dokończ i Wycofaj, ponowione przerwanie w trakcie Dokończ i Wycofaj, stan awaryjny, częściowa dostępność), `recovery_screen_test` (widget), `store_db_test` (restore na prawdziwej bazie w pamięci z plikami w pamięci). Wspólne atrapy w `test/restore_fakes.dart`.
 - **CI dla `f770c15`:** `checks` [`47641191742`](https://github.com/arekgrabka90/RITMO/actions/runs/47641191742/job/146055741582) i [`47641187847`](https://github.com/arekgrabka90/RITMO/actions/runs/47641187847/job/146055729084) oraz `build` (analiza, testy, APK) [`47641187830`](https://github.com/arekgrabka90/RITMO/actions/runs/47641187830/job/146055729123), wszystkie `success`. Logi nie były czytane, więc liczba testów i ostrzeżeń analizy jest nieznana. Kod i testy były pisane bez uruchamiania kompilatora lokalnie, a pierwszy przebieg CI był zielony.
+- **Test na urządzeniu:** APK z CI zainstalowany i sprawdzony przez właściciela, potwierdzenie 6.12.2026: działa poprawnie. Szczegółów sprawdzonych scenariuszy właściciel nie podał.
 
 **Kryteria D14 (stan):**
 
-1. **K1–K5, K7–K11:** pokryte testami z atrapami (CI zielone). K5 i K4 przez atrapę bazy, nie przez prawdziwą transakcję SQLite.
+1. **K1–K5, K7–K11:** pokryte testami z atrapami (CI zielone). K4 i K5 przez atrapę bazy, nie przez prawdziwą transakcję SQLite.
 2. **K6:** pokryte testem (nieudane wycofanie, znacznik i pliki zostają, błąd z `recoveryNeeded`).
 3. **K12:** pokryte testem widgetu (dwie opcje, brak „Odłóż”, brak przycisków w stanie awaryjnym).
-4. **K13:** prywatność udokumentowana w D14. **`allowBackup` nadal niezweryfikowane**, bo `android/` powstaje w CI i manifest nie został sprawdzony.
-5. **K14:** CI zielone, **test na urządzeniu (restore poprawnego i uszkodzonego pliku) czeka na właściciela**. Ekranu odzyskiwania nie da się wywołać na urządzeniu bez przerwania procesu w trakcie restore, więc ten ekran jest sprawdzony tylko testami widgetu.
+4. **K13:** prywatność udokumentowana w D14. **`allowBackup` nadal niezweryfikowane** (oznaczone jako niezweryfikowane, zgodnie z kryterium), bo `android/` powstaje w CI i manifest nie został sprawdzony.
+5. **K14:** zielone `checks` i `build` oraz pozytywny test APK właściciela (6.12.2026). Ekranu odzyskiwania nie da się wywołać na urządzeniu bez przerwania procesu w trakcie restore, więc ten ekran jest sprawdzony tylko testami widgetu (nie ma dowodu, że właściciel go widział).
 6. **K15–K17:** pokryte testami z atrapami (brak jakichkolwiek zapisów w stanie awaryjnym, jedna opcja dostępna). K16: komunikat mówi, że stan danych jest nieznany.
 
 **Ograniczenia (nie przedstawiać jako przetestowanych):**
 
-- Implementacje produkcyjne portów plików (`DocumentsRestoreFiles`) i prefs (`SharedPrefsRestorePrefs`) nie mają testów na urządzeniu. Prefs jest pośrednio użyty w `store_db_test`, pliki tam są atrapą.
-- Ekran odzyskiwania i zmiana startu w `main.dart` (`buildRootApp`) nie były uruchomione na urządzeniu.
+- Implementacje produkcyjne portów plików (`DocumentsRestoreFiles`) i prefs (`SharedPrefsRestorePrefs`) nie mają automatycznych testów na urządzeniu. Prefs jest pośrednio użyty w `store_db_test`, pliki tam są atrapą. Test ręczny właściciela jest ogólny.
+- Ekran odzyskiwania i zmiana startu w `main.dart` (`buildRootApp`) nie były sprawdzone na urządzeniu w scenariuszu przerwanego restore.
 - Zdublowane połączenie dwóch zmian z tym samym wpisem (obecnie niemożliwe z poziomu aplikacji) zostaje po wycofaniu tylko przy pierwszej zmianie, bo `parseBackup` usuwa drugie połączenie. Liczby wierszy i sumy się zgadzają.
 - Odcisk weryfikacji to liczby wierszy i sumy gotówki, karty, odliczeń i godzin, a nie porównanie każdego pola.
 - Pliki robocze są niezaszyfrowane i zostają na telefonie po udanym restore (retencja ostatniej operacji).
+- W aplikacji nie ma wyjścia ze stanu awaryjnego (zaakceptowana konsekwencja D14).
 
 ## M0-D: dowody (2.12.2026)
 
@@ -211,4 +215,4 @@ Podział B–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejnoś
 
 ## Następny etap wg roadmapy
 
-Kolejność: Etap 1 (audyt) → **M0** → Etap 2 (czas) → M1b → Etap 3 (rozliczenie) → test terenowy. M0 nie jest ukończone. Etap 2 nie startuje przed zakończeniem M0 i rozstrzygnięciem D1, D9, D13. Merge PR #1 do `ritmo-develop` czeka na osobną decyzję. M0-E zaakceptowane 5.12.2026. M0-B (restore) jest w kodzie i czeka na test APK oraz decyzję właściciela. Dalej: zakres `await` w setterach (do zatwierdzenia), potem M0-C. Start każdego z nich wymaga osobnej zgody.
+Kolejność: Etap 1 (audyt) → **M0** → Etap 2 (czas) → M1b → Etap 3 (rozliczenie) → test terenowy. M0 nie jest ukończone. Etap 2 nie startuje przed zakończeniem M0 i rozstrzygnięciem D1, D9, D13. Merge PR #1 do `ritmo-develop` czeka na osobną decyzję. M0-E zaakceptowane 5.12.2026, M0-B (część restore) zaakceptowane 6.12.2026. Dalej: zakres `await` w setterach (do zatwierdzenia), potem M0-C. Start każdego z nich wymaga osobnej zgody i nie jest rozpoczęty.

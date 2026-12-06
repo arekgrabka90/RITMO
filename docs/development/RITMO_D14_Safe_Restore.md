@@ -1,8 +1,17 @@
 # RITMO D14: bezpieczne przywracanie kopii
 
-*Decyzja i specyfikacja pakietu · **D14 = A: Accepted** (właściciel, 30.11.2026) · uzupełnienie o stan awaryjny: 1.12.2026 · implementacja nie rozpoczęta · gałąź `m0-a1`*
+*Decyzja i specyfikacja pakietu · **D14 = A: Accepted** (właściciel, 30.11.2026) · uzupełnienie o stan awaryjny: 1.12.2026 · **implementacja (M0-B, część restore): Accepted, właściciel, 6.12.2026, po teście APK** · gałąź `m0-a1`*
 
 Dokument roboczy, nie zmienia zamrożonej bazy v1.3. Product Specification §11 w bazie nadal pokazuje D14 jako Recommended. **Ten dokument rejestruje akceptację** na czas rozwoju i nie edytuje bazy. Oznaczenia: **Z** = zweryfikowane w kodzie, **Spec** = zapis z zamrożonej dokumentacji (Architecture §6a, Product Specification §9 i §11), **Warunek** = warunek właściciela, **Propozycja** = propozycja techniczna.
+
+## Status implementacji (6.12.2026)
+
+- **M0-B, część restore wg D14: Accepted** (In code, Tests passed, Accepted), właściciel, 6.12.2026, po teście APK na urządzeniu („działa poprawnie”). Zakres akceptacji: restore wg tego dokumentu. Część M0-B z `await` w setterach nie jest rozpoczęta i jej zakres nie jest zatwierdzony.
+- **Kod:** `lib/restore.dart` (porty, orkiestracja, odzyskiwanie), `lib/screens/recovery.dart`, `lib/main.dart` (sprawdzenie znacznika przed `Store.load()`), `Store.restore`. Commity `6681d38`, `6ae3d95`, `ed61850`, `f770c15`. Szczegóły i dowody w `RITMO_M0_Status.md`.
+- **Testy:** `restore_test` (atrapy, błąd w każdym kroku, zabicie procesu po każdej operacji), `recovery_screen_test`, `store_db_test`. GitHub Actions dla `f770c15`: `checks` i `build` `success`.
+- **Kryteria:** K1–K12 i K15–K17 pokryte testami z atrapami (K4 i K5 przez atrapę bazy); K14 spełnione (CI zielone i pozytywny test APK właściciela); **K13: prywatność udokumentowana, a `allowBackup` nadal niezweryfikowane** (kryterium dopuszcza oznaczenie jako niezweryfikowane).
+- **Czego nie sprawdzono na urządzeniu:** ekran odzyskiwania i stan awaryjny (wymagają przerwania procesu w trakcie restore) są pokryte tylko testami widgetu i atrap. Właściciel nie podał listy sprawdzonych scenariuszy.
+- **Odstępstwa od procedury poniżej (Propozycja, przyjęte z akceptacją pakietu):** wartość znacznika to JSON (id i skróty SHA-256 trzech plików), a nie sam `<id>`; `pre-restore-<id>.json` zawiera dane i cel, a ustawienia sprzed operacji są w osobnym pliku `pre-restore-settings-<id>.json` (wszystkie siedem kluczy, nie tylko te zapisywane); błąd w kroku 6 lub 7 zawsze odtwarza bazę z `pre-restore`; gdy obecnych danych nie da się wyeksportować do poprawnego pliku `pre-restore`, restore jest przerywany bez zmian. Treść komunikatu stanu awaryjnego jest z propozycji poniżej.
 
 ## Decyzja
 
@@ -23,6 +32,8 @@ Dokument roboczy, nie zmienia zamrożonej bazy v1.3. Product Specification §11 
 
 ## Stan obecny (Z)
 
+*Opis stanu sprzed M0-B (zachowany jako uzasadnienie decyzji). Od 6.12.2026 `Store.restore` działa wg tego dokumentu.*
+
 - Błędny plik: `parseBackup` waliduje całość przed zapisem, nic się nie zmienia.
 - Błąd transakcji bazy: rollback, a ustawienia są jeszcze nietknięte.
 - Po zatwierdzeniu bazy: cel i sześć ustawień zapisują się osobno, bez `await` zapisu i bez obsługi błędów. Wyjątek albo zabity proces daje nowe dane ze starymi ustawieniami, bez śladu i drogi powrotu.
@@ -41,7 +52,7 @@ Dokument roboczy, nie zmienia zamrożonej bazy v1.3. Product Specification §11 
 1. **Walidacja** całego pliku. Błąd kończy operację bez zmian.
 2. **Zapis `restore-source-<id>.json`** i odczyt kontrolny (rozmiar i SHA-256). Błąd kończy operację.
 3. **Zapis `pre-restore-<id>.json` i `pre-restore-settings-<id>.json`** z odczytem kontrolnym. Plik ustawień zapisuje dla każdego klucza (cel, `week_start`, `period_type`, `period_anchor`, `pay_day`, `pay_offset`, `templates`) albo wartość, albo jawny znacznik „brak klucza” (Warunek 4). Błąd kończy operację.
-4. **Flaga `restore_in_progress = <id>`** zapisana z `await` i sprawdzeniem wyniku (`Future<bool>`).
+4. **Flaga `restore_in_progress = <id>`** zapisana z `await` i sprawdzeniem wyniku (`Future<bool>`). *(W implementacji wartość to JSON z id i skrótami plików, patrz „Status implementacji”.)*
 5. **Ustawienia z kopii**, każdy zapis ze sprawdzeniem wyniku (bez użycia dotychczasowych setterów, Propozycja).
 6. **Transakcja bazy** (wyczyszczenie i wstawienie z kopii, z identyfikatorami).
 7. **Weryfikacja:** liczby wierszy w `workplaces`, `tips`, `shifts` oraz sumy gotówki, karty, odliczeń i godzin zgodne ze sparsowaną kopią (Propozycja).
@@ -104,7 +115,7 @@ Implementacje produkcyjne opierają się na `AppDb`, `SharedPreferences` i `dart
 
 - Pliki robocze (`restore-source`, `pre-restore`, `pre-restore-settings`) to **niezaszyfrowany JSON** z pełnymi danymi (w tym notatkami) w katalogu dokumentów aplikacji. Chroni je piaskownica aplikacji, tak jak bazę, ale nie szyfrowanie.
 - Retencja: pliki ostatniej operacji zostają do kolejnego udanego restore albo do ręcznego usunięcia, czyli **dane mogą leżeć na telefonie dłużej niż sama operacja**.
-- **Niezweryfikowane (N):** ustawienie `allowBackup` i reguły kopii systemowej Androida. Katalog `android/` powstaje w CI (`flutter create`), więc nie ma go w repozytorium. Plików nie można więc uznać za wyłączone z kopii systemowej i transferu urządzenia, dopóki manifest z CI nie zostanie sprawdzony. Kontrola manifestu jest częścią kryteriów poniżej.
+- **Niezweryfikowane (N):** ustawienie `allowBackup` i reguły kopii systemowej Androida. Katalog `android/` powstaje w CI (`flutter create`), więc nie ma go w repozytorium. Plików nie można więc uznać za wyłączone z kopii systemowej i transferu urządzenia, dopóki manifest z CI nie zostanie sprawdzony. Kontrola manifestu jest częścią kryteriów poniżej. **Stan na 6.12.2026: nadal niezweryfikowane.**
 
 ## Zależności
 
@@ -122,7 +133,7 @@ Implementacje produkcyjne opierają się na `AppDb`, `SharedPreferences` i `dart
 5. **D14-K5:** błąd w kroku 7 (po zatwierdzeniu transakcji): baza odtworzona z `pre-restore` (liczby i sumy równe stanowi sprzed) i ustawienia wycofane.
 6. **D14-K6:** nieudane wycofanie: flaga i pliki odzyskiwania zostają, błąd widoczny dla użytkownika.
 7. **D14-K7:** Dokończ i Wycofaj po przerwaniu procesu w każdym kroku (symulacja zabicia po każdym kroku w atrapach): po ponowieniu ten sam stan końcowy.
-8. **D14-K8:** dokładność prefs: test rozróżnia „brak klucza” i „wartość domyślna” dla każdego klucza z kopii.
+8. **D14-K8:** dokładność prefs: test rozróżnia „brak klucza” i „wartość domyślną” dla każdego klucza z kopii.
 9. **D14-K9:** retencja: po udanym restore zostają pliki tylko ostatniej operacji.
 10. **D14-K10:** zgodność: import v1 i v2 bez zmian, `pre-restore` wczytywalny normalną ścieżką, brak zmian formatu, nazwy bazy i kluczy.
 11. **D14-K11:** klucze spoza kopii nietknięte (`tips_per_hour_mode`, motyw, PIN, `onboarded`, `last_backup`).
@@ -132,7 +143,7 @@ Implementacje produkcyjne opierają się na `AppDb`, `SharedPreferences` i `dart
 15. **D14-K15 (stan awaryjny):** flaga obecna i żaden wymagany plik niedostępny: aplikacja nie wykonuje Dokończ ani Wycofaj, nie usuwa flagi, nie usuwa ani nie nadpisuje danych, ustawień i pozostałych plików, nie wykonuje żadnego zapisu do bazy ani prefs (w tym `period_anchor` z `load()`), blokuje normalne korzystanie i pokazuje komunikat o braku możliwości bezpiecznego odzyskania. Test z atrapami weryfikuje brak zapisów po stronie wszystkich trzech portów.
 16. **D14-K16 (opis stanu):** komunikat i dokumentacja opisują stan bazy jako nieznany. Brak sformułowań sugerujących, że dane są bez zmian albo że odzyskanie jest możliwe.
 17. **D14-K17 (częściowa dostępność):** gdy dostępna jest tylko jedna opcja, ekran pokazuje tylko ją i powód niedostępności drugiej (test z atrapami: tylko `restore-source`, tylko `pre-restore` bez `pre-restore-settings`, niezgodny skrót).
-18. Statusy: In code → Tests passed → Accepted, każdy osobno. Zamrożona baza v1.3 bez zmian.
+18. Statusy: In code → Tests passed → Accepted, każdy osobno. Zamrożona baza v1.3 bez zmian. **Stan na 6.12.2026: wszystkie trzy statusy Accepted dla części restore (K13 z `allowBackup` oznaczonym jako niezweryfikowany).**
 
 ## Czego pakiet nie robi
 
