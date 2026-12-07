@@ -1,6 +1,6 @@
 # RITMO: status M0 (dokument żywy)
 
-*Stan na 7.12.2026 · gałąź `m0-a1` (PR #1 otwarty, nie scalony) · kod aplikacji i testów do commita `347b32b`*
+*Stan na 8.12.2026 · gałąź `m0-a1` (PR #1 otwarty, nie scalony) · kod aplikacji i testów do commita `347b32b` · **M0 ukończone (8.12.2026)***
 
 To dokument roboczy, który śledzi realizację pakietów M0. Nie zmienia zamrożonej bazy v1.3 (Product Specification, Architecture, Etapy 1–3). Statusy pakietów: **In code → Tests passed → Accepted**. „Tests passed” wymaga dowodu z uruchomienia GitHub Actions, a „Accepted” akceptacji właściciela na urządzeniu, nie samego zielonego CI.
 
@@ -15,9 +15,26 @@ To dokument roboczy, który śledzi realizację pakietów M0. Nie zmienia zamro�
 | **M0-E** testy bazy i migracji, fikstury `calc_version` | Accepted (wg właściciela, 5.12.2026) | Accepted (wg właściciela, 5.12.2026) | Accepted (właściciel, 5.12.2026, „APK OK”) |
 | **M0-B, część restore** ([`RITMO_D14_Safe_Restore.md`](RITMO_D14_Safe_Restore.md), D14 = A) | Accepted (wg właściciela, 6.12.2026) | Accepted (wg właściciela, 6.12.2026; CI zielone dla `f770c15`) | Accepted (właściciel, 6.12.2026, test APK pozytywny) |
 | **M0-B, część `await` w setterach ustawień** (11 setterów, patrz „M0-B `await` w setterach”) | Accepted (wg właściciela, 7.12.2026) | Accepted (wg właściciela, 7.12.2026; CI zielone dla `835eee8`) | Accepted (właściciel, 7.12.2026, test APK pozytywny) |
-| **M0-C** `payOffset`: kontrolka „Dni po końcu okresu” i licznik do wypłaty na Dashboardzie dla okresu tygodniowego i dwutygodniowego (patrz „M0-C payOffset”) | w kodzie (7.12.2026), do oceny właściciela | `checks` i `build` zielone dla `347b32b`, do oceny właściciela | czeka na test APK na urządzeniu i decyzję |
+| **M0-C** `payOffset`: kontrolka „Dni po końcu okresu” i licznik do wypłaty na Dashboardzie dla okresu tygodniowego i dwutygodniowego (patrz „M0-C payOffset”) | Accepted (wg właściciela, 8.12.2026) | Accepted (wg właściciela, 8.12.2026; CI zielone dla `347b32b`) | Accepted (właściciel, 8.12.2026, test APK pozytywny) |
 
-Podział B–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejność jako plan (patrz niżej) oraz zakres M0-A3, D14 i M0-C (7.12.2026). **Pakiet M0-B jest zaakceptowany w całości:** część restore 6.12.2026, część `await` w setterach 7.12.2026. Zamknięcie Etapu 1 i errata do v1.3 pozostają nierozstrzygnięte (decyzja właściciela).
+Podział A–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejność jako plan (patrz niżej) oraz zakres M0-A3, D14 i M0-C. **Wszystkie pakiety M0 są zaakceptowane, więc M0 jest ukończone (decyzja właściciela, 8.12.2026).** Zamknięcie Etapu 1 i errata do v1.3 pozostają nierozstrzygnięte (decyzja właściciela).
+
+## Zamknięcie M0 (8.12.2026)
+
+**Zakres M0 wg raportu E1-AUDIT (§3, pakiety bez schematu) zrealizowany w całości:**
+
+| Pozycja z audytu | Pakiet | Zaakceptowano |
+| --- | --- | --- |
+| trzy różne wskaźniki „na godzinę”, jedno źródło godzin, etykiety brutto i netto | M0-A1, M0-A2, M0-A3 | 29.11, 30.11, 1.12.2026 |
+| duplikat `home.dart` / `shared.dart` | M0-D | 2.12.2026 |
+| testy bazy i migracji, fikstury `calc_version` (`calcVersion = 2`) | M0-E | 5.12.2026 |
+| nieatomowy restore (D14 = A) | M0-B (restore) | 6.12.2026 |
+| `await` i kontrola wyniku zapisu ustawień | M0-B (`await`) | 7.12.2026 |
+| nieużywany `payOffset` (kontrolka i licznik) | M0-C | 8.12.2026 |
+
+- **Poza M0 wg audytu:** „Cofnij” już istnieje w aplikacji (errata nr 1 w E1-AUDIT: D15 dotyczy tylko Etapów 2–3), więc pakiet „Cofnij” z roadmapy nie był potrzebny w M0. Naprawa CI (D6) nie jest elementem M0.
+- **Czego M0 nie zamyka (jawnie):** zamknięcie Etapu 1 (raport E1-AUDIT ma status „NIE zamknięty”), errata do v1.3 (5 propozycji w E1-AUDIT §4, nie przyjęte), D1, D9, D13 (blokują Etap 2, patrz niżej), weryfikacja `allowBackup` (D14-K13, nadal niezweryfikowane), `applicationId` i manifest Androida (E1-AUDIT §6), nieużywany kod PIN (do decyzji), merge PR #1.
+- **Statusy w tym dokumencie** opierają się na CI (logi nie były czytane, liczba testów nieznana), na testach na urządzeniu wykonanych przez właściciela (bez listy scenariuszy) i na jawnych ograniczeniach w sekcjach pakietów.
 
 ## Plan kolejności M0 (zatwierdzony jako plan 1.12.2026)
 
@@ -25,9 +42,9 @@ Podział B–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejnoś
 2. **M0-D** (duplikat `TipTile` i pomocników): zaakceptowane 2.12.2026.
 3. **M0-E** (testy bazy i migracji, `sqflite_common_ffi`, fikstury `calc_version`): zaimplementowane 2–3.12.2026, **zaakceptowane przez właściciela 5.12.2026** („APK OK”).
 4. **M0-B** (restore wg D14 i `await` w setterach): **część restore zaakceptowana 6.12.2026, część `await` w setterach zaakceptowana 7.12.2026** (test APK pozytywny). Pakiet zamknięty.
-5. **M0-C** (`payOffset`): **w kodzie od 7.12.2026**, czeka na test APK i decyzję właściciela.
+5. **M0-C** (`payOffset`): **zaakceptowane przez właściciela 8.12.2026** (test APK pozytywny). Pakiet zamknięty, **M0 ukończone**.
 
-**Zatwierdzenie kolejności nie jest pozwoleniem na rozpoczęcie wszystkich pakietów.** Start każdego pakietu wymaga osobnej zgody właściciela. Zgoda na start M0-A3 została udzielona 1.12.2026, na M0-D 2.12.2026 („Kontynuuj zgodnie z planem”), na M0-E 2.12.2026 („Zacznij kolejny etap wg planu”), na M0-B (restore) 6.12.2026 („Okay, startuj z M0-B”, odczytane jako zgoda na część restore wg zaakceptowanego D14), na M0-B (`await` w setterach) 7.12.2026 („Start 1” po przedstawieniu zakresu i rekomendacji), a na M0-C 7.12.2026 (zatwierdzenie zakresu po potwierdzeniu, że właściciel używa okresów tygodniowych i dwutygodniowych).
+**Zatwierdzenie kolejności nie było pozwoleniem na rozpoczęcie wszystkich pakietów.** Start każdego pakietu wymagał osobnej zgody właściciela. Zgoda na start M0-A3 została udzielona 1.12.2026, na M0-D 2.12.2026 („Kontynuuj zgodnie z planem”), na M0-E 2.12.2026 („Zacznij kolejny etap wg planu”), na M0-B (restore) 6.12.2026 („Okay, startuj z M0-B”, odczytane jako zgoda na część restore wg zaakceptowanego D14), na M0-B (`await` w setterach) 7.12.2026 („Start 1” po przedstawieniu zakresu i rekomendacji), a na M0-C 7.12.2026 (zatwierdzenie zakresu po potwierdzeniu, że właściciel używa okresów tygodniowych i dwutygodniowych). **Etap 2 nie jest rozpoczęty i wymaga osobnej zgody.**
 
 ## Decyzje właściciela z 30.11.2026 (po zamknięciu M0-A2)
 
@@ -80,7 +97,13 @@ Podział B–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejnoś
 - **Poprawka dokumentacji D14:** nieaktualne zdania o `await` w setterach w `RITMO_D14_Safe_Restore.md` zostały poprawione (commit `d397ab5`, tylko dokumentacja).
 - PR #1 pozostaje otwarty i nie jest scalany. Zamrożona baza v1.3 bez zmian.
 
-## M0-C payOffset: zakres i dowody (7.12.2026)
+## Decyzje właściciela z 8.12.2026
+
+- **M0-C (`payOffset`): Accepted** we wszystkich trzech statusach (In code, Tests passed, Accepted), po teście najnowszego APK M0-C na telefonie („wszystko działa poprawnie”). Zakres akceptacji bez zmian: patrz „M0-C payOffset”.
+- **M0 jest ukończone** (wszystkie pakiety M0 zaakceptowane). Patrz „Zamknięcie M0”.
+- **Etap 2 nie jest rozpoczęty** i **PR #1 nie jest scalany**. Zamrożona baza v1.3 bez zmian.
+
+## M0-C payOffset: zakres i dowody (7.12.2026, akceptacja 8.12.2026)
 
 **Stan wyjściowy przed zmianą (Z, odczyt kodu):**
 
@@ -96,24 +119,23 @@ Podział B–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejnoś
 **Ryzyka i zmiany zachowania (przedstawione przed implementacją):**
 
 1. **Zmiana zachowania dla okresu tygodniowego i dwutygodniowego:** dotychczas licznik na Dashboardzie działał z dnia miesiąca `payDay`, także przy takim rozliczeniu. Po zmianie dla tych okresów `payDay` jest ignorowany, a licznik pokazuje się tylko po ustawieniu `payOffset`. Osoba, która miała ustawiony dzień miesiąca i okres tygodniowy, przestaje widzieć licznik do czasu ustawienia dni po końcu okresu. To zgodne z komentarzem w `Store` (`payDay` dotyczy okresu miesięcznego).
-2. **Punkt zaczepienia okresu (`periodAnchor`) wpływa na wypłatę:** zmiana „Początek okresu” przesuwa też datê wypłaty (w okresie dwutygodniowym o całe tygodnie).
+2. **Punkt zaczepienia okresu (`periodAnchor`) wpływa na wypłatę:** zmiana „Początek okresu” przesuwa też datę wypłaty (w okresie dwutygodniowym o całe tygodnie).
 3. **Okno 7 dni:** przy `payOffset` do 14 i okresie dwutygodniowym wypłata może być dalej niż 7 dni od okresu, a licznik i tak pokazuje się dopiero tydzień przed wypłatą.
 4. Wypłata za poprzedni okres może wypaść dzisiaj lub jutro mimo trwającego nowego okresu. Funkcja liczy to poprawnie (testy), ale może zaskoczyć przy dużym offsecie.
 
-**Commity na `m0-a1`:** `d15208d` (`dashboard.dart`), `91a456d` (`settings.dart`, `payoffset_test.dart`, `payoffset_screens_test.dart`), `347b32b` (poprawka testów ekranów), a także `d397ab5` (poprawka D14) i commit z tą dokumentacją.
+**Commity na `m0-a1`:** `d15208d` (`dashboard.dart`), `91a456d` (`settings.dart`, `payoffset_test.dart`, `payoffset_screens_test.dart`), `347b32b` (poprawka testów ekranów), a także `d397ab5` (poprawka D14), `80b75ac` (dokumentacja: M0-C w kodzie) i commit z akceptacją.
 
 **Testy:**
 
 - `payoffset_test` (czysta logika): okres tygodniowy (offset 0, w ostatnim dniu okresu, dzień po końcu, offset 3 z wypłatą za poprzedni okres dzisiaj i dzień później, offset 14, data przed punktem zaczepienia, Nowy Rok, godzina w dacie), dwutygodniowy (offset 0, 5, 14, granica okresów), brak ustawienia i zakres (-1, -2, 15 dają null, 0 i 14 dozwolone), pętla po wszystkich dniach i offsetach (wynik nigdy przed dzisiejszym dniem i nie dalej niż offset plus długość okresu), `Store.nextPay` i `Store.daysToPay` (miesięczny ignoruje `payOffset`, tygodniowy i dwutygodniowy ignorują `payDay`, -1 daje null).
 - `payoffset_screens_test` (widżety): Ustawienia (miesięczny pokazuje Dzień wypłaty, tygodniowy i dwutygodniowy Dni po końcu okresu z domyślnym „Nie ustawiono”, zapis 3, 0 i puste = -1, odrzucenie 15, -1, „abc” i „2,5” z zachowaniem okna) oraz Dashboard (licznik dla tygodniowego, dwutygodniowego zależnie od dnia, brak licznika przy -1 mimo ustawionego `payDay`, miesięczny działa jak dotychczas). Testy widżetów liczone od dzisiejszej daty.
 - **CI dla `347b32b`:** `checks` [`47881437907`](https://github.com/arekgrabka90/RITMO/actions/runs/47881437907/job/146846932913) i [`47881425407`](https://github.com/arekgrabka90/RITMO/actions/runs/47881425407/job/146846889456) oraz `build` (analiza, testy, APK) [`47881425076`](https://github.com/arekgrabka90/RITMO/actions/runs/47881425076/job/146846889410), wszystkie `success`. Logi nie były czytane, więc liczba testów i ostrzeżeń analizy jest nieznana. **Pierwsze CI po `91a456d` nie jest tu opisane:** w tym przebiegu błędne były dwie moje asercje w teście ekranów, które poprawiłem w `347b32b` przed sprawdzeniem wyniku CI (znalezione przez przegląd, nie przez czerwone CI). Kod i testy były pisane bez uruchamiania kompilatora lokalnie.
-- **Test na urządzeniu:** czeka na właściciela.
+- **Test na urządzeniu:** najnowsze APK M0-C z CI zainstalowane i sprawdzone przez właściciela, potwierdzenie 8.12.2026: wszystko działa poprawnie. Szczegółów sprawdzonych scenariuszy właściciel nie podał.
 
 **Ograniczenia (nie przedstawiać jako przetestowanych):**
 
 - Testy widżetów zależą od dzisiejszej daty, a test licznika dla okresu dwutygodniowego ma dwie ścieżki zależnie od dnia tygodnia. Nie ma testu z zamrożonym zegarem (aplikacja nie ma wstrzykiwanego zegara).
 - Punkt zaczepienia nie jest walidowany względem dnia tygodnia (to obecne zachowanie).
-- Test na urządzeniu: nie był jeszcze wykonany.
 - Poza zakresem (bez zmian): `Tip`, wzory rozliczeniowe, CSV, JSON v2, schemat, `setTipsPerHourMode`, kod PIN.
 
 ## M0-B `await` w setterach: zakres i dowody (7.12.2026, akceptacja 7.12.2026)
@@ -287,4 +309,16 @@ Podział B–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejnoś
 
 ## Następny etap wg roadmapy
 
-Kolejność: Etap 1 (audyt) → **M0** → Etap 2 (czas) → M1b → Etap 3 (rozliczenie) → test terenowy. M0 nie jest ukończone: **M0-C jest w kodzie i czeka na test APK oraz decyzję właściciela**. M0-A, M0-B, M0-D i M0-E są zaakceptowane. Po akceptacji M0-C M0 będzie ukończone, a Etap 2 nie startuje przed rozstrzygnięciem D1, D9, D13. Merge PR #1 do `ritmo-develop`, zamknięcie Etapu 1 i errata do v1.3 czekają na osobne decyzje właściciela.
+Kolejność: Etap 1 (audyt) → **M0 (ukończone 8.12.2026)** → Etap 2 (czas) → M1b → Etap 3 (rozliczenie) → test terenowy.
+
+**Przed startem Etapu 2 (wg „Etapy 1–3” i Product Specification §11):**
+
+1. **D1** (czas i strefy): rekomendacja A, identyfikator IANA i pakiet `timezone` po krótkim PoC DST dla Europe/Warsaw; alternatywa B, UTC z przesunięciem, bez biblioteki. Status Recommended, **nie Accepted**.
+2. **D13** (zasięg aktywnej zmiany): rekomendacja A, jedna aktywna zmiana w całej aplikacji; alternatywa B, jedna na miejsce pracy. Status Recommended, **nie Accepted**.
+3. **D9** (zmiana o identycznym starcie i końcu, 24 h): rekomendacja A, nadal odrzucać; alternatywa B, dopuścić (wymaga zmian walidacji w formularzu i imporcie kopii). Status Recommended, **nie Accepted**. **Uwaga o niespójności dokumentacji:** „Etapy 1–3” wymieniają D9 w zależnościach Etapu 2, a tabela w Product Specification §11 oznacza D9 jako nieblokuącą nic. Zalecenie: rozstrzygnąć D9 razem z D1 i D13, bo Etap 2 zmienia model i walidację zmiany.
+4. **Etap 1 zamknięty** (E1-AUDIT ma status „NIE zamknięty”): wymaga osobnej akceptacji właściciela. Dokument „Etapy 1–3” wymienia „Etap 1 zakończony” w zależnościach Etapu 2. Powiązane: errata do v1.3 (5 propozycji w E1-AUDIT §4) i uzupełnienie listy „Niezweryfikowane” w §6 audytu.
+5. **PoC biblioteki stref** tylko jeśli D1 = A (zakres Etapu 2, nie M0).
+
+**Nie blokują Etapu 2:** D2, D10, D11, D12 (przed Etapem 3), D3, D5 (M2), D4 (M3), D6, D7, D8, D15, D16, D17, D18, D19 oraz zamknięte w M0 D14. D14 jest Accepted wg właściciela (30.11.2026), choć zamrożona baza v1.3 nadal pokazuje go jako Recommended (zasada: nie edytujemy bazy).
+
+**Poza sekwencją, czekają na osobne decyzje właściciela:** merge PR #1 do `ritmo-develop`, weryfikacja `allowBackup`, zakres D6 (naprawa CI), `applicationId`. Etap 2 nie startuje bez osobnej zgody.
