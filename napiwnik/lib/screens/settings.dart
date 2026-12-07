@@ -17,6 +17,13 @@ import '../util.dart';
 /// Maksymalna stawka godzinowa przyjęta w aplikacji: 1000 zł/h (w groszach).
 const _maxRate = 100000;
 
+/// „w ostatnim dniu okresu”, „1 dzień po końcu okresu”, „3 dni po końcu okresu” (0–14).
+String _offsetLabel(int n) {
+  if (n == 0) return 'w ostatnim dniu okresu';
+  if (n == 1) return '1 dzień po końcu okresu';
+  return '$n dni po końcu okresu';
+}
+
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
@@ -28,6 +35,8 @@ class SettingsScreen extends StatelessWidget {
         final muted = Theme.of(context).colorScheme.onSurfaceVariant;
         final monthly = store.periodType == PeriodType.monthly;
         final nextPay = nextPayday(DateTime.now(), store.payDay);
+        // Okres tygodniowy i dwutygodniowy: wypłata przychodzi tyle dni po końcu okresu (payOffset).
+        final offsetPay = monthly ? null : store.nextPay;
         return Scaffold(
           appBar: AppBar(title: const Text('Ustawienia')),
           body: ListView(
@@ -131,19 +140,30 @@ class SettingsScreen extends StatelessWidget {
               _section(context, 'Wypłata'),
               Panel(
                 padding: EdgeInsets.zero,
-                child: ListTile(
-                  title: const Text('Dzień wypłaty'),
-                  subtitle: Text(nextPay == null
-                      ? 'Nie ustawiono'
-                      : '${store.payDay}. dnia miesiąca, najbliższa: ${DateFormat('d MMMM', 'pl').format(nextPay)}'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => _payDayDialog(context),
-                ),
+                child: monthly
+                    ? ListTile(
+                        title: const Text('Dzień wypłaty'),
+                        subtitle: Text(nextPay == null
+                            ? 'Nie ustawiono'
+                            : '${store.payDay}. dnia miesiąca, najbliższa: ${DateFormat('d MMMM', 'pl').format(nextPay)}'),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => _payDayDialog(context),
+                      )
+                    : ListTile(
+                        title: const Text('Dni po końcu okresu'),
+                        subtitle: Text(offsetPay == null
+                            ? 'Nie ustawiono'
+                            : '${_offsetLabel(store.payOffset)}, najbliższa: ${DateFormat('d MMMM', 'pl').format(offsetPay)}'),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => _payOffsetDialog(context),
+                      ),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
                 child: Text(
-                  'Na tydzień przed wypłatą na Dashboardzie pojawi się licznik dni.',
+                  monthly
+                      ? 'Na tydzień przed wypłatą na Dashboardzie pojawi się licznik dni.'
+                      : 'Wypłata przychodzi tyle dni po ostatnim dniu okresu rozliczeniowego (0 = w ostatnim dniu okresu). Na tydzień przed nią na Dashboardzie pojawi się licznik dni.',
                   style: TextStyle(color: muted, fontSize: 13),
                 ),
               ),
@@ -345,6 +365,51 @@ class SettingsScreen extends StatelessWidget {
       ),
     );
     if (v != null) await _saved(context, store.setPayDay(v));
+  }
+
+  /// Dni po końcu okresu (0–14), kiedy przychodzi wypłata przy okresie tygodniowym i dwutygodniowym.
+  /// Puste pole = bez wypłaty (-1).
+  Future<void> _payOffsetDialog(BuildContext context) async {
+    final c = TextEditingController(text: store.payOffset < 0 ? '' : '${store.payOffset}');
+    String? error;
+    final v = await showDialog<int>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setState) => AlertDialog(
+          title: const Text('Dni po końcu okresu'),
+          content: TextField(
+            controller: c,
+            autofocus: true,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(
+              labelText: 'Liczba dni (0–14)',
+              helperText: '0 = wypłata w ostatnim dniu okresu. Puste = bez wypłaty',
+              errorText: error,
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Anuluj')),
+            FilledButton(
+              onPressed: () {
+                final t = c.text.trim();
+                if (t.isEmpty) {
+                  Navigator.pop(ctx, -1);
+                  return;
+                }
+                final n = int.tryParse(t);
+                if (n == null || n < 0 || n > 14) {
+                  setState(() => error = 'Podaj liczbę od 0 do 14');
+                  return;
+                }
+                Navigator.pop(ctx, n);
+              },
+              child: const Text('Zapisz'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (v != null) await _saved(context, store.setPayOffset(v));
   }
 
   Future<void> _placeDialog(BuildContext context, Workplace? w) async {
