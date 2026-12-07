@@ -6,7 +6,7 @@ Dokument roboczy, nie zmienia zamrożonej bazy v1.3. Product Specification §11 
 
 ## Status implementacji (6.12.2026)
 
-- **M0-B, część restore wg D14: Accepted** (In code, Tests passed, Accepted), właściciel, 6.12.2026, po teście APK na urządzeniu („działa poprawnie”). Zakres akceptacji: restore wg tego dokumentu. Część M0-B z `await` w setterach nie jest rozpoczęta i jej zakres nie jest zatwierdzony.
+- **M0-B, część restore wg D14: Accepted** (In code, Tests passed, Accepted), właściciel, 6.12.2026, po teście APK na urządzeniu („działa poprawnie”). Zakres akceptacji: restore wg tego dokumentu. Druga część M0-B, `await` w setterach ustawień, jest osobnym zakresem, niezależnym od tej specyfikacji: została zaakceptowana 7.12.2026 i jest opisana w `RITMO_M0_Status.md` (ten dokument jej nie zmienia).
 - **Kod:** `lib/restore.dart` (porty, orkiestracja, odzyskiwanie), `lib/screens/recovery.dart`, `lib/main.dart` (sprawdzenie znacznika przed `Store.load()`), `Store.restore`. Commity `6681d38`, `6ae3d95`, `ed61850`, `f770c15`. Szczegóły i dowody w `RITMO_M0_Status.md`.
 - **Testy:** `restore_test` (atrapy, błąd w każdym kroku, zabicie procesu po każdej operacji), `recovery_screen_test`, `store_db_test`. GitHub Actions dla `f770c15`: `checks` i `build` `success`.
 - **Kryteria:** K1–K12 i K15–K17 pokryte testami z atrapami (K4 i K5 przez atrapę bazy); K14 spełnione (CI zielone i pozytywny test APK właściciela); **K13: prywatność udokumentowana, a `allowBackup` nadal niezweryfikowane** (kryterium dopuszcza oznaczenie jako niezweryfikowane).
@@ -18,7 +18,7 @@ Dokument roboczy, nie zmienia zamrożonej bazy v1.3. Product Specification §11 
 - **D14 = A**, zgodnie z Architecture §6a: klucz `restore_in_progress` oraz trwałe pliki źródła i stanu poprzedniego. Wariant B (marker w pliku) odrzucony.
 - Zatwierdzone dodatki: retencja plików tylko ostatniej operacji, **brak** trzeciej opcji „Odłóż”, minimalna orkiestracja z portami.
 - **Decyzja z 1.12.2026:** brak wszystkich wymaganych plików odzyskiwania to osobny **stan awaryjny** (sekcja niżej), a nie dodatkowa opcja użytkownika.
-- Zakres: pakiet restore w M0-B (D14 blokuje wyłącznie ten pakiet). Reszta M0-B (`await` w setterach) i start któregokolwiek pakietu wymagają osobnej decyzji właściciela.
+- Zakres: pakiet restore w M0-B (D14 blokował wyłącznie ten pakiet). Druga część M0-B (`await` w setterach) była osobną decyzją właściciela i została zrealizowana 7.12.2026, poza zakresem tego dokumentu.
 
 ## Warunki właściciela
 
@@ -122,7 +122,7 @@ Implementacje produkcyjne opierają się na `AppDb`, `SharedPreferences` i `dart
 - Pakiet restore dotyczy `store.dart` (`restore`), `main.dart` (ekran odzyskiwania i stan awaryjny przy starcie, przed `Store.load()`) i nowych plików orkiestracji. Nie zależy od M0-A3, M0-C ani M0-D.
 - Plan kolejności M0 (zatwierdzony 1.12.2026 jako plan, bez zgody na start): M0-A3, M0-D, M0-E, M0-B, M0-C. M0-E przygotowuje testy bazy i migracji przed restore.
 - Testy z atrapami nie wymagają M0-E. **Test integracyjny na prawdziwej bazie wymaga `sqflite_common_ffi`** (zakres M0-E).
-- Reszta M0-B (`await` w dziesięciu setterach) jest niezależna od restore i jej zakres nie jest zatwierdzony.
+- Druga część M0-B (`await` w setterach ustawień) jest niezależna od restore. Została zrealizowana osobno (7.12.2026) i nie zmienia tej specyfikacji: restore zapisuje ustawienia przez własny port z kontrolą wyniku, a nie przez te settery.
 
 ## Kryteria akceptacji
 
@@ -147,4 +147,4 @@ Implementacje produkcyjne opierają się na `AppDb`, `SharedPreferences` i `dart
 
 ## Czego pakiet nie robi
 
-Nie zmienia formatu kopii, nie szyfruje plików, nie dodaje trybu scalania (restore zastępuje dane), nie dotyka dziesięciu setterów ustawień, nie zmienia `Store.load()` poza kolejnością (sprawdzenie flagi przed nim) i **nie oferuje wyjścia ze stanu awaryjnego w aplikacji**.
+Nie zmienia formatu kopii, nie szyfruje plików, nie dodaje trybu scalania (restore zastępuje dane), nie zmienia setterów ustawień (to osobna część M0-B, zaakceptowana 7.12.2026), nie zmienia `Store.load()` poza kolejnością (sprawdzenie flagi przed nim) i **nie oferuje wyjścia ze stanu awaryjnego w aplikacji**.
