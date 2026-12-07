@@ -156,7 +156,7 @@ class SettingsScreen extends StatelessWidget {
                   ButtonSegment(value: ThemeMode.dark, label: Text('Ciemny')),
                 ],
                 selected: {store.themeMode},
-                onSelectionChanged: (s) => store.setThemeMode(s.first),
+                onSelectionChanged: (s) => _saved(context, store.setThemeMode(s.first)),
               ),
               _section(context, 'Dane'),
               Panel(
@@ -213,6 +213,15 @@ class SettingsScreen extends StatelessWidget {
     }
   }
 
+  /// Zapis ustawienia z Store zwraca false, gdy się nie udał (stan wtedy się nie zmienia): pokazujemy
+  /// komunikat, żeby błąd nie przepadł po cichu.
+  Future<void> _saved(BuildContext context, Future<bool> saving) async {
+    final ok = await saving;
+    if (!ok && context.mounted) {
+      _msg(context, 'Nie udało się zapisać ustawienia. Spróbuj ponownie.');
+    }
+  }
+
   /// Lista wyboru: dotknięcie opcji zamyka okno i zwraca jej wartość.
   Future<T?> _choose<T>(
     BuildContext context,
@@ -249,7 +258,7 @@ class SettingsScreen extends StatelessWidget {
       store.periodType,
       [for (final t in PeriodType.values) MapEntry(t, periodTypeName(t))],
     );
-    if (t != null) await store.setPeriodType(t);
+    if (t != null) await _saved(context, store.setPeriodType(t));
   }
 
   Future<void> _tipsPerHourDialog(BuildContext context) async {
@@ -279,7 +288,7 @@ class SettingsScreen extends StatelessWidget {
       lastDate: last,
       helpText: 'Pierwszy dzień okresu rozliczeniowego',
     );
-    if (d != null) await store.setPeriodAnchor(d);
+    if (d != null) await _saved(context, store.setPeriodAnchor(d));
   }
 
   Future<void> _weekStartDialog(BuildContext context) async {
@@ -289,7 +298,7 @@ class SettingsScreen extends StatelessWidget {
       store.weekStartDay,
       [for (var i = 1; i <= 7; i++) MapEntry(i, weekdayNames[i - 1])],
     );
-    if (d != null) await store.setWeekStartDay(d);
+    if (d != null) await _saved(context, store.setWeekStartDay(d));
   }
 
   // Uwaga: kontrolerów pól w oknach dialogowych nie wywołujemy dispose zaraz po zamknięciu okna,
@@ -335,7 +344,7 @@ class SettingsScreen extends StatelessWidget {
         ),
       ),
     );
-    if (v != null) await store.setPayDay(v);
+    if (v != null) await _saved(context, store.setPayDay(v));
   }
 
   Future<void> _placeDialog(BuildContext context, Workplace? w) async {
@@ -472,7 +481,7 @@ class SettingsScreen extends StatelessWidget {
         ),
       ),
     );
-    if (v != null) await store.setGoal(v);
+    if (v != null) await _saved(context, store.setGoal(v));
   }
 
   Future<void> _restore(BuildContext context) async {
