@@ -61,6 +61,9 @@ class Store extends ChangeNotifier {
   /// Ustawienie jest tylko w SharedPreferences (nie ma go w kopii zapasowej); brak klucza = okresowo.
   TipsPerHourMode tipsPerHourMode = TipsPerHourMode.period;
 
+  /// Tylko testy: skąd Store bierze SharedPreferences przy zapisie ustawień (setery poniżej).
+  Future<SharedPreferences> Function() prefsProvider = SharedPreferences.getInstance;
+
   // Blokada PIN: w pamięci telefonu jest tylko hash z solą, nigdy sam PIN.
   String? _pinHash;
   String? _pinSalt;
@@ -322,14 +325,6 @@ class Store extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> setLastRange(TimeRange r) async {
-    if (!r.valid) return;
-    lastRange = r;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('range_start', r.start);
-    await prefs.setInt('range_end', r.end);
-  }
-
   // ---- miejsca pracy ----
   Future<void> addWorkplace(String name, {int rate = 0}) async {
     final db = await AppDb.instance;
@@ -371,71 +366,131 @@ class Store extends ChangeNotifier {
   }
 
   // ---- ustawienia ----
-  Future<void> setGoal(int grosze) async {
-    goal = grosze;
-    (await SharedPreferences.getInstance()).setInt('goal', grosze);
-    notifyListeners();
+  // Zapis ustawienia jest oczekiwany (await) i sprawdzany: stan w pamięci zmienia się dopiero po
+  // udanym zapisie, a wynik (true = zapisano) dostaje wołający. Bez wyjątków, więc wywołania, które
+  // wynik ignorują, nadal działają, ale ekrany ustawień pokazują komunikat o błędzie.
+
+  /// Wykonuje zapis do SharedPreferences; błąd albo wyjątek to false.
+  Future<bool> _persist(Future<bool> Function(SharedPreferences prefs) write) async {
+    try {
+      return await write(await prefsProvider());
+    } catch (_) {
+      return false;
+    }
   }
 
-  Future<void> setThemeMode(ThemeMode m) async {
-    themeMode = m;
-    (await SharedPreferences.getInstance()).setInt('theme', m.index);
-    notifyListeners();
+  /// Podpowiedź godzin zmiany: jej brak zapisu nie jest błędem zapisu zmiany, dlatego nie rzuca.
+  Future<bool> setLastRange(TimeRange r) async {
+    if (!r.valid) return false;
+    final ok = await _persist(
+        (p) async => await p.setInt('range_start', r.start) && await p.setInt('range_end', r.end));
+    if (ok) lastRange = r;
+    return ok;
   }
 
-  Future<void> setWeekStartDay(int day) async {
-    if (day < 1 || day > 7) return;
-    weekStartDay = day;
-    (await SharedPreferences.getInstance()).setInt('week_start', day);
-    notifyListeners();
+  Future<bool> setGoal(int grosze) async {
+    final ok = await _persist((p) => p.setInt('goal', grosze));
+    if (ok) {
+      goal = grosze;
+      notifyListeners();
+    }
+    return ok;
   }
 
-  Future<void> setPeriodType(PeriodType t) async {
-    periodType = t;
-    (await SharedPreferences.getInstance()).setInt('period_type', t.index);
-    notifyListeners();
+  Future<bool> setThemeMode(ThemeMode m) async {
+    final ok = await _persist((p) => p.setInt('theme', m.index));
+    if (ok) {
+      themeMode = m;
+      notifyListeners();
+    }
+    return ok;
   }
 
-  Future<void> setPeriodAnchor(DateTime d) async {
-    periodAnchor = dateOnly(d);
-    (await SharedPreferences.getInstance()).setString('period_anchor', dayKey(periodAnchor));
-    notifyListeners();
+  Future<bool> setWeekStartDay(int day) async {
+    if (day < 1 || day > 7) return false;
+    final ok = await _persist((p) => p.setInt('week_start', day));
+    if (ok) {
+      weekStartDay = day;
+      notifyListeners();
+    }
+    return ok;
+  }
+
+  Future<bool> setPeriodType(PeriodType t) async {
+    final ok = await _persist((p) => p.setInt('period_type', t.index));
+    if (ok) {
+      periodType = t;
+      notifyListeners();
+    }
+    return ok;
+  }
+
+  Future<bool> setPeriodAnchor(DateTime d) async {
+    final anchor = dateOnly(d);
+    final ok = await _persist((p) => p.setString('period_anchor', dayKey(anchor)));
+    if (ok) {
+      periodAnchor = anchor;
+      notifyListeners();
+    }
+    return ok;
   }
 
   /// [day] 1–31, 0 = bez wypłaty.
-  Future<void> setPayDay(int day) async {
-    if (day < 0 || day > 31) return;
-    payDay = day;
-    (await SharedPreferences.getInstance()).setInt('pay_day', day);
-    notifyListeners();
+  Future<bool> setPayDay(int day) async {
+    if (day < 0 || day > 31) return false;
+    final ok = await _persist((p) => p.setInt('pay_day', day));
+    if (ok) {
+      payDay = day;
+      notifyListeners();
+    }
+    return ok;
   }
 
   /// [days] 0–14 dni po końcu okresu, -1 = bez wypłaty.
-  Future<void> setPayOffset(int days) async {
-    if (days < -1 || days > 14) return;
-    payOffset = days;
-    (await SharedPreferences.getInstance()).setInt('pay_offset', days);
-    notifyListeners();
+  Future<bool> setPayOffset(int days) async {
+    if (days < -1 || days > 14) return false;
+    final ok = await _persist((p) => p.setInt('pay_offset', days));
+    if (ok) {
+      payOffset = days;
+      notifyListeners();
+    }
+    return ok;
   }
 
-  /// Lista zmienia się od razu (ekran z Dismissible tego wymaga), a zapis do pamięci idzie zaraz potem.
-  Future<void> setTemplates(List<ShiftTemplate> list) async {
+  /// Lista zmienia się od razu (ekran z Dismissible tego wymaga), a przy nieudanym zapisie wraca
+  /// do poprzedniej.
+  Future<bool> setTemplates(List<ShiftTemplate> list) async {
+    final previous = templates;
     templates = [for (final t in list) if (t.valid) t];
     notifyListeners();
     final json = jsonEncode(templates.map((t) => t.toMap()).toList());
-    (await SharedPreferences.getInstance()).setString('templates', json);
+    final ok = await _persist((p) => p.setString('templates', json));
+    if (!ok) {
+      templates = previous;
+      notifyListeners();
+    }
+    return ok;
   }
 
-  Future<void> markBackupDone() async {
-    lastBackupAt = DateTime.now();
-    (await SharedPreferences.getInstance()).setInt('last_backup', lastBackupAt!.millisecondsSinceEpoch);
-    notifyListeners();
+  /// Znacznik czasu kopii jest tylko przypomnieniem: brak jego zapisu nie jest błędem kopii, więc
+  /// nie rzuca.
+  Future<bool> markBackupDone() async {
+    final now = DateTime.now();
+    final ok = await _persist((p) => p.setInt('last_backup', now.millisecondsSinceEpoch));
+    if (ok) {
+      lastBackupAt = now;
+      notifyListeners();
+    }
+    return ok;
   }
 
-  Future<void> markOnboarded() async {
-    onboarded = true;
-    (await SharedPreferences.getInstance()).setBool('onboarded', true);
-    notifyListeners();
+  Future<bool> markOnboarded() async {
+    final ok = await _persist((p) => p.setBool('onboarded', true));
+    if (ok) {
+      onboarded = true;
+      notifyListeners();
+    }
+    return ok;
   }
 
   /// Tryb pokazywania „napiwków na godzinę”. Zmiana jest od razu widoczna, a zapis do pamięci
