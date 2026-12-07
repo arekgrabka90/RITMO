@@ -83,8 +83,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
         final focus = pickFocusShift(shifts, now);
         final upcoming = upcomingShifts(shifts, now, exclude: focus, limit: 4);
         final unfilled = unfilledShifts(shifts, now);
-        final toPay = daysToPayday(today, store.payDay);
-        final payDate = nextPayday(today, store.payDay);
+        // Jedno źródło wypłaty: dzień miesiąca (okres miesięczny) albo dni po końcu okresu
+        // (tygodniowy i dwutygodniowy), wg ustawień w Store.
+        final toPay = store.daysToPay;
+        final payDate = store.nextPay;
         final left = period.daysLeft(today);
         final goal = store.goal;
         final muted = Theme.of(context).colorScheme.onSurfaceVariant;
