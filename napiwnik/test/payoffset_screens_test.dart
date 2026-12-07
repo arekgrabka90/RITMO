@@ -81,7 +81,7 @@ void main() {
       await tester.tap(find.text('Zapisz'));
       await tester.pumpAndSettle();
       expect(store.payOffset, 3);
-      expect(find.textContaining('3 dni po końcu okresu'), findsOneWidget);
+      expect(find.textContaining('3 dni po końcu okresu, najbliższa'), findsOneWidget);
 
       await tester.tap(find.text('Dni po końcu okresu'));
       await tester.pumpAndSettle();
@@ -89,7 +89,7 @@ void main() {
       await tester.tap(find.text('Zapisz'));
       await tester.pumpAndSettle();
       expect(store.payOffset, 0);
-      expect(find.textContaining('w ostatnim dniu okresu'), findsOneWidget);
+      expect(find.textContaining('w ostatnim dniu okresu, najbliższa'), findsOneWidget);
 
       await tester.tap(find.text('Dni po końcu okresu'));
       await tester.pumpAndSettle();
@@ -137,13 +137,13 @@ void main() {
       await _dispose(tester);
     });
 
-    testWidgets('okres dwutygodniowy z payOffset: licznik pojawia się', (tester) async {
+    testWidgets('okres dwutygodniowy z payOffset: licznik pojawia się tylko w ostatnim tygodniu przed wypłatą', (tester) async {
       store.periodType = PeriodType.biweekly;
       store.periodAnchor = weekStart(dateOnly(DateTime.now()));
-      store.payOffset = 0; // koniec bieżącego okresu: do 13 dni od dziś
+      store.payOffset = 0; // koniec bieżącego okresu: 7–13 dni od dziś, licznik tylko gdy 7 lub mniej
       await _pump(tester, const DashboardScreen());
       final days = store.daysToPay!;
-      expect(find.text('Do wypłaty'), findsNothing == (days > 7) ? findsOneWidget : findsOneWidget);
+      expect(find.text('Do wypłaty'), days <= 7 ? findsOneWidget : findsNothing);
       await _dispose(tester);
     });
 
