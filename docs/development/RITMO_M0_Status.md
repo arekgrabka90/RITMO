@@ -1,6 +1,6 @@
 # RITMO: status M0 (dokument żywy)
 
-*Stan na 6.12.2026 · gałąź `m0-a1` (PR #1 otwarty, nie scalony) · kod aplikacji i testów do commita `f770c15`*
+*Stan na 7.12.2026 · gałąź `m0-a1` (PR #1 otwarty, nie scalony) · kod aplikacji i testów do commita `835eee8`*
 
 To dokument roboczy, który śledzi realizację pakietów M0. Nie zmienia zamrożonej bazy v1.3 (Product Specification, Architecture, Etapy 1–3). Statusy pakietów: **In code → Tests passed → Accepted**. „Tests passed” wymaga dowodu z uruchomienia GitHub Actions, a „Accepted” akceptacji właściciela na urządzeniu, nie samego zielonego CI.
 
@@ -14,20 +14,20 @@ To dokument roboczy, który śledzi realizację pakietów M0. Nie zmienia zamro�
 | **M0-D** usunięcie duplikatu `home.dart` / `shared.dart` | Accepted | Accepted | Accepted |
 | **M0-E** testy bazy i migracji, fikstury `calc_version` | Accepted (wg właściciela, 5.12.2026) | Accepted (wg właściciela, 5.12.2026) | Accepted (właściciel, 5.12.2026, „APK OK”) |
 | **M0-B, część restore** ([`RITMO_D14_Safe_Restore.md`](RITMO_D14_Safe_Restore.md), D14 = A) | Accepted (wg właściciela, 6.12.2026) | Accepted (wg właściciela, 6.12.2026; CI zielone dla `f770c15`) | Accepted (właściciel, 6.12.2026, test APK pozytywny) |
-| M0-B, część `await` w setterach ustawień: zakres nie zatwierdzony | nie rozpoczęto | nie rozpoczęto | nie rozpoczęto |
+| **M0-B, część `await` w setterach ustawień** (11 setterów, patrz „M0-B `await` w setterach”) | Accepted (wg właściciela, 7.12.2026) | Accepted (wg właściciela, 7.12.2026; CI zielone dla `835eee8`) | Accepted (właściciel, 7.12.2026, test APK pozytywny) |
 | M0-C obsługa `payOffset` (kontrolka, `Store.daysToPay` w Dashboardzie): w planie jako 5., zakres nie zatwierdzony | nie rozpoczęto | nie rozpoczęto | nie rozpoczęto |
 
-Podział B–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejność jako plan (patrz niżej) oraz zakres M0-A3 i D14. Akceptacja M0-B z 6.12.2026 dotyczy **wyłącznie części restore wg D14**. Zakres pozostałych części (`await` w setterach, C), zamknięcie Etapu 1 i errata do v1.3 pozostają nierozstrzygnięte (decyzja właściciela).
+Podział B–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejność jako plan (patrz niżej) oraz zakres M0-A3 i D14. **Pakiet M0-B jest zaakceptowany w całości:** część restore 6.12.2026, część `await` w setterach 7.12.2026. Zakres M0-C, zamknięcie Etapu 1 i errata do v1.3 pozostają nierozstrzygnięte (decyzja właściciela).
 
 ## Plan kolejności M0 (zatwierdzony jako plan 1.12.2026)
 
 1. **M0-A3** (etykiety): zaakceptowane 1.12.2026.
 2. **M0-D** (duplikat `TipTile` i pomocników): zaakceptowane 2.12.2026.
 3. **M0-E** (testy bazy i migracji, `sqflite_common_ffi`, fikstury `calc_version`): zaimplementowane 2–3.12.2026, **zaakceptowane przez właściciela 5.12.2026** („APK OK”).
-4. **M0-B** (restore wg D14 i pozostałe zmiany setterów): **część restore zaakceptowana przez właściciela 6.12.2026** (test APK pozytywny), część `await` w setterach nie rozpoczęta.
-5. **M0-C** (`payOffset`): osobny pakiet funkcjonalny.
+4. **M0-B** (restore wg D14 i `await` w setterach): **część restore zaakceptowana 6.12.2026, część `await` w setterach zaakceptowana 7.12.2026** (test APK pozytywny). Pakiet zamknięty.
+5. **M0-C** (`payOffset`): osobny pakiet funkcjonalny, nie rozpoczęty.
 
-**Zatwierdzenie kolejności nie jest pozwoleniem na rozpoczęcie wszystkich pakietów.** Start każdego pakietu wymaga osobnej zgody właściciela. Zgoda na start M0-A3 została udzielona 1.12.2026, na M0-D 2.12.2026 („Kontynuuj zgodnie z planem”), na M0-E 2.12.2026 („Zacznij kolejny etap wg planu”), a na M0-B 6.12.2026 („Okay, startuj z M0-B”, odczytane jako zgoda na część restore wg zaakceptowanego D14). M0-C i prace nad `await` w setterach nie są rozpoczęte i wymagają osobnej zgody.
+**Zatwierdzenie kolejności nie jest pozwoleniem na rozpoczęcie wszystkich pakietów.** Start każdego pakietu wymaga osobnej zgody właściciela. Zgoda na start M0-A3 została udzielona 1.12.2026, na M0-D 2.12.2026 („Kontynuuj zgodnie z planem”), na M0-E 2.12.2026 („Zacznij kolejny etap wg planu”), na M0-B (restore) 6.12.2026 („Okay, startuj z M0-B”, odczytane jako zgoda na część restore wg zaakceptowanego D14), a na M0-B (`await` w setterach) 7.12.2026 („Start 1” po przedstawieniu zakresu i rekomendacji). M0-C nie jest rozpoczęte i wymaga osobnej zgody.
 
 ## Decyzje właściciela z 30.11.2026 (po zamknięciu M0-A2)
 
@@ -66,10 +66,44 @@ Podział B–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejnoś
 
 ## Decyzje właściciela z 6.12.2026
 
-- **Zgoda na start M0-B** („Okay, startuj z M0-B”). Odczytana wężej: obejmuje **tylko część restore wg zaakceptowanego D14**. Zakres `await` w dziesięciu setterach ustawień nie jest zatwierdzony, więc nie został rozpoczęty.
+- **Zgoda na start M0-B** („Okay, startuj z M0-B”). Odczytana wężej: obejmuje **tylko część restore wg zaakceptowanego D14**. Zakres `await` w dziesięciu setterach ustawień nie był zatwierdzony, więc nie został rozpoczęty (zakres został przedstawiony i zatwierdzony 7.12.2026, patrz niżej).
 - **M0-B (część restore): Accepted** we wszystkich trzech statusach (In code, Tests passed, Accepted), po teście APK na urządzeniu („APK przetestowane, działa poprawnie”). Zakres akceptacji bez zmian: restore wg D14. To rozstrzyga D14-K14 (test na urządzeniu).
 - Bez osobnej zgody nie rozpoczyna się M0-C ani prac nad `await` w setterach.
 - PR #1 pozostaje otwarty i nie jest scalany. Zamrożona baza v1.3 bez zmian.
+
+## Decyzje właściciela z 7.12.2026
+
+- Wolna ręka w wyborze kolejnego etapu wg korzyści dla aplikacji. Rekomendacja asystenta: `await` w setterach przed M0-C. Zgoda na start: „Start 1”.
+- **M0-B (część `await` w setterach): Accepted** we wszystkich trzech statusach (In code, Tests passed, Accepted), po teście najnowszego APK na telefonie („wszystko działa poprawnie”). Zakres akceptacji bez zmian: patrz „M0-B `await` w setterach”. **M0-B jest tym samym zaakceptowane w całości.**
+- M0-C nie jest rozpoczęte i jego zakres się nie zmienia. Start wymaga osobnej zgody.
+- PR #1 pozostaje otwarty i nie jest scalany. Zamrożona baza v1.3 bez zmian.
+
+## M0-B `await` w setterach: zakres i dowody (7.12.2026, akceptacja 7.12.2026)
+
+**Zakres (bez zmiany formatu kopii, CSV, schematu i wzorów):**
+
+- **Jedenaście setterów `Store`**, które zapisywały do SharedPreferences bez sprawdzenia wyniku: `setGoal`, `setThemeMode`, `setWeekStartDay`, `setPeriodType`, `setPeriodAnchor`, `setPayDay`, `setPayOffset`, `setTemplates`, `setLastRange`, `markBackupDone`, `markOnboarded`. Audyt E1 mówi o dziesięciu i nie wymienia ich z nazwy, więc objęto wszystkie, które zapisywały bez sprawdzenia wyniku.
+- **Nowe zachowanie:** zapis jest oczekiwany (`await`) i sprawdzany, setter zwraca `Future<bool>` (`true` = zapisano), a **stan w pamięci zmienia się dopiero po udanym zapisie**. Setter **nie rzuca wyjątku** (błąd albo wyjątek pamięci to `false`), więc wywołania ignorujące wynik działają jak dotychczas. Wartości spoza zakresu (`setWeekStartDay`, `setPayDay`, `setPayOffset`, niepoprawny `setLastRange`) dają `false`.
+- **`setTemplates`:** lista zmienia się od razu (wymaga tego `Dismissible`), a po nieudanym zapisie wraca do poprzedniej.
+- **Dlaczego bez wyjątków (Z, odczyt kodu):** `setLastRange` jest wołane w tym samym `try` co zapis zmiany (formularz zmiany i planowanie zbiorcze). Wyjątek z podpowiedzi godzin pokazałby „nie udało się zapisać zmiany” mimo zapisanej zmiany, a ponowny zapis zrobiłby duplikaty. `markBackupDone` jest wołane po udostępnieniu kopii (komunikat „Nie udało się” byłby mylacy).
+- **Ekran Ustawienia:** komunikat „Nie udało się zapisać ustawienia. Spróbuj ponownie.”, gdy zapis zawiedzie (motyw, rozliczenie, początek okresu, cel, pierwszy dzień tygodnia, dzień wypłaty).
+- **Szew testowy:** `Store.prefsProvider` (domyślnie `SharedPreferences.getInstance`), używany tylko przy zapisie ustawień i podmieniany w testach.
+- **Poza zakresem (bez zmian):** `setTipsPerHourMode` (już oczekiwane, zaakceptowane w M0-A2) i kod PIN (nieużywany, już oczekiwany). Format kopii, CSV, schemat, wzory i `Store.load()` bez zmian.
+
+**Commity na `m0-a1`:** `26dd992` (`store.dart`, `settings_save_test.dart`), `835eee8` (`settings.dart`), a także commit z tą dokumentacją.
+
+**Testy:**
+
+- `settings_save_test` (nowy): udany zapis (stan i wartości w SharedPreferences), `false` i brak zmiany stanu przy błędzie dla wszystkich setterów poza `setTemplates`, wyjątek przy dostępie do pamięci, brak powiadomień przy błędzie, wartości spoza zakresu, `setTemplates` zwraca `false` i wysyła dwa powiadomienia (zmiana i cofnięcie).
+- **CI dla `835eee8`:** `checks` [`47795048145`](https://github.com/arekgrabka90/RITMO/actions/runs/47795048145/job/146546577308) i [`47795035065`](https://github.com/arekgrabka90/RITMO/actions/runs/47795035065/job/146546532577) oraz `build` (analiza, testy, APK) [`47795035070`](https://github.com/arekgrabka90/RITMO/actions/runs/47795035070/job/146546532054), wszystkie `success`. Logi nie były czytane, więc liczba testów i ostrzeżeń analizy jest nieznana. Kod i testy były pisane bez uruchamiania kompilatora lokalnie, a pierwszy przebieg CI był zielony.
+- **Test na urządzeniu:** najnowsze APK z CI zainstalowane i sprawdzone przez właściciela, potwierdzenie 7.12.2026: wszystko działa poprawnie. Szczegółów sprawdzonych scenariuszy właściciel nie podał.
+
+**Ograniczenia (nie przedstawiać jako przetestowanych):**
+
+- Komunikat o błędzie zapisu na ekranie Ustawienia nie ma testu widżetu, to tylko kod i test ręczny. Nieudanego zapisu SharedPreferences nie da się wywołać na zwykłym telefonie, więc ścieżka błędu jest sprawdzona tylko testami z atrapą (`settings_save_test`).
+- Test cofania `setTemplates` używa pustej listy (konstruktor `ShiftTemplate` nie był czytany), więc cofnięcie niepustej listy nie jest sprawdzone.
+- Ekrany Dashboard, Grafik, Statystyki i pozostałe nie były czytane pod kątem wywołań zmienionych setterów. Kod się kompiluje i działa jak dotychczas, ale jeśli któryś z nich woła te settery, nie pokazuje komunikatu o błędzie zapisu.
+- `setTemplates` nie ma wywołania w ekranach, które czytałem (Ustawienia, formularz zmiany, planowanie zbiorcze), więc nie wiadomo, gdzie jest używane (Niezweryfikowane).
 
 ## M0-B restore: zakres i dowody (6.12.2026, akceptacja 6.12.2026)
 
@@ -90,7 +124,7 @@ Podział B–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejnoś
 - Po błędzie z `recoveryNeeded` (nieudane wycofanie) aplikacja działa dalej do restartu, a komunikat mówi, że po ponownym uruchomieniu pojawi się ekran odzyskiwania.
 - Treść komunikatu stanu awaryjnego to propozycja z D14. **Osobnego potwierdzenia treści komunikatu właściciel nie przekazał** (akceptacja pakietu obejmuje aplikację w obecnym kształcie, w tym ten komunikat).
 
-**Commity na `m0-a1`:** `6681d38` (restore.dart, ekran odzyskiwania, main.dart), `6ae3d95` (Store, atrapy do testów), `ed61850` (testy restore i ekranu), `f770c15` (testy Store z plikami w pamięci, poprawka symulacji zabicia procesu w atrapach, reset znacznika zajętości ekranu), a także dokumentacja `bf6d359` i commit z akceptacją.
+**Commity na `m0-a1`:** `6681d38` (restore.dart, ekran odzyskiwania, main.dart), `6ae3d95` (Store, atrapy do testów), `ed61850` (testy restore i ekranu), `f770c15` (testy Store z plikami w pamięci, poprawka symulacji zabicia procesu w atrapach, reset znacznika zajętości ekranu), a także dokumentacja `bf6d359` i `1c30bbd` (akceptacja).
 
 **Testy:**
 
@@ -211,8 +245,8 @@ Podział B–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejnoś
 ## Różnice względem planu M0-A z roadmapy
 
 - **Etykiety brutto i netto:** niezrealizowane dosłownie w M0-A1 i M0-A2, naprawione w M0-A3 (Accepted 1.12.2026).
-- Pliki objęte zmianą wykraczają poza listę z roadmapy (`stats.dart`, `overview.dart`, testy): doszły `store.dart`, `settings.dart`, `dashboard.dart`, `period_details.dart`, `schedule.dart`, `theme.dart` (poprawka właściciela), `hourly.dart`, `hourly_view.dart`, a w A3 `labels.dart`, `home.dart`, `shared.dart`, `entry_form.dart`. W M0-D usunięto `home.dart`, w M0-E zmieniono `db.dart` (szew testowy) i dodano `calc_version.dart`, a w M0-B dodano `restore.dart` i `screens/recovery.dart` oraz zmieniono `store.dart` (tylko `restore`) i `main.dart`.
+- Pliki objęte zmianą wykraczają poza listę z roadmapy (`stats.dart`, `overview.dart`, testy): doszły `store.dart`, `settings.dart`, `dashboard.dart`, `period_details.dart`, `schedule.dart`, `theme.dart` (poprawka właściciela), `hourly.dart`, `hourly_view.dart`, a w A3 `labels.dart`, `home.dart`, `shared.dart`, `entry_form.dart`. W M0-D usunięto `home.dart`, w M0-E zmieniono `db.dart` (szew testowy) i dodano `calc_version.dart`, w M0-B (restore) dodano `restore.dart` i `screens/recovery.dart` oraz zmieniono `store.dart` (`restore`) i `main.dart`, a w M0-B (`await` w setterach) zmieniono `store.dart` (settery, `prefsProvider`) i `settings.dart` (komunikat o błędzie zapisu).
 
 ## Następny etap wg roadmapy
 
-Kolejność: Etap 1 (audyt) → **M0** → Etap 2 (czas) → M1b → Etap 3 (rozliczenie) → test terenowy. M0 nie jest ukończone. Etap 2 nie startuje przed zakończeniem M0 i rozstrzygnięciem D1, D9, D13. Merge PR #1 do `ritmo-develop` czeka na osobną decyzję. M0-E zaakceptowane 5.12.2026, M0-B (część restore) zaakceptowane 6.12.2026. Dalej: zakres `await` w setterach (do zatwierdzenia), potem M0-C. Start każdego z nich wymaga osobnej zgody i nie jest rozpoczęty.
+Kolejność: Etap 1 (audyt) → **M0** → Etap 2 (czas) → M1b → Etap 3 (rozliczenie) → test terenowy. M0 nie jest ukończone: został **M0-C** (`payOffset`), nie rozpoczęty, jego zakres nie jest zatwierdzony i wymaga osobnej zgody. M0-A, M0-B, M0-D i M0-E są zaakceptowane. Etap 2 nie startuje przed zakończeniem M0 i rozstrzygnięciem D1, D9, D13. Merge PR #1 do `ritmo-develop`, zamknięcie Etapu 1 i errata do v1.3 czekają na osobne decyzje właściciela.
