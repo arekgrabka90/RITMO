@@ -1,6 +1,6 @@
 # RITMO: status M0 (dokument żywy)
 
-*Stan na 7.12.2026 · gałąź `m0-a1` (PR #1 otwarty, nie scalony) · kod aplikacji i testów do commita `835eee8`*
+*Stan na 7.12.2026 · gałąź `m0-a1` (PR #1 otwarty, nie scalony) · kod aplikacji i testów do commita `347b32b`*
 
 To dokument roboczy, który śledzi realizację pakietów M0. Nie zmienia zamrożonej bazy v1.3 (Product Specification, Architecture, Etapy 1–3). Statusy pakietów: **In code → Tests passed → Accepted**. „Tests passed” wymaga dowodu z uruchomienia GitHub Actions, a „Accepted” akceptacji właściciela na urządzeniu, nie samego zielonego CI.
 
@@ -15,9 +15,9 @@ To dokument roboczy, który śledzi realizację pakietów M0. Nie zmienia zamro�
 | **M0-E** testy bazy i migracji, fikstury `calc_version` | Accepted (wg właściciela, 5.12.2026) | Accepted (wg właściciela, 5.12.2026) | Accepted (właściciel, 5.12.2026, „APK OK”) |
 | **M0-B, część restore** ([`RITMO_D14_Safe_Restore.md`](RITMO_D14_Safe_Restore.md), D14 = A) | Accepted (wg właściciela, 6.12.2026) | Accepted (wg właściciela, 6.12.2026; CI zielone dla `f770c15`) | Accepted (właściciel, 6.12.2026, test APK pozytywny) |
 | **M0-B, część `await` w setterach ustawień** (11 setterów, patrz „M0-B `await` w setterach”) | Accepted (wg właściciela, 7.12.2026) | Accepted (wg właściciela, 7.12.2026; CI zielone dla `835eee8`) | Accepted (właściciel, 7.12.2026, test APK pozytywny) |
-| M0-C obsługa `payOffset` (kontrolka, `Store.daysToPay` w Dashboardzie): w planie jako 5., zakres nie zatwierdzony | nie rozpoczęto | nie rozpoczęto | nie rozpoczęto |
+| **M0-C** `payOffset`: kontrolka „Dni po końcu okresu” i licznik do wypłaty na Dashboardzie dla okresu tygodniowego i dwutygodniowego (patrz „M0-C payOffset”) | w kodzie (7.12.2026), do oceny właściciela | `checks` i `build` zielone dla `347b32b`, do oceny właściciela | czeka na test APK na urządzeniu i decyzję |
 
-Podział B–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejność jako plan (patrz niżej) oraz zakres M0-A3 i D14. **Pakiet M0-B jest zaakceptowany w całości:** część restore 6.12.2026, część `await` w setterach 7.12.2026. Zakres M0-C, zamknięcie Etapu 1 i errata do v1.3 pozostają nierozstrzygnięte (decyzja właściciela).
+Podział B–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejność jako plan (patrz niżej) oraz zakres M0-A3, D14 i M0-C (7.12.2026). **Pakiet M0-B jest zaakceptowany w całości:** część restore 6.12.2026, część `await` w setterach 7.12.2026. Zamknięcie Etapu 1 i errata do v1.3 pozostają nierozstrzygnięte (decyzja właściciela).
 
 ## Plan kolejności M0 (zatwierdzony jako plan 1.12.2026)
 
@@ -25,9 +25,9 @@ Podział B–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejnoś
 2. **M0-D** (duplikat `TipTile` i pomocników): zaakceptowane 2.12.2026.
 3. **M0-E** (testy bazy i migracji, `sqflite_common_ffi`, fikstury `calc_version`): zaimplementowane 2–3.12.2026, **zaakceptowane przez właściciela 5.12.2026** („APK OK”).
 4. **M0-B** (restore wg D14 i `await` w setterach): **część restore zaakceptowana 6.12.2026, część `await` w setterach zaakceptowana 7.12.2026** (test APK pozytywny). Pakiet zamknięty.
-5. **M0-C** (`payOffset`): osobny pakiet funkcjonalny, nie rozpoczęty.
+5. **M0-C** (`payOffset`): **w kodzie od 7.12.2026**, czeka na test APK i decyzję właściciela.
 
-**Zatwierdzenie kolejności nie jest pozwoleniem na rozpoczęcie wszystkich pakietów.** Start każdego pakietu wymaga osobnej zgody właściciela. Zgoda na start M0-A3 została udzielona 1.12.2026, na M0-D 2.12.2026 („Kontynuuj zgodnie z planem”), na M0-E 2.12.2026 („Zacznij kolejny etap wg planu”), na M0-B (restore) 6.12.2026 („Okay, startuj z M0-B”, odczytane jako zgoda na część restore wg zaakceptowanego D14), a na M0-B (`await` w setterach) 7.12.2026 („Start 1” po przedstawieniu zakresu i rekomendacji). M0-C nie jest rozpoczęte i wymaga osobnej zgody.
+**Zatwierdzenie kolejności nie jest pozwoleniem na rozpoczęcie wszystkich pakietów.** Start każdego pakietu wymaga osobnej zgody właściciela. Zgoda na start M0-A3 została udzielona 1.12.2026, na M0-D 2.12.2026 („Kontynuuj zgodnie z planem”), na M0-E 2.12.2026 („Zacznij kolejny etap wg planu”), na M0-B (restore) 6.12.2026 („Okay, startuj z M0-B”, odczytane jako zgoda na część restore wg zaakceptowanego D14), na M0-B (`await` w setterach) 7.12.2026 („Start 1” po przedstawieniu zakresu i rekomendacji), a na M0-C 7.12.2026 (zatwierdzenie zakresu po potwierdzeniu, że właściciel używa okresów tygodniowych i dwutygodniowych).
 
 ## Decyzje właściciela z 30.11.2026 (po zamknięciu M0-A2)
 
@@ -75,8 +75,46 @@ Podział B–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejnoś
 
 - Wolna ręka w wyborze kolejnego etapu wg korzyści dla aplikacji. Rekomendacja asystenta: `await` w setterach przed M0-C. Zgoda na start: „Start 1”.
 - **M0-B (część `await` w setterach): Accepted** we wszystkich trzech statusach (In code, Tests passed, Accepted), po teście najnowszego APK na telefonie („wszystko działa poprawnie”). Zakres akceptacji bez zmian: patrz „M0-B `await` w setterach”. **M0-B jest tym samym zaakceptowane w całości.**
-- M0-C nie jest rozpoczęte i jego zakres się nie zmienia. Start wymaga osobnej zgody.
+- W tym momencie M0-C nie było rozpoczęte i jego zakres się nie zmieniał (późniejsza zgoda z tego samego dnia: patrz niżej).
+- **M0-C: zgoda na start i zatwierdzony zakres** (po potwierdzeniu przez właściciela, że będzie korzystał z rozliczeń tygodniowych i dwutygodniowych): kontrolka „Dni po końcu okresu” w Ustawieniach, zakres 0–14, brak ustawienia = -1, obsługa okresów tygodniowych i dwutygodniowych, weryfikacja wykorzystania `Store.daysToPay` na Dashboardzie, testy jednostkowe i przypadki graniczne. **Bez rozszerzania zakresu o inne funkcje i bez zmiany istniejących wzorów rozliczeniowych bez konsultacji.**
+- **Poprawka dokumentacji D14:** nieaktualne zdania o `await` w setterach w `RITMO_D14_Safe_Restore.md` zostały poprawione (commit `d397ab5`, tylko dokumentacja).
 - PR #1 pozostaje otwarty i nie jest scalany. Zamrożona baza v1.3 bez zmian.
+
+## M0-C payOffset: zakres i dowody (7.12.2026)
+
+**Stan wyjściowy przed zmianą (Z, odczyt kodu):**
+
+- `Store` miał już `payOffset` (-1 = nie ustawiono, 0–14), `setPayOffset`, `nextPay` i `daysToPay`, a `period.dart` funkcję `nextPaydayAfterPeriod` (zwraca najbliższą wypłatę nie wcześniejszą niż dzisiaj, liczoną od końca okresu względem punktu zaczepienia, null dla offsetu poza 0–14). Wzory nie wymagały zmiany.
+- **Brakowało:** kontrolki w Ustawieniach (Wypłata pokazywała tylko dzień miesiąca) i użycia tego w Dashboardzie. **Dashboard liczył licznik tylko z dnia miesiąca** (`daysToPayday(today, payDay)` i `nextPayday`), także gdy rozliczenie było tygodniowe lub dwutygodniowe, więc `daysToPay` i `payOffset` nie były nigdzie używane.
+
+**Zakres zmiany (bez zmiany wzorów, formatu kopii, CSV i schematu):**
+
+- **`dashboard.dart`:** licznik bierze `store.daysToPay` i `store.nextPay` (jedno źródło). Okres miesięczny daje ten sam wynik co dotychczas (dzień miesiąca), a tygodniowy i dwutygodniowy działa według `payOffset`. Próg pokazania licznika bez zmian (7 dni przed wypłatą).
+- **`settings.dart`:** sekcja Wypłata zależy od rozliczenia: miesięczne pokazuje dotychczasowy „Dzień wypłaty”, tygodniowe i dwutygodniowe „Dni po końcu okresu” z oknem wpisywania (0–14, puste = brak wypłaty = -1, błąd dla innych wartości), z podglądem najbliższej wypłaty. Zapis przez `setPayOffset` (po M0-B z kontrolą wyniku i komunikatem o błędzie).
+- `payDay` i `payOffset` zostają oba zapisane w danych i w kopii zapasowej (JSON v2 bez zmian). Zmiana rozliczenia nie kasuje żadnego z nich.
+
+**Ryzyka i zmiany zachowania (przedstawione przed implementacją):**
+
+1. **Zmiana zachowania dla okresu tygodniowego i dwutygodniowego:** dotychczas licznik na Dashboardzie działał z dnia miesiąca `payDay`, także przy takim rozliczeniu. Po zmianie dla tych okresów `payDay` jest ignorowany, a licznik pokazuje się tylko po ustawieniu `payOffset`. Osoba, która miała ustawiony dzień miesiąca i okres tygodniowy, przestaje widzieć licznik do czasu ustawienia dni po końcu okresu. To zgodne z komentarzem w `Store` (`payDay` dotyczy okresu miesięcznego).
+2. **Punkt zaczepienia okresu (`periodAnchor`) wpływa na wypłatę:** zmiana „Początek okresu” przesuwa też datê wypłaty (w okresie dwutygodniowym o całe tygodnie).
+3. **Okno 7 dni:** przy `payOffset` do 14 i okresie dwutygodniowym wypłata może być dalej niż 7 dni od okresu, a licznik i tak pokazuje się dopiero tydzień przed wypłatą.
+4. Wypłata za poprzedni okres może wypaść dzisiaj lub jutro mimo trwającego nowego okresu. Funkcja liczy to poprawnie (testy), ale może zaskoczyć przy dużym offsecie.
+
+**Commity na `m0-a1`:** `d15208d` (`dashboard.dart`), `91a456d` (`settings.dart`, `payoffset_test.dart`, `payoffset_screens_test.dart`), `347b32b` (poprawka testów ekranów), a także `d397ab5` (poprawka D14) i commit z tą dokumentacją.
+
+**Testy:**
+
+- `payoffset_test` (czysta logika): okres tygodniowy (offset 0, w ostatnim dniu okresu, dzień po końcu, offset 3 z wypłatą za poprzedni okres dzisiaj i dzień później, offset 14, data przed punktem zaczepienia, Nowy Rok, godzina w dacie), dwutygodniowy (offset 0, 5, 14, granica okresów), brak ustawienia i zakres (-1, -2, 15 dają null, 0 i 14 dozwolone), pętla po wszystkich dniach i offsetach (wynik nigdy przed dzisiejszym dniem i nie dalej niż offset plus długość okresu), `Store.nextPay` i `Store.daysToPay` (miesięczny ignoruje `payOffset`, tygodniowy i dwutygodniowy ignorują `payDay`, -1 daje null).
+- `payoffset_screens_test` (widżety): Ustawienia (miesięczny pokazuje Dzień wypłaty, tygodniowy i dwutygodniowy Dni po końcu okresu z domyślnym „Nie ustawiono”, zapis 3, 0 i puste = -1, odrzucenie 15, -1, „abc” i „2,5” z zachowaniem okna) oraz Dashboard (licznik dla tygodniowego, dwutygodniowego zależnie od dnia, brak licznika przy -1 mimo ustawionego `payDay`, miesięczny działa jak dotychczas). Testy widżetów liczone od dzisiejszej daty.
+- **CI dla `347b32b`:** `checks` [`47881437907`](https://github.com/arekgrabka90/RITMO/actions/runs/47881437907/job/146846932913) i [`47881425407`](https://github.com/arekgrabka90/RITMO/actions/runs/47881425407/job/146846889456) oraz `build` (analiza, testy, APK) [`47881425076`](https://github.com/arekgrabka90/RITMO/actions/runs/47881425076/job/146846889410), wszystkie `success`. Logi nie były czytane, więc liczba testów i ostrzeżeń analizy jest nieznana. **Pierwsze CI po `91a456d` nie jest tu opisane:** w tym przebiegu błędne były dwie moje asercje w teście ekranów, które poprawiłem w `347b32b` przed sprawdzeniem wyniku CI (znalezione przez przegląd, nie przez czerwone CI). Kod i testy były pisane bez uruchamiania kompilatora lokalnie.
+- **Test na urządzeniu:** czeka na właściciela.
+
+**Ograniczenia (nie przedstawiać jako przetestowanych):**
+
+- Testy widżetów zależą od dzisiejszej daty, a test licznika dla okresu dwutygodniowego ma dwie ścieżki zależnie od dnia tygodnia. Nie ma testu z zamrożonym zegarem (aplikacja nie ma wstrzykiwanego zegara).
+- Punkt zaczepienia nie jest walidowany względem dnia tygodnia (to obecne zachowanie).
+- Test na urządzeniu: nie był jeszcze wykonany.
+- Poza zakresem (bez zmian): `Tip`, wzory rozliczeniowe, CSV, JSON v2, schemat, `setTipsPerHourMode`, kod PIN.
 
 ## M0-B `await` w setterach: zakres i dowody (7.12.2026, akceptacja 7.12.2026)
 
@@ -90,19 +128,19 @@ Podział B–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejnoś
 - **Szew testowy:** `Store.prefsProvider` (domyślnie `SharedPreferences.getInstance`), używany tylko przy zapisie ustawień i podmieniany w testach.
 - **Poza zakresem (bez zmian):** `setTipsPerHourMode` (już oczekiwane, zaakceptowane w M0-A2) i kod PIN (nieużywany, już oczekiwany). Format kopii, CSV, schemat, wzory i `Store.load()` bez zmian.
 
-**Commity na `m0-a1`:** `26dd992` (`store.dart`, `settings_save_test.dart`), `835eee8` (`settings.dart`), a także commit z tą dokumentacją.
+**Commity na `m0-a1`:** `26dd992` (`store.dart`, `settings_save_test.dart`), `835eee8` (`settings.dart`), a także `25a870a` (akceptacja w dokumentacji).
 
 **Testy:**
 
 - `settings_save_test` (nowy): udany zapis (stan i wartości w SharedPreferences), `false` i brak zmiany stanu przy błędzie dla wszystkich setterów poza `setTemplates`, wyjątek przy dostępie do pamięci, brak powiadomień przy błędzie, wartości spoza zakresu, `setTemplates` zwraca `false` i wysyła dwa powiadomienia (zmiana i cofnięcie).
-- **CI dla `835eee8`:** `checks` [`47795048145`](https://github.com/arekgrabka90/RITMO/actions/runs/47795048145/job/146546577308) i [`47795035065`](https://github.com/arekgrabka90/RITMO/actions/runs/47795035065/job/146546532577) oraz `build` (analiza, testy, APK) [`47795035070`](https://github.com/arekgrabka90/RITMO/actions/runs/47795035070/job/146546532054), wszystkie `success`. Logi nie były czytane, więc liczba testów i ostrzeżeń analizy jest nieznana. Kod i testy były pisane bez uruchamiania kompilatora lokalnie, a pierwszy przebieg CI był zielony.
+- **CI dla `835eee8`:** `checks` [`47795048145`](https://github.com/arekgrabka90/RITMO/actions/runs/47795048145/job/146546577308) i [`47795035065`](https://github.com/arekgrabka90/RITMO/actions/runs/47795035070/job/146546532054) oraz `build` (analiza, testy, APK) [`47795035070`](https://github.com/arekgrabka90/RITMO/actions/runs/47795035070/job/146546532054), wszystkie `success`. Logi nie były czytane, więc liczba testów i ostrzeżeń analizy jest nieznana. Kod i testy były pisane bez uruchamiania kompilatora lokalnie, a pierwszy przebieg CI był zielony.
 - **Test na urządzeniu:** najnowsze APK z CI zainstalowane i sprawdzone przez właściciela, potwierdzenie 7.12.2026: wszystko działa poprawnie. Szczegółów sprawdzonych scenariuszy właściciel nie podał.
 
 **Ograniczenia (nie przedstawiać jako przetestowanych):**
 
 - Komunikat o błędzie zapisu na ekranie Ustawienia nie ma testu widżetu, to tylko kod i test ręczny. Nieudanego zapisu SharedPreferences nie da się wywołać na zwykłym telefonie, więc ścieżka błędu jest sprawdzona tylko testami z atrapą (`settings_save_test`).
 - Test cofania `setTemplates` używa pustej listy (konstruktor `ShiftTemplate` nie był czytany), więc cofnięcie niepustej listy nie jest sprawdzone.
-- Ekrany Dashboard, Grafik, Statystyki i pozostałe nie były czytane pod kątem wywołań zmienionych setterów. Kod się kompiluje i działa jak dotychczas, ale jeśli któryś z nich woła te settery, nie pokazuje komunikatu o błędzie zapisu.
+- Ekrany Dashboard, Grafik, Statystyki i pozostałe nie były czytane pod kątem wywołań zmienionych setterów w M0-B. Kod się kompiluje i działa jak dotychczas, ale jeśli któryś z nich woła te settery, nie pokazuje komunikatu o błędzie zapisu. (Dashboard przeczytany w M0-C: nie woła setterów ustawień.)
 - `setTemplates` nie ma wywołania w ekranach, które czytałem (Ustawienia, formularz zmiany, planowanie zbiorcze), więc nie wiadomo, gdzie jest używane (Niezweryfikowane).
 
 ## M0-B restore: zakres i dowody (6.12.2026, akceptacja 6.12.2026)
@@ -245,8 +283,8 @@ Podział B–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejnoś
 ## Różnice względem planu M0-A z roadmapy
 
 - **Etykiety brutto i netto:** niezrealizowane dosłownie w M0-A1 i M0-A2, naprawione w M0-A3 (Accepted 1.12.2026).
-- Pliki objęte zmianą wykraczają poza listę z roadmapy (`stats.dart`, `overview.dart`, testy): doszły `store.dart`, `settings.dart`, `dashboard.dart`, `period_details.dart`, `schedule.dart`, `theme.dart` (poprawka właściciela), `hourly.dart`, `hourly_view.dart`, a w A3 `labels.dart`, `home.dart`, `shared.dart`, `entry_form.dart`. W M0-D usunięto `home.dart`, w M0-E zmieniono `db.dart` (szew testowy) i dodano `calc_version.dart`, w M0-B (restore) dodano `restore.dart` i `screens/recovery.dart` oraz zmieniono `store.dart` (`restore`) i `main.dart`, a w M0-B (`await` w setterach) zmieniono `store.dart` (settery, `prefsProvider`) i `settings.dart` (komunikat o błędzie zapisu).
+- Pliki objęte zmianą wykraczają poza listę z roadmapy (`stats.dart`, `overview.dart`, testy): doszły `store.dart`, `settings.dart`, `dashboard.dart`, `period_details.dart`, `schedule.dart`, `theme.dart` (poprawka właściciela), `hourly.dart`, `hourly_view.dart`, a w A3 `labels.dart`, `home.dart`, `shared.dart`, `entry_form.dart`. W M0-D usunięto `home.dart`, w M0-E zmieniono `db.dart` (szew testowy) i dodano `calc_version.dart`, w M0-B (restore) dodano `restore.dart` i `screens/recovery.dart` oraz zmieniono `store.dart` (`restore`) i `main.dart`, w M0-B (`await` w setterach) zmieniono `store.dart` (settery, `prefsProvider`) i `settings.dart` (komunikat o błędzie zapisu), a w M0-C `dashboard.dart` (licznik wypłaty ze Store) i `settings.dart` (kontrolka „Dni po końcu okresu”).
 
 ## Następny etap wg roadmapy
 
-Kolejność: Etap 1 (audyt) → **M0** → Etap 2 (czas) → M1b → Etap 3 (rozliczenie) → test terenowy. M0 nie jest ukończone: został **M0-C** (`payOffset`), nie rozpoczęty, jego zakres nie jest zatwierdzony i wymaga osobnej zgody. M0-A, M0-B, M0-D i M0-E są zaakceptowane. Etap 2 nie startuje przed zakończeniem M0 i rozstrzygnięciem D1, D9, D13. Merge PR #1 do `ritmo-develop`, zamknięcie Etapu 1 i errata do v1.3 czekają na osobne decyzje właściciela.
+Kolejność: Etap 1 (audyt) → **M0** → Etap 2 (czas) → M1b → Etap 3 (rozliczenie) → test terenowy. M0 nie jest ukończone: **M0-C jest w kodzie i czeka na test APK oraz decyzję właściciela**. M0-A, M0-B, M0-D i M0-E są zaakceptowane. Po akceptacji M0-C M0 będzie ukończone, a Etap 2 nie startuje przed rozstrzygnięciem D1, D9, D13. Merge PR #1 do `ritmo-develop`, zamknięcie Etapu 1 i errata do v1.3 czekają na osobne decyzje właściciela.
