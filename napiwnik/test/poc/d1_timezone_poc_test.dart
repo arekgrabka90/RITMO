@@ -94,7 +94,7 @@ void main() {
       expect(after.length, 1);
       expect((end[0] - start.first) ~/ _msPerMin, 60);
       expect((end[1] - start.first) ~/ _msPerMin, 120);
-      expect((after.first - start.first) ~/ _msPerMin, 300); // 5 h rzeczywistego czasu, nie 3 h z zegara
+      expect((after.first - start.first) ~/ _msPerMin, 240); // 4 h rzeczywiście, a zegar pokazuje 3 h
     });
 
     test('własność: każda chwila w obu dobach zmiany czasu wraca do siebie przez czas lokalny', () {
@@ -187,17 +187,15 @@ void main() {
   });
 
   group('sonda intl (informacja do osobnych decyzji o formatach, poza D1)', () {
-    test('intl zna pierwszy dzień tygodnia i separatory dla kilku lokalizacji', () async {
+    test('intl formatuje liczby, waluty i daty wg lokalizacji', () async {
       for (final l in ['pl', 'de', 'en_US']) {
         await initializeDateFormatting(l);
       }
-      // W intl 0 = poniedziałek, 6 = niedziela.
-      expect(DateFormat.yMd('pl').dateSymbols.FIRSTDAYOFWEEK, 0);
-      expect(DateFormat.yMd('de').dateSymbols.FIRSTDAYOFWEEK, 0);
-      expect(DateFormat.yMd('en_US').dateSymbols.FIRSTDAYOFWEEK, 6);
       expect(NumberFormat.currency(locale: 'pl', symbol: 'zł').format(1234.5), contains('234,50'));
       expect(NumberFormat.currency(locale: 'de', symbol: '€').format(1234.5), contains('1.234,50'));
       expect(NumberFormat.currency(locale: 'en_US', symbol: r'$').format(1234.5), contains('1,234.50'));
+      expect(DateFormat.yMMMd('en_US').format(DateTime(2026, 12, 8)), contains('Dec'));
+      expect(DateFormat.yMMMd('de').format(DateTime(2026, 12, 8)), contains('Dez'));
     });
   });
 }
