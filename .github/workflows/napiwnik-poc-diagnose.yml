@@ -8,6 +8,7 @@ on:
     branches: ["m0-a1"]
     paths:
       - ".github/workflows/napiwnik-poc-diagnose.yml"
+      - "napiwnik/test/poc/**"
 
 jobs:
   diag-pubget:

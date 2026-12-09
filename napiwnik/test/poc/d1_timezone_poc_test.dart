@@ -7,9 +7,14 @@ import 'package:timezone/timezone.dart' as tz;
 // PoC D1 (identyfikatory stref IANA i pakiet `timezone`). To NIE jest kod produkcyjny: nic z `lib/` nie
 // używa tego pakietu, a pakiet jest tylko w `dev_dependencies`. Testy podają strefy jawnie, więc
 // wynik nie zależy od strefy maszyny CI (wymóg E2-K2). Opis i granice PoC: RITMO_D1_Timezone_PoC.md.
+// Z pakietu używamy tylko: initializeTimeZones, getLocation i TZDateTime (jego odpowiedź na chwilę UTC).
 
 const _msPerMin = 60000;
 const _msPerDay = 86400000;
+
+/// Przesunięcie strefy od UTC (ms) obowiązujące w danej chwili UTC.
+int offsetMs(tz.Location loc, int utcMs) =>
+    tz.TZDateTime.fromMillisecondsSinceEpoch(loc, utcMs).timeZoneOffset.inMilliseconds;
 
 /// Chwile UTC (ms), którym odpowiada czas „z ściany” w strefie: 0 = godzina nie istnieje (luka
 /// wiosną), 1 = zwykła, 2 = niejednoznaczna (druga godzina jesieni). Wynik jest posortowany.
@@ -17,13 +22,13 @@ List<int> resolveLocal(tz.Location loc, int y, int mo, int d, int h, int mi) {
   final wall = DateTime.utc(y, mo, d, h, mi).millisecondsSinceEpoch;
   // Możliwe przesunięcia to te sprzed i po ewentualnej zmianie czasu w okolicy tej doby.
   final offsets = <int>{
-    loc.timeZone(wall - _msPerDay).offset,
-    loc.timeZone(wall + _msPerDay).offset,
+    offsetMs(loc, wall - _msPerDay),
+    offsetMs(loc, wall + _msPerDay),
   };
   final instants = <int>[];
   for (final off in offsets) {
     final utc = wall - off;
-    if (loc.timeZone(utc).offset == off) instants.add(utc);
+    if (offsetMs(loc, utc) == off) instants.add(utc);
   }
   instants.sort();
   return instants;
@@ -46,8 +51,7 @@ int realMinutes(tz.Location loc, int y, int mo, int d, int startMin, int endMin)
 }
 
 int offsetMinutes(String zone, int y, int mo, int d) =>
-    tz.getLocation(zone).timeZone(DateTime.utc(y, mo, d, 12).millisecondsSinceEpoch).offset ~/
-    _msPerMin;
+    offsetMs(tz.getLocation(zone), DateTime.utc(y, mo, d, 12).millisecondsSinceEpoch) ~/ _msPerMin;
 
 void main() {
   late tz.Location warsaw;
@@ -80,13 +84,11 @@ void main() {
       final r = resolveLocal(warsaw, 2026, 10, 25, 2, 30);
       expect(r.length, 2);
       expect(r[1] - r[0], 60 * _msPerMin);
-      expect(warsaw.timeZone(r[0]).offset, 2 * 60 * _msPerMin);
-      expect(warsaw.timeZone(r[0]).isDst, isTrue);
-      expect(warsaw.timeZone(r[1]).offset, 60 * _msPerMin);
-      expect(warsaw.timeZone(r[1]).isDst, isFalse);
+      expect(offsetMs(warsaw, r[0]), 2 * 60 * _msPerMin); // czas letni, UTC+2
+      expect(offsetMs(warsaw, r[1]), 60 * _msPerMin); // czas zimowy, UTC+1
     });
 
-    test('wybór „pierwsza” albo „druga” godzina zmienia czas zmiany o 60 min', () {
+    test('wybór pierwszej albo drugiej godziny zmienia czas zmiany o 60 min', () {
       final start = resolveLocal(warsaw, 2026, 10, 25, 1, 30);
       final end = resolveLocal(warsaw, 2026, 10, 25, 2, 30);
       final after = resolveLocal(warsaw, 2026, 10, 25, 4, 30);
@@ -115,9 +117,7 @@ void main() {
   });
 
   group('strefy z całego świata (D1: nie tylko Europe/Warsaw)', () {
-    test('baza zawiera strefy ze wszystkich regionów', () {
-      final names = tz.timeZoneDatabase.locations.keys;
-      expect(names.length, greaterThan(300));
+    test('identyfikatory stref ze wszystkich regionów są znane', () {
       for (final n in [
         'Europe/Warsaw',
         'America/New_York',
@@ -130,7 +130,7 @@ void main() {
         'Pacific/Honolulu',
         'Africa/Johannesburg',
       ]) {
-        expect(names, contains(n));
+        expect(tz.getLocation(n).name, n);
       }
     });
 
