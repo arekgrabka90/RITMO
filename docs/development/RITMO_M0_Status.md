@@ -1,6 +1,6 @@
 # RITMO: status M0 (dokument żywy)
 
-*Stan na 8.12.2026 · gałąź `m0-a1` (PR #1 otwarty, nie scalony) · kod aplikacji i testów do commita `347b32b` · **M0 ukończone (8.12.2026)***
+*Stan na 9.12.2026 · gałąź `m0-a1` (PR #1 otwarty, nie scalony) · kod aplikacji i testów M0 do commita `347b32b` · **M0 ukończone (8.12.2026)** · po M0: PoC D1 (tylko test, `6c67db5`) i dokumentacja*
 
 To dokument roboczy, który śledzi realizację pakietów M0. Nie zmienia zamrożonej bazy v1.3 (Product Specification, Architecture, Etapy 1–3). Statusy pakietów: **In code → Tests passed → Accepted**. „Tests passed” wymaga dowodu z uruchomienia GitHub Actions, a „Accepted” akceptacji właściciela na urządzeniu, nie samego zielonego CI.
 
@@ -33,7 +33,7 @@ Podział A–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejnoś
 | nieużywany `payOffset` (kontrolka i licznik) | M0-C | 8.12.2026 |
 
 - **Poza M0 wg audytu:** „Cofnij” już istnieje w aplikacji (errata nr 1 w E1-AUDIT: D15 dotyczy tylko Etapów 2–3), więc pakiet „Cofnij” z roadmapy nie był potrzebny w M0. Naprawa CI (D6) nie jest elementem M0.
-- **Czego M0 nie zamyka (jawnie):** zamknięcie Etapu 1 (raport E1-AUDIT ma status „NIE zamknięty”), errata do v1.3 (5 propozycji w E1-AUDIT §4, nie przyjęte), D1, D9, D13 (blokują Etap 2, patrz niżej), weryfikacja `allowBackup` (D14-K13, nadal niezweryfikowane), `applicationId` i manifest Androida (E1-AUDIT §6), nieużywany kod PIN (do decyzji), merge PR #1.
+- **Czego M0 nie zamyka (jawnie):** zamknięcie Etapu 1 (raport E1-AUDIT ma status „NIE zamknięty”), errata do v1.3 (5 propozycji w E1-AUDIT §4, nie przyjęte), D1, D9, D13 (w chwili zamknięcia M0 jeszcze nie podjęte; **Accepted 8.12.2026 po zamknięciu M0**, patrz niżej), weryfikacja `allowBackup` (D14-K13, nadal niezweryfikowane), `applicationId` i manifest Androida (E1-AUDIT §6), nieużywany kod PIN (do decyzji), merge PR #1.
 - **Statusy w tym dokumencie** opierają się na CI (logi nie były czytane, liczba testów nieznana), na testach na urządzeniu wykonanych przez właściciela (bez listy scenariuszy) i na jawnych ograniczeniach w sekcjach pakietów.
 
 ## Plan kolejności M0 (zatwierdzony jako plan 1.12.2026)
@@ -101,7 +101,12 @@ Podział A–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejnoś
 
 - **M0-C (`payOffset`): Accepted** we wszystkich trzech statusach (In code, Tests passed, Accepted), po teście najnowszego APK M0-C na telefonie („wszystko działa poprawnie”). Zakres akceptacji bez zmian: patrz „M0-C payOffset”.
 - **M0 jest ukończone** (wszystkie pakiety M0 zaakceptowane). Patrz „Zamknięcie M0”.
-- **Etap 2 nie jest rozpoczęty** i **PR #1 nie jest scalany**. Zamrożona baza v1.3 bez zmian.
+- **Decyzje architektoniczne (po zamknięciu M0), wszystkie Accepted 8.12.2026** (szczegóły w `RITMO_Decisions_Register.md`):
+  - **D1 = A:** identyfikatory stref IANA i pakiet `timezone`; strefy z całego świata, `Europe/Warsaw` tylko jako domyślna konfiguracja dla Polski; wybór kraju i lokalizacji w Ustawieniach z propozycją strefy i możliwością ręcznej zmiany; poprawna obsługa DST, w tym niejednoznacznej godziny jesieni; uwzględnienie przyszłej obsługi formatów daty, czasu, liczb, walut i pierwszego dnia tygodnia; PoC przed implementacją z przedstawieniem wyników.
+  - **D13 = A:** jedna aktywna zmiana w całej aplikacji (bez równoległych aktywnych zmian w różnych miejscach pracy).
+  - **D9 = A:** odrzucamy identyczny czas rozpoczęcia i zakończenia, dotychczasowa walidacja zostaje.
+- **Polecenia z 8.12.2026 (wykonane, tylko dokumentacja i PoC):** rejestr decyzji i podział wymagań międzynarodowych (`RITMO_Decisions_Register.md`), PoC D1 (`RITMO_D1_Timezone_PoC.md`, `napiwnik/test/poc/`), propozycja zamknięcia Etapu 1 (`RITMO_E1_Closure_Proposal.md`), plan weryfikacji Androida (`RITMO_Android_Manifest_Verification_Plan.md`).
+- **Ograniczenia z 8.12.2026:** bez rozpoczęcia Etapu 2, bez implementacji produkcyjnej, bez merge PR #1, bez zmiany gałęzi i ustawień repozytorium, bez rozszerzania zakresu. **Start Etapu 2 wymaga osobnej, wyraźnej zgody właściciela.**
 
 ## M0-C payOffset: zakres i dowody (7.12.2026, akceptacja 8.12.2026)
 
@@ -112,7 +117,7 @@ Podział A–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejnoś
 
 **Zakres zmiany (bez zmiany wzorów, formatu kopii, CSV i schematu):**
 
-- **`dashboard.dart`:** licznik bierze `store.daysToPay` i `store.nextPay` (jedno źródło). Okres miesięczny daje ten sam wynik co dotychczas (dzień miesiąca), a tygodniowy i dwutygodniowy działa według `payOffset`. Próg pokazania licznika bez zmian (7 dni przed wypłatą).
+- **`dashboard.dart`:** licznik bierze `store.daysToPay` i `store.nextPay` (jedno źródło). Okres miesięczny daje ten sam wynik co dotychczas (dzień miesiąca), a tygodniowy i dwutygodniowy działa według `payOffset`. Próg pokazania licznika bez zmiany (7 dni przed wypłatą).
 - **`settings.dart`:** sekcja Wypłata zależy od rozliczenia: miesięczne pokazuje dotychczasowy „Dzień wypłaty”, tygodniowe i dwutygodniowe „Dni po końcu okresu” z oknem wpisywania (0–14, puste = brak wypłaty = -1, błąd dla innych wartości), z podglądem najbliższej wypłaty. Zapis przez `setPayOffset` (po M0-B z kontrolą wyniku i komunikatem o błędzie).
 - `payDay` i `payOffset` zostają oba zapisane w danych i w kopii zapasowej (JSON v2 bez zmian). Zmiana rozliczenia nie kasuje żadnego z nich.
 
@@ -123,7 +128,7 @@ Podział A–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejnoś
 3. **Okno 7 dni:** przy `payOffset` do 14 i okresie dwutygodniowym wypłata może być dalej niż 7 dni od okresu, a licznik i tak pokazuje się dopiero tydzień przed wypłatą.
 4. Wypłata za poprzedni okres może wypaść dzisiaj lub jutro mimo trwającego nowego okresu. Funkcja liczy to poprawnie (testy), ale może zaskoczyć przy dużym offsecie.
 
-**Commity na `m0-a1`:** `d15208d` (`dashboard.dart`), `91a456d` (`settings.dart`, `payoffset_test.dart`, `payoffset_screens_test.dart`), `347b32b` (poprawka testów ekranów), a także `d397ab5` (poprawka D14), `80b75ac` (dokumentacja: M0-C w kodzie) i commit z akceptacją.
+**Commity na `m0-a1`:** `d15208d` (`dashboard.dart`), `91a456d` (`settings.dart`, `payoffset_test.dart`, `payoffset_screens_test.dart`), `347b32b` (poprawka testów ekranów), a także `d397ab5` (poprawka D14), `80b75ac` (dokumentacja: M0-C w kodzie) i `3b3b9af` (akceptacja).
 
 **Testy:**
 
@@ -247,7 +252,7 @@ Podział A–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejnoś
 4. **E-K4:** fikstury kalkulatora: historyczne wersji 1 (z `f39ac37`, w tym C1 = 2500 i C2 = 2250) oraz obecne wersji 2 (C1 = 1500, C2 = 1500). Spełnione.
 5. **E-K5:** zero zmian zachowania aplikacji, schematu, JSON v2, CSV i wzorów. Spełnione wg diffu (poza dodanym szwem `openAt` i `testInstance`, bez wpływu na działanie).
 6. **E-K6:** zielone `checks` (analyze i wszystkie testy) i `build` (APK) na głowie `m0-a1`. Spełnione dla `d771b50`. Po zmianie `calcVersion`: `checks` zielone dla `8377163`, `build` niewidoczny dla asystenta (patrz „CI po zmianie `calcVersion = 2`”).
-7. **E-K7:** `calcVersion = 2`, reguła §5a bez zmian. Spełnione w kodzie.
+7. **E-K7:** `calcVersion = 2`, reguła §5a bez zmiany. Spełnione w kodzie.
 8. **E-K8:** sprawdzenie APK na urządzeniu i decyzja właściciela (szew w `db.dart` dotyczy otwarcia bazy w aplikacji). **Spełnione: „APK OK”, właściciel, 5.12.2026.**
 
 **Ograniczenia i uwagi:**
@@ -297,7 +302,7 @@ Podział A–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejnoś
 ## Ograniczenia testów (nie blokują A2 ani A3, nie są przedstawiane jako przetestowane automatycznie)
 
 - **Północ:** testy widżetów używają zmian dzisiaj o 00:00 i 00:10 i pomijają się do 00:12. W tym oknie nie dają dowodu.
-- **DST:** CI działa w UTC, a `elapsedMin` w trakcie zmiany liczy z różnicy `DateTime` (czas rzeczywisty), więc zachowanie w noc zmiany czasu nie jest testowane. M0 go nie zmienia.
+- **DST:** CI działa w UTC, a `elapsedMin` w trakcie zmiany liczy z różnicy `DateTime` (czas rzeczywisty), więc zachowanie w noc zmiany czasu nie jest testowane. M0 go nie zmienia. (PoC D1 pokazuje, jak taki test można zrobić z wymuszoną strefą, patrz niżej.)
 - **Karta „Dziś”:** zmiana pokazywana jest 4 godziny po końcu, więc jej tekstu nie da się stabilnie przetestować względem zegara. Wynik zmiany jest pokryty testami czystych funkcji, a sama karta tylko kodem i testem ręcznym. Gałąź zmiany w toku z wpisem nie ma testu widżetu. Dotyczy to też oznaczenia procentu utargu („brutto”) na tej karcie w A3.
 - **A3, tylko kod i test ręczny (bez testu widżetu):** pasek celu („Cel netto”), tytuł „Napiwki według miejsca (netto)” i etykiety kwot netto w Statystykach (pokryte automatycznie tylko jako stałe w `labels_test`).
 - `flutter analyze` uruchamia się z `--no-fatal-infos --no-fatal-warnings`: błędy blokują, ostrzeżenia nie.
@@ -307,18 +312,24 @@ Podział A–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejnoś
 - **Etykiety brutto i netto:** niezrealizowane dosłownie w M0-A1 i M0-A2, naprawione w M0-A3 (Accepted 1.12.2026).
 - Pliki objęte zmianą wykraczają poza listę z roadmapy (`stats.dart`, `overview.dart`, testy): doszły `store.dart`, `settings.dart`, `dashboard.dart`, `period_details.dart`, `schedule.dart`, `theme.dart` (poprawka właściciela), `hourly.dart`, `hourly_view.dart`, a w A3 `labels.dart`, `home.dart`, `shared.dart`, `entry_form.dart`. W M0-D usunięto `home.dart`, w M0-E zmieniono `db.dart` (szew testowy) i dodano `calc_version.dart`, w M0-B (restore) dodano `restore.dart` i `screens/recovery.dart` oraz zmieniono `store.dart` (`restore`) i `main.dart`, w M0-B (`await` w setterach) zmieniono `store.dart` (settery, `prefsProvider`) i `settings.dart` (komunikat o błędzie zapisu), a w M0-C `dashboard.dart` (licznik wypłaty ze Store) i `settings.dart` (kontrolka „Dni po końcu okresu”).
 
+## Po M0: PoC D1 i dokumentacja (8–9.12.2026, bez zmian produkcyjnych)
+
+- **PoC D1:** `napiwnik/test/poc/d1_timezone_poc_test.dart` i pakiet `timezone` w `dev_dependencies` w `napiwnik/pubspec.yaml`. **Nic w `lib/` nie zostało zmienione.** Wyniki i granice: `RITMO_D1_Timezone_PoC.md`. CI zielone dla `6c67db5` (`checks`, `build` i tymczasowe zadania diagnostyczne, usunięte w `0adc868`). Pierwsze przebiegi PoC były czerwone (moje błędy w teście), opisane w dokumencie PoC.
+- **Nowe dokumenty:** `RITMO_Decisions_Register.md` (D1, D9, D13 Accepted, D20–D27 Propozycja), `RITMO_D1_Timezone_PoC.md`, `RITMO_E1_Closure_Proposal.md`, `RITMO_Android_Manifest_Verification_Plan.md`.
+- **Baza v1.3 nie była edytowana** (zasada zamrożenia). Rejestr decyzji i propozycja erraty zastępują edycję Product Specification do czasu decyzji właściciela.
+
 ## Następny etap wg roadmapy
 
 Kolejność: Etap 1 (audyt) → **M0 (ukończone 8.12.2026)** → Etap 2 (czas) → M1b → Etap 3 (rozliczenie) → test terenowy.
 
-**Przed startem Etapu 2 (wg „Etapy 1–3” i Product Specification §11):**
+**Przed startem Etapu 2 (wg „Etapy 1–3”, Product Specification §11 i decyzji z 8.12.2026):**
 
-1. **D1** (czas i strefy): rekomendacja A, identyfikator IANA i pakiet `timezone` po krótkim PoC DST dla Europe/Warsaw; alternatywa B, UTC z przesunięciem, bez biblioteki. Status Recommended, **nie Accepted**.
-2. **D13** (zasięg aktywnej zmiany): rekomendacja A, jedna aktywna zmiana w całej aplikacji; alternatywa B, jedna na miejsce pracy. Status Recommended, **nie Accepted**.
-3. **D9** (zmiana o identycznym starcie i końcu, 24 h): rekomendacja A, nadal odrzucać; alternatywa B, dopuścić (wymaga zmian walidacji w formularzu i imporcie kopii). Status Recommended, **nie Accepted**. **Uwaga o niespójności dokumentacji:** „Etapy 1–3” wymieniają D9 w zależnościach Etapu 2, a tabela w Product Specification §11 oznacza D9 jako nieblokuącą nic. Zalecenie: rozstrzygnąć D9 razem z D1 i D13, bo Etap 2 zmienia model i walidację zmiany.
-4. **Etap 1 zamknięty** (E1-AUDIT ma status „NIE zamknięty”): wymaga osobnej akceptacji właściciela. Dokument „Etapy 1–3” wymienia „Etap 1 zakończony” w zależnościach Etapu 2. Powiązane: errata do v1.3 (5 propozycji w E1-AUDIT §4) i uzupełnienie listy „Niezweryfikowane” w §6 audytu.
-5. **PoC biblioteki stref** tylko jeśli D1 = A (zakres Etapu 2, nie M0).
+1. **D1, D9, D13: Accepted (8.12.2026).** Wymaganie z „Etapy 1–3” spełnione. (Niespójność dokumentacji co do D9: „Etapy 1–3” wymieniają D9 w zależnościach Etapu 2, a tabela w Product Specification §11 oznacza D9 jako nieblokuącą; po decyzji bez znaczenia.)
+2. **PoC D1:** wykonany (`RITMO_D1_Timezone_PoC.md`), czeka na ocenę właściciela.
+3. **Etap 1 zamknięty** (E1-AUDIT ma status „NIE zamknięty”): wymaga osobnej akceptacji właściciela. Propozycja: `RITMO_E1_Closure_Proposal.md` (odczyty bez zmian, errata nr 1–5 z audytu i E6–E14, decyzja D15).
+4. **Decyzje powiązane z D1 (Propozycja, Open):** co najmniej D25 (strefa odniesienia i dane sprzed D1) i D26 (godzina niejednoznaczna i nieistniejąca) przed implementacją stref; D20–D24 mogą być osobnymi pakietami.
+5. **Osobna, wyraźna zgoda właściciela na start Etapu 2.**
 
-**Nie blokują Etapu 2:** D2, D10, D11, D12 (przed Etapem 3), D3, D5 (M2), D4 (M3), D6, D7, D8, D15, D16, D17, D18, D19 oraz zamknięte w M0 D14. D14 jest Accepted wg właściciela (30.11.2026), choć zamrożona baza v1.3 nadal pokazuje go jako Recommended (zasada: nie edytujemy bazy).
+**Nie blokują Etapu 2:** D2, D10, D11, D12 (przed Etapem 3), D3, D5 (M2), D4 (M3), D6, D7, D8, D15 (do decyzji przy zamknięciu Etapu 1), D16, D17, D18, D19 oraz zamknięte D14. D14 jest Accepted wg właściciela (30.11.2026), choć zamrożona baza v1.3 nadal pokazuje go jako Recommended (zasada: nie edytujemy bazy).
 
-**Poza sekwencją, czekają na osobne decyzje właściciela:** merge PR #1 do `ritmo-develop`, weryfikacja `allowBackup`, zakres D6 (naprawa CI), `applicationId`. Etap 2 nie startuje bez osobnej zgody.
+**Poza sekwencją, czekają na osobne decyzje właściciela:** merge PR #1 do `ritmo-develop`, weryfikacja `allowBackup`, `applicationId` i manifestu Androida (plan: `RITMO_Android_Manifest_Verification_Plan.md`, decyzja D27), zakres D6 (naprawa CI), kod PIN. Etap 2 nie startuje bez osobnej zgody.
