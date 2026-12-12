@@ -1,80 +1,88 @@
-# RITMO: plan weryfikacji `allowBackup`, `applicationId` i manifestu Androida
+# RITMO: plan weryfikacji `allowBackup`, `applicationId` i manifestu Androida (wersja 2)
 
-*Plan z 8.12.2026 · gałąź `m0-a1` · **tylko plan, nic nie zostało wdrożone ani zmienione w CI***
+*Plan z 10.12.2026 (zastępuje wersję z 8.12.2026) · gałąź `m0-a1` · **tylko plan: nic nie zostało uruchomione ani zmienione w CI***
 
-Dokument roboczy. Dotyczy D14-K13 (prywatność plików roboczych restore), D7 (nie zmieniać identyfikatorów) i pozycji „Niezweryfikowane” w audycie E1 (§6). Oznaczenia: **Z** = zweryfikowane w repozytorium, **N** = niezweryfikowane, **Rekomendacja** = propozycja asystenta.
+Dokument roboczy. Dotyczy D14-K13 (prywatność plików roboczych restore), D7 (nie zmieniać identyfikatorów), D6 (CI i Flutter) i pozycji „Niezweryfikowane” w audycie E1. Oznaczenia: **Z** = zweryfikowane w repozytorium, **N** = niezweryfikowane, **Rekomendacja** = propozycja asystenta.
 
-## 1. Co wiemy (Z)
+## 1. Co wiemy (Z, plik `.github/workflows/napiwnik-build.yml`)
 
-Z pliku `.github/workflows/napiwnik-build.yml`:
+- Folder `android/` **nie jest w repozytorium**. Powstaje w CI poleceniem `flutter create --org pl.napiwnik --project-name napiwnik --platforms=android .`, po czym `lib`, `test` i `pubspec.yaml` są przywracane.
+- Flutter z kanału `stable` **bez przypiętej wersji**, więc szablon projektu i manifestu zależy od wersji z dnia budowy.
+- Jedyna znana zmiana manifestu w CI: `sed` ustawiający etykietę `Napiwnik`. Workflow nie dotyka `allowBackup`.
+- Numer wersji z `--build-number=${{ github.run_number }}`. Podpis APK przez `apksigner`.
+- **PR #2** (scalony do `m0-a1` 5.12.2026, wg listy PR, nie przeze mnie) dotyczy stałego klucza wydania („permanent RITMO release signing”), z kluczem w sekretach. Bieżąca treść workflow nie była ponownie czytana w tej sesji pod kątem szczegółów podpisu (**N**).
+- Z argumentów `--org` i `--project-name` wynika **oczekiwany** `applicationId` `pl.napiwnik.napiwnik` (hipoteza do potwierdzenia na artefakcie).
 
-- Folder `android/` **nie jest w repozytorium**. Powstaje w CI poleceniem `flutter create --org pl.napiwnik --project-name napiwnik --platforms=android .`, po czym kod aplikacji, testy i `pubspec.yaml` są przywracane.
-- Flutter jest z kanału `stable` **bez przypiętej wersji**, więc szablon wygenerowanego manifestu może się zmieniać z wersją Fluttera.
-- Jedyna znana zmiana manifestu w CI: `sed` ustawiający `android:label="Napiwnik"`. Wartości `allowBackup` workflow nie dotyka.
-- Numer wersji: `--build-number=${{ github.run_number }}`. Podpis: własny klucz z sekretów (`apksigner`) albo klucz debug (z ostrzeżeniem w logu).
-- Z argumentów `--org` i `--project-name` **wynika oczekiwany** `applicationId` `pl.napiwnik.napiwnik` (Rekomendacja: traktować jako hipotezę do potwierdzenia na artefakcie, nie jako fakt).
+## 2. Zakres weryfikacji (tylko odczyt, bez zmiany APK)
 
-## 2. Czego nie wiemy (N)
+| Nr | Co sprawdzamy | Gdzie jest prawda | Czego NIE zmieniamy |
+| --- | --- | --- | --- |
+| V1 | `applicationId` | scalony manifest w APK (`package`) | identyfikatora (D7) |
+| V2 | `allowBackup`, `fullBackupContent`, `dataExtractionRules` | element `application` scalonego manifestu w APK | niczego w manifeście |
+| V3 | lista uprawnień i elementów wtyczek | scalony manifest w APK | zależności |
+| V4 | `minSdk`, `targetSdk`, `versionCode`, `versionName` | APK | — |
+| V5 | podpis (certyfikat, skrót) | APK | klucza ani sekretów |
+| V6 | wersja Fluttera i szablonu | wynik `flutter --version` w tym samym przebiegu | przypięcia (D6, osobna decyzja) |
 
-1. Wartość `android:allowBackup` w manifeście w APK. Hipoteza: szablon nie ustawia atrybutu, więc obowiązuje domyślna wartość Androida (kopia włączona). **Niezweryfikowane.**
-2. Rzeczywisty `applicationId`, `versionCode`, `minSdk` i `targetSdk` w APK.
-3. Pełna lista uprawnień i elementów po scaleniu manifestów wtyczek (`file_picker`, `share_plus`, `path_provider`, `sqflite`), czyli czego naprawdę jest w APK.
-4. Czy podpisanie jest własnym kluczem (a nie debug) na artefakcie z CI.
-5. Zachowanie kopii systemowej Androida dla danych aplikacji (baza w katalogu baz, pliki robocze restore w katalogu dokumentów) i jak to zależy od wersji systemu (`dataExtractionRules`).
+Źródłem prawdy jest **scalony manifest w zbudowanym APK**, bo tylko on zawiera wpisy dodane przez wtyczki (`file_picker`, `share_plus`, `path_provider`, `sqflite`). Wygenerowany manifest i pliki Gradle w projekcie są tylko pomocnicze.
 
-## 3. Ważna obserwacja dla decyzji (Z, odczyt kodu)
+## 3. Metody wykonania (do wyboru, żaden wariant nie jest uruchomiony)
 
-Pliki robocze restore (`restore-source`, `pre-restore`, `pre-restore-settings`) mają **tę samą wrażliwość co baza** (pełne dane, w tym notatki). Wyłączenie z kopii systemowej samych plików roboczych dawałoby mały zysk, jeśli baza jest w tej kopii. Prawdziwe pytanie jest produktowe: **czy aplikacja bez konta i chmury ma pozwalać systemowi Android na automatyczną kopię swoich danych?** Za: użytkownik odzyskuje dane na nowym telefonie. Przeciw: dane (niezaszyfrowane) trafiają poza telefon wbrew zapisowi „wszystkie dane są tylko na tym telefonie” w Ustawieniach. Taka decyzja jest osobna (Propozycja numeracji **D27**, Open) i **należy do właściciela**.
+| Opcja | Opis | Zmiana CI? | Widoczność wyniku dla asystenta | Uwagi |
+| --- | --- | --- | --- | --- |
+| **A** | nowy workflow wyłącznie ręczny (`workflow_dispatch`), pobiera APK z ostatniego udanego przebiegu i wykonuje V1–V5; osobne zadania asercyjne (np. `assert-application-id`) | **tak** (nowy plik, zgoda właściciela) | status zadań (czerwone gdy wartość inna niż oczekiwana), podsumowanie czytelne dla właściciela | nie zmienia budowy; wymaga ustalenia oczekiwanych wartości przed uruchomieniem |
+| **B** | dodatkowy krok tylko-odczytowy w `napiwnik-build.yml` po budowie | **tak** (zmiana workflow budowy) | jw. | prostsze, ale wydłuża każdy build i dotyka workflow budowy |
+| **C** | odczyt lokalny przez właściciela (APK pobrany z artefaktu, narzędzia Android lokalnie, np. w Termux) | **nie** | wyniki przekazuje właściciel | brak zmian w repo; zależy od dostępności narzędzi na telefonie (**N**) |
 
-## 4. Plan weryfikacji (tylko odczyt, bez zmiany zachowania APK)
+Asystent **nie czyta logów** GitHub Actions, więc w A i B wartości do porównania muszą być ustalone z góry, a pełne wyniki widzi właściciel w interfejsie GitHub.
 
-**Źródło prawdy:** scalony manifest wewnątrz zbudowanego APK, bo tylko on zawiera wpisy wtyczek. Wygenerowany manifest i pliki Gradle są tylko pomocnicze.
+## 4. Oczekiwane wyniki i ich znaczenie
 
-**Krok A: odczyt z APK** (narzędzia Android build-tools dostępne na runnerze: `aapt2`/`apkanalyzer`; ten sam katalog `build-tools` jest używany w workflow przez `apksigner`):
+| Pozycja | Oczekiwanie (hipoteza, **N**) | Jeśli inny wynik |
+| --- | --- | --- |
+| `applicationId` | `pl.napiwnik.napiwnik` | niezgodność z zainstalowaną aplikacją oznacza, że nowe APK nie zastąpi starej (D7: nie zmieniać identyfikatora, więc różnicę należy wyjaśnić i nie „naprawiać” bez Twojej zgody) |
+| `allowBackup` | atrybut nieobecny (domyślnie kopia systemowa włączona), brak `dataExtractionRules` | `false` wcześniej ustawione przez szablon albo wtyczkę zmienia ocenę ryzyka (nie wymaga łatania); `true` jawnie: jak nieobecny |
+| uprawnienia | brak `INTERNET` w wersji wydania (aplikacja bez konta i chmury); możliwe wpisy wtyczek (np. dostęp do plików, dostawca plików do udostępniania) | `INTERNET` albo szerokie uprawnienia do plików to znalezisko do osobnej oceny |
+| `minSdk`, `targetSdk` | wg szablonu Fluttera z dnia budowy | zmiana między buildami potwierdza ryzyko braku przypięcia (D6) |
+| podpis | klucz stały z PR #2, nie debug | podpis debug na artefakcie wydania oznacza, że sekrety nie działają; zmiana klucza między buildami uniemożliwia aktualizację zainstalowanej aplikacji bez odinstalowania |
+| wersja Fluttera | zapisana w wyniku | sama informacja do D6 |
 
-- `aapt2 dump badging <apk>`: `package`, `versionCode`, `versionName`, `sdkVersion`, `targetSdkVersion`, `uses-permission`, `application-label`;
-- `aapt2 dump xmltree --file AndroidManifest.xml <apk>`: atrybuty elementu `application`, w tym obecność i wartość `android:allowBackup`, `android:fullBackupContent`, `android:dataExtractionRules`;
-- `apksigner verify --print-certs <apk>`: podpis (własny klucz czy debug).
+## 5. Warianty po weryfikacji i ich konsekwencje (decyzja D27, Open)
 
-**Krok B: odczyt pomocniczy:** `android/app/src/main/AndroidManifest.xml` i `android/app/build.gradle(.kts)` po kroku `flutter create`, oraz wersja Fluttera (`flutter --version`), żeby zapisać, z jakiej wersji szablonu to pochodzi.
+Pliki robocze restore mają **tę samą wrażliwość co baza** (pełne dane, w tym notatki), więc pytanie jest produktowe: czy system Android może kopiować dane aplikacji poza telefon.
 
-**Kryteria (propozycja):**
+| Wariant | Co zmienia | Konsekwencje |
+| --- | --- | --- |
+| **W1: zostawić (kopia systemowa włączona)** | niczego w APK | **Za:** dane wracają na nowym telefonie bez kopii ręcznej. **Przeciw:** dane (niezaszyfrowane) trafiają poza telefon, a tekst w Ustawieniach „wszystkie dane są tylko na tym telefonie” przestaje być prawdziwy i trzeba go zmienić (dokumentacja i UI). Zachowanie zależy od wersji Androida (**N**). |
+| **W2: wyłączyć kopię systemową** (`allowBackup=false`, krok w workflow jak przy etykiecie) | zmiana manifestu w CI | **Za:** zgodne z tekstem w Ustawieniach, mniejsze ryzyko wycieku. **Przeciw:** brak automatycznego przywrócenia danych na nowym telefonie, więc kopie JSON stają się jedyną drogą (wymaga przypominania o kopii, patrz errata nr 2). Dokładne zachowanie przy przenoszeniu między telefonami zależy od wersji Androida (**N**). Wymaga zgody na zmianę CI i testu na urządzeniu. |
+| **W3: włączona z wyłączeniami** (reguły XML wskazujące, co kopiować) | nowe pliki XML generowane w CI | **Za:** można kopiować np. bazę, pomijając pliki robocze. **Przeciw:** największy koszt utrzymania; ma mały sens, bo baza jest tak samo wrażliwa jak pliki robocze. |
 
-| Nr | Kryterium |
-| --- | --- |
-| V1 | `applicationId` w APK równy oczekiwanej wartości (D7: nie zmieniać, więc równy wartości dotychczasowej instalacji właściciela). |
-| V2 | Znana i zapisana wartość `allowBackup` (obecna, nieobecna, true/false) z wersją Fluttera. |
-| V3 | Lista uprawnień zapisana i zgodna z oczekiwaniem (aplikacja bez konta i chmury: brak `INTERNET` w wersji release; do potwierdzenia). |
-| V4 | `minSdk` i `targetSdk` zapisane. |
-| V5 | Podpis własnym kluczem na artefakcie z CI. |
-| V6 | Wynik zapisany w dokumentacji (D14-K13 rozstrzygnięte: wartość znana, decyzja D27 podjęta lub odrzucona). |
+Każda zmiana APK po decyzji to osobny pakiet, osobna zgoda i test na urządzeniu. **Zmiana `applicationId` jest niedozwolona** (D7).
 
-## 5. Sposób wykonania (wymaga zgody właściciela na zmianę CI)
+## 6. Przypięcie Fluttera (D6): warianty
 
-Asystent **nie czyta logów** GitHub Actions (znane ograniczenie), więc plan zakłada wyniki widoczne jako stan zadań:
+| Wariant | Opis | Konsekwencje |
+| --- | --- | --- |
+| **F0: bez zmian** | `stable` ruchomy | brak kosztu; wyniki weryfikacji i generowanie kodu (np. przyszłe `gen-l10n`) mogą się zmienić bez zmian w repo |
+| **F1: przypięta dokładna wersja** w kroku konfiguracji Fluttera | powtarzalne budowy | wymaga zmiany workflow i okresowej, ręcznej aktualizacji |
+| **F2: przypięcie plus zaplanowane aktualizacje** | j.w. z regularnym sprawdzaniem nowych wersji | więcej pracy utrzymaniowej |
 
-- **Opcja A (Rekomendacja):** nowy workflow tylko ręcznie uruchamiany (`workflow_dispatch`), który pobiera APK z ostatniego udanego przebiegu `Napiwnik APK` i wykonuje krok A. Ma osobne zadania: `report` (zawsze zielone, wypisuje wyniki do podsumowania zadania, czytelnego dla właściciela w interfejsie GitHub) oraz zadania asercyjne, np. `assert-application-id`, `assert-allow-backup`, `assert-permissions`, `assert-signature`, z których każde kończy się czerwono, gdy wartość nie zgadza się z oczekiwaną. Dzięki temu stan każdego kryterium jest widoczny dla asystenta jako status zadania. Nie zmienia budowy ani podpisu APK.
-- **Opcja B:** dodatkowy krok tylko-odczytowy w `napiwnik-build.yml` po `flutter build apk`. Prostsze, ale zmienia workflow budowy i wydłuża każdy build.
-
-Wartości oczekiwane do zadań asercyjnych muszą być ustalone przed uruchomieniem (po decyzji właściciela): `applicationId` (V1) i polityka `allowBackup` (D27).
-
-## 6. Jak można zmienić `allowBackup` (tylko jeśli D27 tego wymaga, osobny pakiet)
-
-- **Wyłączyć kopię systemową:** krok `sed` w workflow, analogiczny do kroku z etykietą (atrybut `android:allowBackup="false"` w elemencie `application`). Skutek: dane aplikacji nie są kopiowane przez system, w tym przy przenoszeniu na nowy telefon (**dokładne zachowanie zależy od wersji Androida, Niezweryfikowane**).
-- **Zostawić włączoną:** bez zmian, z jawnym zapisem w dokumentacji i w tekście Ustawień, że system może robić kopię.
-- **Włączoną z wyłączeniami** (reguły `fullBackupContent`/`dataExtractionRules`): wymaga plików XML w `android/` generowanych w CI i ma sens tylko, gdy w kopii mają zostać wybrane elementy. Największy koszt utrzymania.
-
-Każda zmiana APK po tej decyzji wymaga własnego pakietu, zgody i testu na urządzeniu. Zmiana `applicationId` jest niedozwolona (D7), bo uniemożliwiłaby aktualizację zainstalowanej aplikacji.
+Wszystkie warianty F1 i F2 zmieniają CI (wymagają zgody). Obecnie wersja używana w CI jest **nieznana** (logi nieczytelne dla asystenta, N). Jeśli zdecydujesz się na weryfikację (A lub B), zapisanie wyniku `flutter --version` (V6) rozwiąże to bez przypinania.
 
 ## 7. Ryzyka
 
-- Flutter `stable` bez przypięcia: wynik weryfikacji dotyczy konkretnej wersji Fluttera i może się zmienić przy następnym buildzie (powiązane z D6). Dlatego wynik musi zapisywać wersję Fluttera.
-- Odczyt APK nie dowodzi zachowania kopii systemowej na telefonie właściciela. Dowodzi tylko konfiguracji.
-- Nowy workflow jest zmianą CI, więc wymaga Twojej zgody. Do czasu zgody nic nie jest dodane.
+- Wynik dotyczy konkretnej wersji Fluttera i może się zmienić przy następnym buildzie (bez F1).
+- Odczyt APK dowodzi konfiguracji, a nie zachowania kopii systemowej na telefonie.
+- Opcje A i B są zmianami CI i wymagają Twojej zgody. Do czasu zgody nic nie jest dodane. Opcja C nie zmienia repozytorium.
+- Rozbieżność podpisu między buildami (PR #2) może uniemożliwić aktualizację zainstalowanej aplikacji; przed instalacją buildów z innym kluczem warto mieć kopię JSON.
 
 ## 8. Decyzje wymagane od właściciela
 
-1. Zgoda na dodanie tylko-odczytowego workflow (opcja A) albo kroku (opcja B), albo odroczenie.
-2. Oczekiwany `applicationId` (potwierdzenie, że to identyfikator zainstalowanej u Ciebie aplikacji).
-3. **D27:** polityka kopii systemowej (wyłączyć / zostawić / zostawić z wyłączeniami).
-4. Czy przypiąć wersję Fluttera (D6) przed lub razem z weryfikacją.
+1. Metoda: A, B, C albo odroczenie.
+2. Oczekiwany `applicationId` (potwierdzenie, że to identyfikator zainstalowanej aplikacji) i oczekiwany certyfikat podpisu.
+3. **D27:** W1, W2 albo W3 (po poznaniu wyniku V2).
+4. D6: F0, F1 albo F2.
+
+## 9. Czego ten dokument nie robi
+
+Nie uruchamia workflow, nie zmienia CI, manifestu ani APK, nie wybiera wariantu i nie rozpoczyna Etapu 2.
