@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../dates.dart';
+import '../hourly.dart';
+import '../hourly_view.dart';
+import '../labels.dart';
 import '../models.dart';
 import '../overview.dart';
 import '../period.dart';
@@ -9,7 +12,7 @@ import '../store.dart';
 import '../theme.dart';
 import '../util.dart';
 import '../widgets.dart';
-import 'home.dart';
+import 'shared.dart';
 import 'tiles.dart';
 
 /// Szczegóły okresu rozliczeniowego: sumy, podział na miejsca i lista wpisów napiwków.
@@ -49,7 +52,13 @@ class _PeriodDetailsScreenState extends State<PeriodDetailsScreen> {
         final byPlace = tipsByWorkplace(_period, tipList).entries.toList()
           ..sort((a, b) => b.value.compareTo(a.value));
         final muted = Theme.of(context).colorScheme.onSurfaceVariant;
-        final perHour = stats.tipsPerHour;
+        final hourly = hourlyResult(
+          mode: store.tipsPerHourMode,
+          period: _period,
+          shifts: store.visibleShifts,
+          tips: tipList,
+          now: now,
+        );
         final sales = salesLine(stats);
 
         void prev() => setState(() => _period = previousPeriod(_period, type, anchor));
@@ -88,7 +97,7 @@ class _PeriodDetailsScreenState extends State<PeriodDetailsScreen> {
                         label: 'Napiwki netto',
                         value: fmtMoney(stats.tipsNet),
                         caption: [
-                          perHour == null ? 'brak wpisów' : '${fmtMoney(perHour)} na godzinę',
+                          ...hourlyCaptionLines(store.tipsPerHourMode, hourly),
                           if (sales != null) sales,
                         ].join('\n'),
                       ),
@@ -120,7 +129,7 @@ class _PeriodDetailsScreenState extends State<PeriodDetailsScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Napiwki według miejsca', style: TextStyle(fontSize: 13, color: muted)),
+                      Text(periodByPlaceTitle, style: TextStyle(fontSize: 13, color: muted)),
                       const SizedBox(height: 8),
                       for (final e in byPlace)
                         Padding(

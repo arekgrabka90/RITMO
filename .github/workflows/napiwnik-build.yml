@@ -2,7 +2,10 @@ name: Napiwnik APK
 
 on:
   push:
-    branches: [napiwnik-flutter]
+    branches:
+      - napiwnik-flutter
+      - ritmo-develop
+      - 'm0-*'
     paths:
       - "napiwnik/**"
       - ".github/workflows/napiwnik-build.yml"
@@ -38,12 +41,15 @@ jobs:
           if [ -d /tmp/test_bak ]; then cp -r /tmp/test_bak test; fi
           cp /tmp/pubspec_bak.yaml pubspec.yaml
 
+      # Testy bazy (sqflite_common_ffi) potrzebują biblioteki SQLite w systemie.
+      - name: Biblioteka SQLite dla testów bazy
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos --no-fatal-warnings
 
-      # Testy jednostkowe: nieudany test jest widoczny w logu, ale nie blokuje budowy APK.
+      # Testy jednostkowe: nieudany test przerywa budowe APK.
       - name: Testy jednostkowe
-        continue-on-error: true
         run: flutter test
 
       - name: Nazwa aplikacji na telefonie
@@ -80,6 +86,7 @@ jobs:
           APKSIGNER="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
           "$APKSIGNER" sign \
             --ks "$RUNNER_TEMP/napiwnik.jks" \
+            --ks-type PKCS12 \
             --ks-key-alias "$KEY_ALIAS" \
             --ks-pass env:KEYSTORE_PASSWORD \
             --key-pass env:KEY_PASSWORD \

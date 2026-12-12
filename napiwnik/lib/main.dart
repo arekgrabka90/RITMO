@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
+import 'restore.dart';
 import 'screens/dashboard.dart';
+import 'screens/recovery.dart';
 import 'screens/schedule.dart';
 import 'screens/settings.dart';
 import 'screens/stats.dart';
@@ -13,13 +15,45 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('pl');
   try {
-    await store.load();
+    runApp(await buildRootApp());
   } catch (e) {
     // Zamiast białego ekranu pokazujemy błąd i pozwalamy spróbować ponownie.
     runApp(StartupError(error: e));
-    return;
   }
-  runApp(const NapiwnikApp());
+}
+
+/// Najpierw sprawdza znacznik przerwanego przywracania kopii (D14), PRZED otwarciem bazy i przed
+/// `Store.load()` (który zapisuje `period_anchor`, a otwarcie bazy może uruchomić migrację).
+/// Gdy znacznik jest, pokazuje ekran odzyskiwania zamiast aplikacji.
+Future<Widget> buildRootApp() async {
+  final service = productionRestoreService();
+  final recovery = await service.inspect();
+  if (recovery != null) return RecoveryApp(service: service, state: recovery);
+  await store.load();
+  return const NapiwnikApp();
+}
+
+class RecoveryApp extends StatelessWidget {
+  final RestoreService service;
+  final RecoveryState state;
+  const RecoveryApp({super.key, required this.service, required this.state});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: buildTheme(Brightness.light),
+      darkTheme: buildTheme(Brightness.dark),
+      home: RecoveryScreen(
+        service: service,
+        state: state,
+        onResolved: () async {
+          await store.load();
+          runApp(const NapiwnikApp());
+        },
+      ),
+    );
+  }
 }
 
 class StartupError extends StatefulWidget {
@@ -37,8 +71,8 @@ class _StartupErrorState extends State<StartupError> {
   Future<void> _retry() async {
     setState(() => _busy = true);
     try {
-      await store.load();
-      runApp(const NapiwnikApp());
+      final root = await buildRootApp();
+      runApp(root);
     } catch (e) {
       if (!mounted) return;
       setState(() {
