@@ -1,8 +1,8 @@
 # RITMO: zamknięcie Etapu 1 (propozycja, wersja 2)
 
-*Propozycja z 10.12.2026 (zastępuje wersję z 8.12.2026) · gałąź `m0-a1` · **status: do decyzji właściciela, niczego nie zamyka***
+*Propozycja z 10.12.2026 (zastępuje wersję z 8.12.2026) · gałąź `m0-a1` · **status: ZREALIZOWANA 15.12.2026. Właściciel zaakceptował O4, Etap 1 ma status Accepted (patrz `RITMO_E1_Audit_Report.md`, §5, §7 i `RITMO_Decisions_Register.md`). Dokument zachowany jako zapis historyczny; pozostałe pozycje otwarte są w raporcie audytu §7.***
 
-Dokument roboczy. **M0 pozostaje w całości Accepted i nie jest ponownie otwierane.** Nie zmienia bazy v1.3 ani raportu `RITMO_E1_Audit_Report.md` (jego status pozostaje „NIE zamknięty”, aż do decyzji właściciela). Oznaczenia: **Z** = zweryfikowane w tej sesji, **N** = niezweryfikowane, **Rekomendacja** = propozycja asystenta, **techniczna** = dotyczy kodu, testów lub CI, **produktowa** = decyzja właściciela o zachowaniu, zakresie albo dokumentach.
+Dokument roboczy. **M0 pozostaje w całości Accepted i nie jest ponownie otwierane.** Nie zmienia bazy v1.3. W chwili powstania nie zamykał Etapu 1 (status raportu `RITMO_E1_Audit_Report.md` był wtedy „NIE zamknięty”); od 15.12.2026 raport ma status zamknięty decyzją właściciela. Oznaczenia: **Z** = zweryfikowane w tej sesji, **N** = niezweryfikowane, **Rekomendacja** = propozycja asystenta, **techniczna** = dotyczy kodu, testów lub CI, **produktowa** = decyzja właściciela o zachowaniu, zakresie albo dokumentach.
 
 ## 1. D15: wyjaśnienie rozbieżności
 
@@ -45,15 +45,17 @@ Plan Etapu 1 w „Etapy 1–3” ma też krok 5: `applicationId` z artefaktu CI 
 | O3 | Brak decyzji D1–D15 wymaganych przez Etap 1 | produktowa | Wg §11 pusty zbiór. D1, D9, D13 (potrzebne do Etapu 2) podjęte 8.12.2026. D15: patrz punkt 1, **nie wymagana**. |
 | O4 | Formalna akceptacja właściciela i zmiana statusu raportu E1-AUDIT | produktowa | Brzmienie proponowane: „Etap 1: Accepted, <data>. Otwarte: <lista>.” |
 
+*(Stan z 15.12.2026: O1, O2, O3 spełnione, O4 Accepted. Patrz `RITMO_E1_Audit_Report.md` §7.)*
+
 ### B. ZALECANE (nie wymagane przez warunki, rekomendowane przed Etapem 2)
 
 | Nr | Kwestia | Rodzaj | Stan i co jest potrzebne |
 | --- | --- | --- | --- |
-| Z1 | Odczyt (bez zmian w kodzie) `bulk_plan.dart` w całości, `buckets.dart`, `percent.dart`, `theme.dart`, `tool/` i uzupełnienie §6 audytu | techniczna | `bulk_plan.dart` jest w zakresie Etapu 2 (errata nr 5), reszta małe pliki. Nie są w obszarach blokujących, więc to **nie** warunek zamknięcia. |
+| Z1 | Odczyt (bez zmian w kodzie) `bulk_plan.dart` w całości, `buckets.dart`, `percent.dart`, `theme.dart`, `tool/` i uzupełnienie §6 audytu | techniczna | `bulk_plan.dart` jest w zakresie Etapu 2 (errata nr 5), reszta małe pliki. Nie są w obszarach blokujących, więc to **nie** warunek zamknięcia. *(Wykonane 15.12.2026.)* |
 | Z2 | Weryfikacja Androida: `applicationId`, manifest, `allowBackup` | techniczna | krok 5 planu Etapu 1, plan w `RITMO_Android_Manifest_Verification_Plan.md`, wymaga zgody na odczyt i ewentualnie CI |
 | Z3 | D27: polityka kopii systemowej Androida | **produktowa** | zależy od wyniku Z2 |
 | Z4 | Errata: tryb (osobny dokument bez edycji bazy czy edycja bazy) | produktowa | patrz punkt 4 |
-| Z5 | 15 z 16 staryćh plików testów i logi Actions | techniczna | wyniki: pass/fail **Z**, treści starych testów do przeglądu przy planowaniu testów Etapu 2 |
+| Z5 | 15 z 16 staryćh plików testów i logi Actions | techniczna | wyniki: pass/fail **Z**, treści starych testów do przejrzenia przy planowaniu testów Etapu 2 |
 
 ### C. OPCJONALNE
 
@@ -120,6 +122,8 @@ E6, E7, E9, E10, E11 sprawdzono z tekstem Product Specification i „Etapy 1–3
 
 **Opcjonalne:** P1 (PIN), P2 (PR #1), P3 (PR #2: tylko przyjęcie do wiadomości), P4 (D19), P5 (D6).
 
+*(Stan z 15.12.2026: O4 i zgoda na O2 udzielone; Android jako osobny tor; tryb erraty nadal do decyzji.)*
+
 ## 7. Czego ta propozycja nie robi
 
-Nie zamyka Etapu 1, nie zmienia statusu M0, raportu audytu ani bazy v1.3, nie przyjmuje erraty, nie podejmuje decyzji oznaczonych jako Open, nie scala PR #1 i nie rozpoczyna Etapu 2.
+Nie zmienia statusu M0, bazy v1.3, nie przyjmuje erraty, nie podejmuje decyzji oznaczonych jako Open, nie scala PR #1 i nie rozpoczyna Etapu 2. Zamknięcie Etapu 1 nastąpiło decyzją właściciela 15.12.2026 i jest zapisane w `RITMO_E1_Audit_Report.md`.
