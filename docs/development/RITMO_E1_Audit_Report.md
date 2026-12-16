@@ -63,7 +63,7 @@ Ze schematem (osobno, po M0; wymagają decyzji D1–D19, żadna nie jest Accepte
 | 15 z 16 plików testów | wyniki CI zielone (pass/fail), treści starych testów do przeglądu przy planowaniu testów Etapu 2 (otwarte) |
 | wyniki GitHub Actions | zapisane w RITMO_M0_Status.md; na głowie m0-a1 (afbd9ca) `checks` zielone (Z, 15.12.2026); logów nie czytano |
 | applicationId, manifest Androida | otwarte (osobny tor Android, §7) |
-| skasowane tłumaczenia README | D19, poza sekwencją |
+| skasowane tłumaczenia README | D19: rozstrzygnięte 15.12.2026 (decyzja właściciela: tłumaczenia nie są zachowywane ani przenoszone; tekst w historii Git, `d58918c`) |
 
 W tym raporcie nie potwierdzono odczytu pozostałych plików z listy Etapu 1 (m.in. dates.dart, export.dart, widgets.dart, period_details.dart, tiles.dart). Nie leżą w obszarach blokujących; pozostają Niezweryfikowane (N).
 
@@ -73,7 +73,7 @@ W tym raporcie nie potwierdzono odczytu pozostałych plików z listy Etapu 1 (m.
 
 **Warunki formalne („Etapy 1–3”):**
 1. Obszary blokujące bez „Niezweryfikowane”: godziny, parsowanie, termin wypłaty (M0-A, M0-C, testy; Z) oraz zachowanie shift_actions.dart (O2, Z, odczyt statyczny).
-2. Decyzje D1–D15 wymagane przez Etap 1: żadna (Product Specification §11). Status decyzji: Accepted są tylko D1, D9, D13, D14. **D15 pozostaje Recommended i nie jest zaakceptowana**, mimo że kod realizuje wariant A. Pozostałe z D1–D19 bez decyzji właściciela (Recommended lub Open).
+2. Decyzje D1–D15 wymagane przez Etap 1: żadna (Product Specification §11). Status decyzji: Accepted są D1, D9, D13, D14 oraz (od 15.12.2026) D19 w zakresie opisanym w rejestrze decyzji. **D15 pozostaje Recommended i nie jest zaakceptowana**, mimo że kod realizuje wariant A. Pozostałe z D1–D19 bez decyzji właściciela (Recommended lub Open).
 3. Formalna akceptacja właściciela (O4): wykonana.
 
 **O2, shift_actions.dart (Z, analiza statyczna, bez uruchamiania aplikacji):** usuwanie z „Cofnij”, tap, przytrzymanie i przesunięcie zgodne z Product Specification §1.7 i §13, z jednym wyjątkiem (tap, patrz niżej). Ustalenia:
@@ -92,12 +92,12 @@ W tym raporcie nie potwierdzono odczytu pozostałych plików z listy Etapu 1 (m.
 2. E2-W1 i E2-W2 (wyżej).
 3. **D15** (cofanie usunięć): Recommended, decyzja właściciela najpóźniej przed projektowaniem usuwania i anulowania w Etapie 2.
 4. Errata do v1.3: nr 1–5 z §4 (nr 3 do zmiany: został tylko nieużywany PIN) i E6–E15 (E8 niezweryfikowana); tryb erraty do decyzji (`RITMO_E1_Closure_Proposal.md`, punkt 4).
-5. Tor Android (osobny): applicationId, manifest, `allowBackup` (D27), przypięcie Fluttera (D6); plan: `RITMO_Android_Manifest_Verification_Plan.md`.
+5. Tor Android (osobny): applicationId, manifest, `allowBackup` (D27), przypięcie Fluttera (D6); plan: `RITMO_Android_Manifest_Verification_Plan.md`. **Dodatkowo (decyzja właściciela 15.12.2026):** docelowy Application ID `com.ritmo.app` i nazwa „RITMO” przed pierwszym oficjalnym wydaniem; zmiana wstrzymana do planu migracji danych (Faza A); `com.ritmo.app` jest używany w Google Play przez inną aplikację (ustalenie asystenta, wymaga potwierdzenia).
 6. Treści 15 z 16 starych plików testów do przeglądu przy planowaniu testów Etapu 2; testów ekranów dla shift_actions nie sprawdzano.
 7. Pliki niepotwierdzone w tym raporcie (m.in. dates.dart, export.dart, widgets.dart, period_details.dart, tiles.dart): N.
 8. Decyzje przed implementacją Etapu 2 (Rekomendacja): D25 i D26 przed strefami, D22 przed zmianą schematu pieniędzy, D21; D20, D23, D24 jako osobne pakiety.
 9. Test PoC D1: ocena końcowa czeka na akceptację właściciela.
-10. Opcjonalne: nieużywany PIN, scalenie PR #1 (nie scalony, decyzja właściciela), D19.
+10. Opcjonalne: nieużywany PIN, scalenie PR #1 (nie scalony; model integracji zatwierdzony kierunkowo, plan: `RITMO_Integration_Plan.md`).
 
 ## 8. Ryzyko „Zastąp” w planowaniu zbiorczym (Z, 15.12.2026)
 
