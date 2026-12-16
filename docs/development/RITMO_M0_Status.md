@@ -1,6 +1,6 @@
 # RITMO: status M0 (dokument żywy)
 
-*Stan na 9.12.2026 · gałąź `m0-a1` (PR #1 otwarty, nie scalony) · kod aplikacji i testów M0 do commita `347b32b` · **M0 ukończone (8.12.2026)** · po M0: PoC D1 (tylko test, `6c67db5`) i dokumentacja*
+*Stan na 15.12.2026 · gałąź `m0-a1` (PR #1 otwarty, nie scalony) · kod aplikacji i testów M0 do commita `347b32b` · **M0 ukończone (8.12.2026)** · **Etap 1 zamknięty, Accepted (15.12.2026)** · po M0: PoC D1 (tylko test, `6c67db5`) i dokumentacja*
 
 To dokument roboczy, który śledzi realizację pakietów M0. Nie zmienia zamrożonej bazy v1.3 (Product Specification, Architecture, Etapy 1–3). Statusy pakietów: **In code → Tests passed → Accepted**. „Tests passed” wymaga dowodu z uruchomienia GitHub Actions, a „Accepted” akceptacji właściciela na urządzeniu, nie samego zielonego CI.
 
@@ -17,7 +17,7 @@ To dokument roboczy, który śledzi realizację pakietów M0. Nie zmienia zamro�
 | **M0-B, część `await` w setterach ustawień** (11 setterów, patrz „M0-B `await` w setterach”) | Accepted (wg właściciela, 7.12.2026) | Accepted (wg właściciela, 7.12.2026; CI zielone dla `835eee8`) | Accepted (właściciel, 7.12.2026, test APK pozytywny) |
 | **M0-C** `payOffset`: kontrolka „Dni po końcu okresu” i licznik do wypłaty na Dashboardzie dla okresu tygodniowego i dwutygodniowego (patrz „M0-C payOffset”) | Accepted (wg właściciela, 8.12.2026) | Accepted (wg właściciela, 8.12.2026; CI zielone dla `347b32b`) | Accepted (właściciel, 8.12.2026, test APK pozytywny) |
 
-Podział A–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejność jako plan (patrz niżej) oraz zakres M0-A3, D14 i M0-C. **Wszystkie pakiety M0 są zaakceptowane, więc M0 jest ukończone (decyzja właściciela, 8.12.2026).** Zamknięcie Etapu 1 i errata do v1.3 pozostają nierozstrzygnięte (decyzja właściciela).
+Podział A–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejność jako plan (patrz niżej) oraz zakres M0-A3, D14 i M0-C. **Wszystkie pakiety M0 są zaakceptowane, więc M0 jest ukończone (decyzja właściciela, 8.12.2026).** **Etap 1 został zamknięty decyzją właściciela 15.12.2026 (patrz „Zamknięcie Etapu 1 (15.12.2026)”).** Errata do v1.3 pozostają nierozstrzygnięte (decyzja właściciela).
 
 ## Zamknięcie M0 (8.12.2026)
 
@@ -33,7 +33,7 @@ Podział A–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejnoś
 | nieużywany `payOffset` (kontrolka i licznik) | M0-C | 8.12.2026 |
 
 - **Poza M0 wg audytu:** „Cofnij” już istnieje w aplikacji (errata nr 1 w E1-AUDIT: D15 dotyczy tylko Etapów 2–3), więc pakiet „Cofnij” z roadmapy nie był potrzebny w M0. Naprawa CI (D6) nie jest elementem M0.
-- **Czego M0 nie zamyka (jawnie):** zamknięcie Etapu 1 (raport E1-AUDIT ma status „NIE zamknięty”), errata do v1.3 (5 propozycji w E1-AUDIT §4, nie przyjęte), D1, D9, D13 (w chwili zamknięcia M0 jeszcze nie podjęte; **Accepted 8.12.2026 po zamknięciu M0**, patrz niżej), weryfikacja `allowBackup` (D14-K13, nadal niezweryfikowane), `applicationId` i manifest Androida (E1-AUDIT §6), nieużywany kod PIN (do decyzji), merge PR #1.
+- **Czego M0 nie zamyka (jawnie; stan z 8.12.2026):** zamknięcie Etapu 1 (raport E1-AUDIT miał wtedy status „NIE zamknięty”; **zamknięty 15.12.2026**, patrz niżej), errata do v1.3 (5 propozycji w E1-AUDIT §4, nie przyjęte), D1, D9, D13 (w chwili zamknięcia M0 jeszcze nie podjęte; **Accepted 8.12.2026 po zamknięciu M0**, patrz niżej), weryfikacja `allowBackup` (D14-K13, nadal niezweryfikowane), `applicationId` i manifest Androida (E1-AUDIT §6), nieużywany kod PIN (do decyzji), merge PR #1.
 - **Statusy w tym dokumencie** opierają się na CI (logi nie były czytane, liczba testów nieznana), na testach na urządzeniu wykonanych przez właściciela (bez listy scenariuszy) i na jawnych ograniczeniach w sekcjach pakietów.
 
 ## Plan kolejności M0 (zatwierdzony jako plan 1.12.2026)
@@ -318,18 +318,47 @@ Podział A–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejnoś
 - **Nowe dokumenty:** `RITMO_Decisions_Register.md` (D1, D9, D13 Accepted, D20–D27 Propozycja), `RITMO_D1_Timezone_PoC.md`, `RITMO_E1_Closure_Proposal.md`, `RITMO_Android_Manifest_Verification_Plan.md`.
 - **Baza v1.3 nie była edytowana** (zasada zamrożenia). Rejestr decyzji i propozycja erraty zastępują edycję Product Specification do czasu decyzji właściciela.
 
+## Zamknięcie Etapu 1 (15.12.2026)
+
+**Decyzja właściciela:** O4 Accepted, 15.12.2026. **Etap 1: Accepted**, z udokumentowanymi ograniczeniami i otwartymi pozycjami. M0 pozostaje w całości Accepted i nie jest ponownie otwierane. Etap 2 nie jest rozpoczęty i wymaga osobnej, wyraźnej zgody. PR #1 nie jest scalony. Pełny zapis i lista otwartych pozycji: `RITMO_E1_Audit_Report.md` (§5, §7, §8) i `RITMO_Decisions_Register.md`.
+
+**Dowody i warunki:**
+
+1. Obszary blokujące zweryfikowane: godziny, parsowanie i termin wypłaty (M0-A, M0-C, testy) oraz `shift_actions.dart` (O2 zaakceptowane jako spełnione 15.12.2026; analiza statyczna, plik identyczny z wersją z `f39ac37`).
+2. Żadna decyzja D1–D15 nie była wymagana przez Etap 1. Accepted są D1, D9, D13 i D14 (od 15.12.2026 także D19 w zakresie opisanym w rejestrze). **D15 pozostaje Recommended**, mimo że kod realizuje wariant A.
+3. Formalna akceptacja właściciela (O4) wykonana.
+
+**Dodatkowe odczyty tylko do odczytu (15.12.2026):** `bulk_plan.dart`, `planning.dart`, `buckets.dart`, `percent.dart`, `theme.dart`, `tool/make_icon.py`, `schedule.dart`, `entry_form.dart`, `shift_form.dart` i `db.dart`. Bez niezgodności blokujących zamknięcie Etapu 1.
+
+**Ustalenia zapisane jako wymagania i ryzyka (bez implementacji):**
+
+- **E2-W1 (wariant B):** w Etapie 2 ekran zmiany z podsumowaniem (§1.7). Dziś dotknięcie zmiany otwiera formularz, co jest częściową niezgodnością z §1.7.
+- **E2-W2:** cofanie usunięcia zmiany zachowuje identyfikator oraz wszystkie obecne i przyszłe pola, w tym przerwy i czas rzeczywisty.
+- **R-ZASTĄP:** „Zastąp” w planowaniu zbiorczym usuwa zmiany ze wszystkich miejsc pracy. Kierunek poprawki: wariant C. Pakiet naprawczy przed Etapem 2: `RITMO_Zastap_Fix_Proposal.md`. Nie zaimplementowany.
+
+**Commity dokumentacji Etapu 1 (15.12.2026):** `3291b46`, `c1a1ad9`, `148aadd`. `checks` dla `148aadd`: `success` (uruchomienie 49512777635, bez zmian w kodzie).
+
+## Decyzje właściciela z 15.12.2026 (integracja gałęzi i identyfikacja aplikacji)
+
+- **Model integracji (zatwierdzony):** strategia A: `m0-a1` → `ritmo-develop` → `main`, z merge commitami. PR #1 jest kontynuowany. `main` jest aktualizowany osobnym PR. `m0-a1` jest obecnym źródłem prawdy, `ritmo-develop` główną gałęzią rozwojową, `main` stabilną gałęzią zaakceptowanych wersji. Kolejność faz D → C → A → S → I → P → M → X, każda zatwierdzana osobno. Plan: `RITMO_Integration_Plan.md`.
+- **D19:** właściciel nie chce zachować ośmiu istniejących wersji językowych README (dotyczą poprzedniej wersji RITMO). Nie są przenoszone do nowej struktury. Ich tekst zostaje w historii Git (`d58918c`). W przyszłości powstanie nowa dokumentacja i tłumaczenia dla aktualnej aplikacji.
+- **CI i Android (kierunek zatwierdzony, wykonanie osobno):** workflow dla właściwych gałęzi i PR, testy rzeczywiście wymagane (bez `continue-on-error`), APK w odpowiednich sytuacjach, poprawne podpisywanie, weryfikacja certyfikatu i możliwości aktualizacji. Metoda weryfikacji Androida: B (przez workflow). Brak sekretów podpisu ma kończyć build błędem (bez cichego klucza debug). Analiza z ostrzeżeniami pozostaje nieblokująca na czas integracji. D6 (przypięcie Fluttera): nie przypinać, najpierw przedstawić wykrytą wersję i rekomendację.
+- **Identyfikacja aplikacji (decyzja właściciela, do omówienia w Fazie A):** docelowy Application ID **`com.ritmo.app`** i nazwa widoczna w Androidzie **„RITMO”**, obowiązujące przed pierwszym oficjalnym wydaniem. Nowy identyfikator nie jest zwykłą aktualizacją: Android traktuje go jako inną aplikację, a dane przenosi tylko kopia JSON. **Nic nie zostało zmienione w kodzie ani w CI.** Wymagany jest najpierw plan migracji i bezpiecznego przeniesienia danych. **Ustalenie asystenta (15.12.2026, wyszukiwarka):** identyfikator `com.ritmo.app` jest już używany w Google Play przez inną aplikację („Ritmo: Tasks & Habits”, inny deweloper). Wymaga potwierdzenia i decyzji właściciela przed jakąkolwiek zmianą.
+- **Ograniczenia:** bez merge, pushów poza zatwierdzonym zakresem dokumentacji, zmian CI i ustawień repozytorium, bez usuwania gałęzi, bez R-ZASTĄP i Etapu 2, bez zmiany D27 i innych decyzji Open.
+
 ## Następny etap wg roadmapy
 
-Kolejność: Etap 1 (audyt) → **M0 (ukończone 8.12.2026)** → Etap 2 (czas) → M1b → Etap 3 (rozliczenie) → test terenowy.
+Kolejność: Etap 1 (audyt, **Accepted 15.12.2026**) → **M0 (ukończone 8.12.2026)** → integracja PR #1 (plan: `RITMO_Integration_Plan.md`) → pakiet naprawczy „Zastąp” (propozycja, przed Etapem 2) → Etap 2 (czas) → M1b → Etap 3 (rozliczenie) → test terenowy.
 
-**Przed startem Etapu 2 (wg „Etapy 1–3”, Product Specification §11 i decyzji z 8.12.2026):**
+**Przed startem Etapu 2 (wg „Etapy 1–3”, Product Specification §11 i decyzji z 8.12.2026 i 15.12.2026):**
 
 1. **D1, D9, D13: Accepted (8.12.2026).** Wymaganie z „Etapy 1–3” spełnione. (Niespójność dokumentacji co do D9: „Etapy 1–3” wymieniają D9 w zależnościach Etapu 2, a tabela w Product Specification §11 oznacza D9 jako nieblokuącą; po decyzji bez znaczenia.)
 2. **PoC D1:** wykonany (`RITMO_D1_Timezone_PoC.md`), czeka na ocenę właściciela.
-3. **Etap 1 zamknięty** (E1-AUDIT ma status „NIE zamknięty”): wymaga osobnej akceptacji właściciela. Propozycja: `RITMO_E1_Closure_Proposal.md` (odczyty bez zmian, errata nr 1–5 z audytu i E6–E14, decyzja D15).
+3. **Etap 1 zamknięty: Accepted (15.12.2026)**, z otwartymi pozycjami w `RITMO_E1_Audit_Report.md` §7. Spełnione.
 4. **Decyzje powiązane z D1 (Propozycja, Open):** co najmniej D25 (strefa odniesienia i dane sprzed D1) i D26 (godzina niejednoznaczna i nieistniejąca) przed implementacją stref; D20–D24 mogą być osobnymi pakietami.
-5. **Osobna, wyraźna zgoda właściciela na start Etapu 2.**
+5. **Pakiet naprawczy „Zastąp” (R-ZASTĄP):** wskazany przez właściciela do wykonania przed Etapem 2 (kierunek: wariant C). Propozycja: `RITMO_Zastap_Fix_Proposal.md`, bez zgody na start.
+6. **Osobna, wyraźna zgoda właściciela na start Etapu 2.**
 
-**Nie blokują Etapu 2:** D2, D10, D11, D12 (przed Etapem 3), D3, D5 (M2), D4 (M3), D6, D7, D8, D15 (do decyzji przy zamknięciu Etapu 1), D16, D17, D18, D19 oraz zamknięte D14. D14 jest Accepted wg właściciela (30.11.2026), choć zamrożona baza v1.3 nadal pokazuje go jako Recommended (zasada: nie edytujemy bazy).
+**Nie blokują Etapu 2:** D2, D10, D11, D12 (przed Etapem 3), D3, D5 (M2), D4 (M3), D6, D7, D8, D15 (Recommended; decyzja najpóźniej przed projektowaniem usuwania i anulowania w Etapie 2), D16, D17, D18 oraz zamknięte D14 i D19. D14 jest Accepted wg właściciela (30.11.2026), choć zamrożona baza v1.3 nadal pokazuje go jako Recommended (zasada: nie edytujemy bazy).
 
-**Poza sekwencją, czekają na osobne decyzje właściciela:** merge PR #1 do `ritmo-develop`, weryfikacja `allowBackup`, `applicationId` i manifestu Androida (plan: `RITMO_Android_Manifest_Verification_Plan.md`, decyzja D27), zakres D6 (naprawa CI), kod PIN. Etap 2 nie startuje bez osobnej zgody.
+**Poza sekwencją, czekają na osobne decyzje właściciela:** merge PR #1 do `ritmo-develop` (zatwierdzony model integracji, każda faza osobno), weryfikacja `allowBackup`, `applicationId` i manifestu Androida (plan: `RITMO_Android_Manifest_Verification_Plan.md`, decyzja D27, a także nowa identyfikacja aplikacji, patrz wyżej), zakres D6 (naprawa CI), kod PIN. Etap 2 nie startuje bez osobnej zgody.
