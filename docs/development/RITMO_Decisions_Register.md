@@ -14,6 +14,7 @@ Oznaczenia: **Accepted** = decyzja właściciela z datą, **Recommended** = reko
 | **D9** | **A: odrzucamy identyczny czas rozpoczęcia i zakończenia** (zmiana 24-godzinna), dotychczasowa walidacja zostaje | **8.12.2026** | ten rejestr |
 | **D13** | **A: jedna aktywna zmiana w całej aplikacji**, bez równoległych aktywnych zmian w różnych miejscach pracy | **8.12.2026** | ten rejestr |
 | **D14** | **A: bezpieczny restore wg Architecture §6a** z warunkami właściciela i stanem awaryjnym (1.12.2026) | 30.11.2026 | `RITMO_D14_Safe_Restore.md` |
+| **D19** | **Tłumaczenia README:** właściciel nie chce zachować ośmiu istniejących wersji językowych README (dotyczą poprzedniej wersji RITMO). Nie są przenoszone do nowej struktury projektu. Ich tekst zostaje w historii Git (`d58918c`). W przyszłości powstanie nowa dokumentacja i tłumaczenia dla aktualnej aplikacji. Zakres decyzji: tylko postępowanie z istniejącymi tłumaczeniami | **15.12.2026** | ten rejestr, `RITMO_Integration_Plan.md` |
 
 ### Decyzje M0 spoza numeracji D (dla kompletności)
 
@@ -23,7 +24,7 @@ Oznaczenia: **Accepted** = decyzja właściciela z datą, **Recommended** = reko
 
 **Etap 1: Accepted, 15.12.2026** (decyzja właściciela O4). Zamknięty z udokumentowanymi ograniczeniami i otwartymi pozycjami; szczegóły i lista pozycji: `RITMO_E1_Audit_Report.md`, §5, §7 i §8. M0 pozostaje w całości Accepted. Etap 2 **nie jest rozpoczęty** i wymaga osobnej, wyraźnej zgody. PR #1 nie jest scalony.
 
-**Uwaga o statusach:** Accepted są tylko D1, D9, D13 i D14. Zamknięcie Etapu 1 nie oznacza zaakceptowania pozostałych z D1–D19. **D15 pozostaje Recommended**; to, że kod realizuje wariant A, nie jest jej akceptacją.
+**Uwaga o statusach:** Accepted są tylko D1, D9, D13, D14 i D19 (D19 w zakresie opisanym wyżej). Zamknięcie Etapu 1 nie oznacza zaakceptowania pozostałych z D1–D19. **D15 pozostaje Recommended**; to, że kod realizuje wariant A, nie jest jej akceptacją.
 
 ### Wymagania i kierunki zapisane 15.12.2026 (bez implementacji)
 
@@ -32,6 +33,27 @@ Oznaczenia: **Accepted** = decyzja właściciela z datą, **Recommended** = reko
 | E2-W1 | **Wariant B:** w Etapie 2 ekran zmiany z podsumowaniem, zgodnie z filozofią Product Specification §1.7 (obecnie tap otwiera formularz) | wymaganie właściciela dla Etapu 2 |
 | E2-W2 | Cofanie usunięcia zmiany bezpiecznie zachowuje identyfikator zmiany oraz wszystkie obecne i przyszłe pola, w tym przerwy i czas rzeczywisty (dziś zmiana wraca z nowym id) | wymaganie właściciela dla Etapu 2 |
 | R-ZASTĄP | „Zastąp” w planowaniu zbiorczym usuwa zmiany ze wszystkich miejsc pracy w wybranych dniach. **Kierunek poprawki: wariant C** (zakres do wybranego miejsca pracy, liczba usuwanych zmian, ostrzeżenie o nakładaniu). Osobny pakiet naprawczy przed Etapem 2: `RITMO_Zastap_Fix_Proposal.md` | kierunek wybrany przez właściciela; pakiet w propozycji, **nie zaimplementowany i bez zgody na start** |
+
+## Model integracji gałęzi, CI i Android (zatwierdzone kierunkowo, 15.12.2026)
+
+Szczegółowy plan i statusy faz: `RITMO_Integration_Plan.md`. Każda faza wymaga osobnej zgody właściciela.
+
+- **Strategia A:** `m0-a1` → `ritmo-develop` → `main`, z merge commitami (bez squash i rebase, bo dokumenty cytują SHA commitów). PR #1 jest kontynuowany. `main` jest aktualizowany osobnym PR.
+- **Role gałęzi:** `m0-a1` = obecne źródło prawdy, `ritmo-develop` = główna gałąź rozwojowa, `main` = stabilna gałąź zaakceptowanych wersji.
+- **CI (kierunek):** `checks` bez filtra ścieżek, dla PR do `ritmo-develop` i `main` oraz pushów na te gałęzie; usunięcie wyzwalacza `napiwnik-flutter`; APK po odpowiednich pushach na `ritmo-develop` i `main`, bez APK dla zwykłych PR; analiza z ostrzeżeniami nieblokująca na czas integracji; brak sekretów podpisu kończy build błędem (bez cichego klucza debug).
+- **Android (kierunek):** metoda B (weryfikacja przez workflow); `applicationId` ma być potwierdzony na podstawie artefaktu APK; podpis zweryfikowany dowodem (SHA-256 certyfikatu), bez zakładania zgodności.
+- **Tag zabezpieczający (propozycja nazwy właściciela):** `pre-integration-e1-2026-12-15`, na dokładnym HEAD `m0-a1` po przygotowaniu dokumentacji i CI, przed scaleniem PR #1.
+- **Ochrona gałęzi:** ustawienia nie są zmieniane; instrukcja i rekomendowane ustawienia do zatwierdzenia w Fazie S.
+- **D6:** wersja Fluttera nie jest przypinana; najpierw raport wykrytej wersji i rekomendacja. **D27** i inne decyzje Open bez zmian.
+
+## Identyfikacja aplikacji: Application ID i nazwa (D7, kierunek 15.12.2026)
+
+Właściciel zatwierdził **docelowy Application ID `com.ritmo.app`** i **nazwę widoczną w Androidzie „RITMO”**, obowiązujące przed pierwszym oficjalnym wydaniem. Architecture §10 rekomendowała niezmienianie identyfikatora (D7 Recommended, nie podjęta); decyzja właściciela zmienia tę rekomendację.
+
+- **Nie jest to zwykła aktualizacja:** Android traktuje nowy identyfikator jako inną aplikację. Instalacja `com.ritmo.app` nie zastąpi obecnej, dane nie przeniosą się same; jedyna droga to kopia JSON (Architecture §10).
+- **Wykonanie wstrzymane:** nie zmieniono Application ID ani nazwy w kodzie, CI ani dokumentach technicznych. Najpierw plan migracji i bezpiecznego przeniesienia danych (Faza A).
+- **Ustalenie asystenta (15.12.2026, wyszukiwarka):** `com.ritmo.app` jest już używany w Google Play przez inną aplikację („Ritmo: Tasks & Habits”, inny deweloper). Wymaga potwierdzenia i decyzji właściciela przed zmianą (np. potwierdzenie, że publikacja w Google Play nie jest planowana, albo wybór innego identyfikatora). Dostępności alternatywnych identyfikatorów nie sprawdzono (**N**).
+- **Poza zakresem tej decyzji (bez zmian do czasu osobnej decyzji):** nazwa bazy `napiwnik.db`, klucze `SharedPreferences`, marker kopii `app = napiwnik` i kompatybilność importu JSON v1 i v2, które są potrzebne do przeniesienia danych ze starej instalacji.
 
 ## D15: wyjaśnienie (10.12.2026, potwierdzone 15.12.2026)
 
@@ -66,17 +88,19 @@ Wymaganie D1-8 „uwzględnij przyszłą obsługę lokalnych formatów daty, cza
 | **D26** | Nieistniejące i niejednoznaczne godziny przy zmianie czasu | **`RITMO_D25_D26_Time_Options.md`**: luka G1–G4, niejednoznaczna A1–A4, pakiety P1–P3, sposób zapisu planowanych i zakończonych zmian |
 | **D27** | Polityka kopii systemowej Androida (`allowBackup`) | **`RITMO_Android_Manifest_Verification_Plan.md`**: warianty W1–W3 po weryfikacji V2 |
 
-## Pozostałe decyzje D2–D19 (bez zmian względem bazy v1.3)
+## Pozostałe decyzje D2–D18 (bez zmian względem bazy v1.3)
 
-Statusy w §11 Product Specification są aktualne dla pozycji niewymienionych wyżej: **D2, D3, D4, D5, D6, D7, D8, D10, D11, D12, D15, D16, D17, D18, D19 — Recommended lub Open wg bazy**, bez decyzji właściciela w tym rejestrze. D6 (naprawa CI): w czasie M0 zmieniono workflow na prośbę właściciela, co nie zamyka D6; warianty przypięcia Fluttera w planie Androida. Według „Etapy 1–3” i §11 przed Etapem 3 są potrzebne D2, D10, D11, D12.
+Statusy w §11 Product Specification są aktualne dla pozycji niewymienionych wyżej: **D2, D3, D4, D5, D6, D7, D8, D10, D11, D12, D15, D16, D17, D18 — Recommended lub Open wg bazy**, bez decyzji właściciela w tym rejestrze (z wyjątkiem kierunku dla identyfikacji aplikacji w sekcji D7 wyżej, bez statusu Accepted). D6 (naprawa CI): w czasie M0 zmieniono workflow na prośbę właściciela, co nie zamyka D6; kierunek CI z 15.12.2026 opisany wyżej, przypięcie Fluttera nadal bez decyzji. Według „Etapy 1–3” i §11 przed Etapem 3 są potrzebne D2, D10, D11, D12.
 
 ## Co jest wymagane przed Etapem 2 (stan 15.12.2026)
 
 - **D1, D9, D13:** Accepted (8.12.2026).
 - **Etap 1:** Accepted (15.12.2026), z otwartymi pozycjami w `RITMO_E1_Audit_Report.md` §7.
+- **Integracja gałęzi:** model A zatwierdzony kierunkowo; fazy D → C → A → S → I → P → M → X, każda wymaga osobnej zgody (`RITMO_Integration_Plan.md`). PR #1 nadal nie jest scalony.
 - **Pakiet naprawczy „Zastąp” (R-ZASTĄP):** wskazany przez właściciela do wykonania **przed Etapem 2**; propozycja w `RITMO_Zastap_Fix_Proposal.md`, czeka na zgodę właściciela na start.
+- **Identyfikacja aplikacji (`com.ritmo.app`, „RITMO”):** zmiana wstrzymana do planu migracji i potwierdzenia dostępności identyfikatora; obowiązuje przed pierwszym oficjalnym wydaniem.
 - **PoC D1:** wykonany, asercje przechodzą w CI, ocena końcowa w `RITMO_D1_Timezone_PoC.md` (punkt 6), czeka na Twoją akceptację.
 - **Decyzje D20–D27:** nie wszystkie blokują start Etapu 2. Do rozstrzygnięcia przed implementacją stref są co najmniej D25 i D26; D22 przed zmianą schematu pieniędzy; D20, D21, D23, D24 mogą być osobnymi pakietami. To Rekomendacja, decyzja należy do właściciela.
 - **D15:** decyzja najpóźniej przed projektowaniem usuwania i anulowania w Etapie 2 (Rekomendacja).
-- Weryfikacja Androida: plan v2, niezależna od Etapu 2.
+- Weryfikacja Androida: plan v2, niezależna od Etapu 2 (część integracji, Faza A).
 - **Etap 2 nie jest rozpoczęty** i wymaga osobnej, wyraźnej zgody właściciela.
