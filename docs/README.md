@@ -2,7 +2,7 @@
 
 **RITMO v1.3 Documentation Baseline: Frozen** · 27.11.2026 · baza v1.3 z gałęzi `ritmo-develop`, HEAD `f39ac37` · indeks zaktualizowany 15.12.2026 (gałąź `m0-a1`)
 
-GitHub jest jedynym źródłem prawdy. Dokumentacja v1.3 (Product Specification, Architecture, Etapy 1–3) jest zamrożona i nie jest edytowana. Statusy decyzji w Product Specification §11 pochodzą z bazy i są nieaktualne dla decyzji podjętych później: aktualne statusy zapisuje [`development/RITMO_Decisions_Register.md`](development/RITMO_Decisions_Register.md). Na 15.12.2026 **Accepted** są D1, D9, D13, D14 i D19 (w zakresie opisanym w rejestrze); pozostałe z D1–D19 nie mają decyzji właściciela (Open albo Recommended, w tym D15). **M0 ma status Accepted (8.12.2026), Etap 1 ma status Accepted (15.12.2026).** Etap 2 nie jest rozpoczęty.
+GitHub jest jedynym źródłem prawdy. Dokumentacja v1.3 (Product Specification, Architecture, Etapy 1–3) jest zamrożona i nie jest edytowana. **Dokumentacja v1.3 czeka na formalne zatwierdzenie użytkownika; zamrożenie nie jest równoznaczne z jej formalną akceptacją.** Statusy decyzji w Product Specification §11 pochodzą z bazy i są nieaktualne dla decyzji podjętych później: aktualne statusy zapisuje [`development/RITMO_Decisions_Register.md`](development/RITMO_Decisions_Register.md). Na 15.12.2026 **Accepted** są D1, D9, D13, D14 i D19 (w zakresie opisanym w rejestrze); pozostałe z D1–D19 nie mają decyzji właściciela (Open albo Recommended, w tym D15). **M0 ma status Accepted (8.12.2026), Etap 1 ma status Accepted (15.12.2026).** Etap 2 nie jest rozpoczęty.
 
 ## Które dokumenty obowiązują
 
