@@ -1,8 +1,8 @@
 # RITMO: rejestr decyzji (dokument żywy)
 
-*Stan na 15.12.2026 · gałąź `m0-a1`*
+*Stan na 17.12.2026 · gałąź `m0-a1`*
 
-Rejestr zapisuje decyzje właściciela podjęte po zamrożeniu bazy v1.3. **Baza v1.3 (Product Specification, Architecture, Etapy 1–3) nie jest edytowana** (zasada zamrożenia, potwierdzona przez właściciela 10.12.2026). Kolumna Status w §11 Product Specification jest więc nieaktualna dla pozycji oznaczonych niżej jako Accepted, aż do ewentualnej erraty (`RITMO_E1_Closure_Proposal.md`). Pliki `DECISIONS` ani `ROADMAP` nie istnieją w repozytorium: rolę decyzji pełni ten rejestr, a rolę roadmapy sekcja „Następny etap wg roadmapy” w `RITMO_M0_Status.md`.
+Rejestr zapisuje decyzje właściciela podjęte po zamrożeniu bazy v1.3. **Baza v1.3 (Product Specification, Architecture, Etapy 1–3) nie jest edytowana** (zasada zamrożenia, potwierdzona przez właściciela 10.12.2026). Zamrożenie nie jest równoznaczne z formalną akceptacją dokumentacji v1.3, która czeka na zatwierdzenie właściciela. Kolumna Status w §11 Product Specification jest nieaktualna dla pozycji oznaczonych niżej jako Accepted, aż do ewentualnej erraty (`RITMO_E1_Closure_Proposal.md`). Pliki `DECISIONS` ani `ROADMAP` nie istnieją w repozytorium: rolę decyzji pełni ten rejestr, a rolę roadmapy sekcja „Następny etap wg roadmapy” w `RITMO_M0_Status.md`.
 
 Oznaczenia: **Accepted** = decyzja właściciela z datą, **Recommended** = rekomendacja z bazy bez decyzji, **Propozycja** = nowa pozycja zaproponowana przez asystenta (Open), **Z** = zweryfikowane, **N** = niezweryfikowane.
 
@@ -46,14 +46,16 @@ Szczegółowy plan i statusy faz: `RITMO_Integration_Plan.md`. Każda faza wymag
 - **Ochrona gałęzi:** ustawienia nie są zmieniane; instrukcja i rekomendowane ustawienia do zatwierdzenia w Fazie S.
 - **D6:** wersja Fluttera nie jest przypinana; najpierw raport wykrytej wersji i rekomendacja. **D27** i inne decyzje Open bez zmian.
 
-## Identyfikacja aplikacji: Application ID i nazwa (D7, kierunek 15.12.2026)
+## Identyfikacja aplikacji: Application ID i nazwa (D7, **nierozstrzygnięte**, stan 17.12.2026)
 
-Właściciel zatwierdził **docelowy Application ID `com.ritmo.app`** i **nazwę widoczną w Androidzie „RITMO”**, obowiązujące przed pierwszym oficjalnym wydaniem. Architecture §10 rekomendowała niezmienianie identyfikatora (D7 Recommended, nie podjęta); decyzja właściciela zmienia tę rekomendację.
+D7 w Product Specification §11 to „nazwa i `applicationId`” (rekomendacja A: nie zmieniać identyfikatora, nazwę wyświetlaną zmienić osobno). Status D7: **Recommended, bez zatwierdzonego Application ID**.
 
-- **Nie jest to zwykła aktualizacja:** Android traktuje nowy identyfikator jako inną aplikację. Instalacja `com.ritmo.app` nie zastąpi obecnej, dane nie przeniosą się same; jedyna droga to kopia JSON (Architecture §10).
-- **Wykonanie wstrzymane:** nie zmieniono Application ID ani nazwy w kodzie, CI ani dokumentach technicznych. Najpierw plan migracji i bezpiecznego przeniesienia danych (Faza A).
-- **Ustalenie asystenta (15.12.2026, wyszukiwarka):** `com.ritmo.app` jest już używany w Google Play przez inną aplikację („Ritmo: Tasks & Habits”, inny deweloper). Wymaga potwierdzenia i decyzji właściciela przed zmianą (np. potwierdzenie, że publikacja w Google Play nie jest planowana, albo wybór innego identyfikatora). Dostępności alternatywnych identyfikatorów nie sprawdzono (**N**).
-- **Poza zakresem tej decyzji (bez zmian do czasu osobnej decyzji):** nazwa bazy `napiwnik.db`, klucze `SharedPreferences`, marker kopii `app = napiwnik` i kompatybilność importu JSON v1 i v2, które są potrzebne do przeniesienia danych ze starej instalacji.
+- **15.12.2026:** właściciel zaproponował `com.ritmo.app` jako docelowy Application ID i nazwę widoczną w Androidzie „RITMO”, obowiązujące przed pierwszym oficjalnym wydaniem.
+- **17.12.2026:** `com.ritmo.app` **wycofany** jako docelowy identyfikator, ponieważ jest już używany w Google Play przez inną aplikację (ustalenie asystenta, **Z**). **Żaden nowy identyfikator nie jest zatwierdzony ani wprowadzony.** Nazwa wyświetlana „RITMO” (decyzja z 15.12.2026) nie została wycofana; jej wykonanie jest wstrzymane.
+- **Preferowany kierunek właściciela (nie zatwierdzony bezwarunkowo): opcja A**, czyli zachowanie dotychczasowego Application ID (spodziewany `pl.napiwnik.napiwnik`, **N** do czasu odczytu z artefaktu APK) i zmiana nazwy wyświetlanej na „RITMO”. Warunki: w Fazie A trzeba potwierdzić rzeczywisty `applicationId` starego APK oraz zgodność certyfikatu podpisu. **Jeśli identyfikator lub podpis nie są zgodne, wracamy do opcji B (nowy identyfikator) i planujemy migrację JSON.**
+- **Opcje (wszystkie nierozstrzygnięte):** A (bez zmiany identyfikatora), B (np. `io.github.arekgrabka90.ritmo`, pełna migracja kopią JSON), C (identyfikator z domeny własnej, jeśli właściciel ją ma). Dostępności żadnego alternatywnego identyfikatora nie sprawdzono jednoznacznie (**N**; ostateczny test dopiero w Google Play Console).
+- **Konsekwencje zmiany identyfikatora (dotyczą opcji B i C):** nowy identyfikator to inna aplikacja, nie aktualizacja starej; dane przenosi tylko kopia JSON (Architecture §10). Plan migracji i procedura: `RITMO_Integration_Plan.md`, §4.
+- **Poza zakresem tej decyzji (bez zmian do czasu osobnej decyzji):** nazwa bazy `napiwnik.db`, klucze `SharedPreferences`, marker kopii `app = napiwnik` i kompatybilność importu JSON v1 i v2.
 
 ## D15: wyjaśnienie (10.12.2026, potwierdzone 15.12.2026)
 
@@ -90,15 +92,15 @@ Wymaganie D1-8 „uwzględnij przyszłą obsługę lokalnych formatów daty, cza
 
 ## Pozostałe decyzje D2–D18 (bez zmian względem bazy v1.3)
 
-Statusy w §11 Product Specification są aktualne dla pozycji niewymienionych wyżej: **D2, D3, D4, D5, D6, D7, D8, D10, D11, D12, D15, D16, D17, D18 — Recommended lub Open wg bazy**, bez decyzji właściciela w tym rejestrze (z wyjątkiem kierunku dla identyfikacji aplikacji w sekcji D7 wyżej, bez statusu Accepted). D6 (naprawa CI): w czasie M0 zmieniono workflow na prośbę właściciela, co nie zamyka D6; kierunek CI z 15.12.2026 opisany wyżej, przypięcie Fluttera nadal bez decyzji. Według „Etapy 1–3” i §11 przed Etapem 3 są potrzebne D2, D10, D11, D12.
+Statusy w §11 Product Specification są aktualne dla pozycji niewymienionych wyżej: **D2, D3, D4, D5, D6, D7, D8, D10, D11, D12, D15, D16, D17, D18 — Recommended lub Open wg bazy**, bez decyzji właściciela w tym rejestrze (D7: patrz sekcja o identyfikacji aplikacji wyżej, bez zatwierdzonego Application ID). D6 (naprawa CI): w czasie M0 zmieniono workflow na prośbę właściciela, co nie zamyka D6; kierunek CI z 15.12.2026 opisany wyżej, przypięcie Fluttera nadal bez decyzji. Według „Etapy 1–3” i §11 przed Etapem 3 są potrzebne D2, D10, D11, D12.
 
-## Co jest wymagane przed Etapem 2 (stan 15.12.2026)
+## Co jest wymagane przed Etapem 2 (stan 17.12.2026)
 
 - **D1, D9, D13:** Accepted (8.12.2026).
 - **Etap 1:** Accepted (15.12.2026), z otwartymi pozycjami w `RITMO_E1_Audit_Report.md` §7.
 - **Integracja gałęzi:** model A zatwierdzony kierunkowo; fazy D → C → A → S → I → P → M → X, każda wymaga osobnej zgody (`RITMO_Integration_Plan.md`). PR #1 nadal nie jest scalony.
 - **Pakiet naprawczy „Zastąp” (R-ZASTĄP):** wskazany przez właściciela do wykonania **przed Etapem 2**; propozycja w `RITMO_Zastap_Fix_Proposal.md`, czeka na zgodę właściciela na start.
-- **Identyfikacja aplikacji (`com.ritmo.app`, „RITMO”):** zmiana wstrzymana do planu migracji i potwierdzenia dostępności identyfikatora; obowiązuje przed pierwszym oficjalnym wydaniem.
+- **Identyfikacja aplikacji:** Application ID **nierozstrzygnięty** (preferowana opcja A pod warunkiem potwierdzenia w Fazie A: `applicationId` starego APK i zgodność certyfikatu; w przeciwnym razie opcja B z migracją JSON). Nazwa „RITMO” zatwierdzona 15.12.2026, wykonanie wstrzymane. Obowiązuje przed pierwszym oficjalnym wydaniem.
 - **PoC D1:** wykonany, asercje przechodzą w CI, ocena końcowa w `RITMO_D1_Timezone_PoC.md` (punkt 6), czeka na Twoją akceptację.
 - **Decyzje D20–D27:** nie wszystkie blokują start Etapu 2. Do rozstrzygnięcia przed implementacją stref są co najmniej D25 i D26; D22 przed zmianą schematu pieniędzy; D20, D21, D23, D24 mogą być osobnymi pakietami. To Rekomendacja, decyzja należy do właściciela.
 - **D15:** decyzja najpóźniej przed projektowaniem usuwania i anulowania w Etapie 2 (Rekomendacja).
