@@ -1,6 +1,6 @@
 # RITMO: plan integracji gałęzi (dokument żywy)
 
-*Stan na 15.12.2026 · gałąź `m0-a1` · **status: plan zatwierdzony kierunkowo, każda faza wymaga osobnej zgody właściciela***
+*Stan na 17.12.2026 · gałąź `m0-a1` · **status: plan zatwierdzony kierunkowo, każda faza wymaga osobnej zgody właściciela***
 
 Dokument roboczy. Nie zmienia zamrożonej bazy v1.3. Oznaczenia: **Z** = zweryfikowane, **N** = niezweryfikowane, **Rekomendacja** = propozycja asystenta, **Open** = decyzja właściciela. Podstawa: audyt gałęzi z 15.12.2026 (tylko odczyt).
 
@@ -27,7 +27,7 @@ Kolejność: D → C → A → S → I → P → M → X. Każda faza zaczyna si
 - **Zakres:** wpis o zamknięciu Etapu 1 w `RITMO_M0_Status.md`; indeks `docs/README.md`; korekta statusów decyzji; wpis w rejestrze (D19, model integracji, identyfikacja aplikacji); ten dokument.
 - **Uprawnienia:** commity asystenta na `m0-a1`.
 - **Ryzyko:** pomyłka przy przepisywaniu dużego pliku. Zabezpieczenie: diff pokazuje tylko zamierzone linie.
-- **Akceptacja:** diff i lista commitów zatwierdzone przez właściciela; baza v1.3 bez zmian.
+- **Akceptacja:** diff i lista commitów zatwierdzone przez właściciela; baza v1.3 bez zmian. Stan: warunkowo zaakceptowana 17.12.2026; po korektach (README: v1.3 czeka na formalne zatwierdzenie; Application ID nierozstrzygnięty) czeka na ostateczną decyzję.
 
 ### Faza C: CI (na `m0-a1`)
 - `checks` bez filtra ścieżek, dla PR do `ritmo-develop` i `main` oraz pushów na te gałęzie.
@@ -40,8 +40,10 @@ Kolejność: D → C → A → S → I → P → M → X. Każda faza zaczyna si
 
 ### Faza A: Android i podpis (metoda B, weryfikacja przez workflow)
 - Weryfikacja read-only w workflow budowy: `applicationId`, `allowBackup` i uprawnienia, wersje SDK, odcisk SHA-256 certyfikatu, wersja Fluttera. Zadania asercyjne osobno, żeby wynik był widoczny dla asystenta.
-- Oczekiwany identyfikator ustala się z artefaktu APK, bez założeń. Zgodność certyfikatów wymaga dowodu: SHA-256 certyfikatu nowego APK i zgodność sekretów `NAPIWNIK_KEYSTORE_*` z tym certyfikatem.
-- Test na urządzeniu wg procedury (kopia JSON, instalacja, weryfikacja). Dla nowego Application ID: sekcja 4.
+- **Warunek wyboru identyfikatora (decyzja właściciela, 17.12.2026):** najpierw potwierdzić rzeczywisty `applicationId` dotychczasowego APK (z artefaktu, bez założeń; spodziewany `pl.napiwnik.napiwnik`, **N**) oraz zgodność certyfikatu podpisu: SHA-256 certyfikatu zainstalowanej aplikacji, SHA-256 certyfikatu nowego APK i zgodność sekretów `NAPIWNIK_KEYSTORE_*` z tym certyfikatem. Zgodność niczego nie zakładamy bez dowodu.
+  - Wszystko zgodne → opcja A (zachowanie identyfikatora, zmiana nazwy na „RITMO”), aktualizacja w miejscu, bez migracji.
+  - Identyfikator lub podpis niezgodne → powrót do opcji B (nowy identyfikator) i plan migracji JSON z sekcji 4.
+- Test na urządzeniu wg procedury (kopia JSON przed testem, instalacja bez odinstalowywania, weryfikacja danych).
 - D6: wersja Fluttera tylko zraportowana, bez przypinania.
 - **Uprawnienia:** zmiana workflow (asystent), podgląd podsumowań przebiegów i instalacja APK (właściciel), sekrety (właściciel, same nazwy).
 - **Akceptacja:** zadania asercyjne zielone, certyfikat potwierdzony dowodem, test na urządzeniu zatwierdzony.
@@ -64,30 +66,37 @@ Kolejność: D → C → A → S → I → P → M → X. Każda faza zaczyna si
 ### Faza X: sprzątanie (później)
 - Usunięcie `chore/ritmo-pkcs12-signing` i `m0-a1` (właściciel), usunięcie wyzwalacza `m0-*`. Nic nie jest usuwane bez osobnej zgody.
 
-## 4. Identyfikacja aplikacji: `com.ritmo.app` i „RITMO” (kierunek 15.12.2026, bez wykonania)
+## 4. Identyfikacja aplikacji: Application ID **nierozstrzygnięty** (stan 17.12.2026, bez wykonania)
 
-**Decyzja właściciela:** docelowy Application ID `com.ritmo.app`, nazwa widoczna w Androidzie „RITMO”, przed pierwszym oficjalnym wydaniem. **To nie jest aktualizacja starej aplikacji.** Nic nie zostało zmienione.
+**Historia decyzji:** 15.12.2026 właściciel zaproponował `com.ritmo.app` i nazwę widoczną w Androidzie „RITMO”. **17.12.2026 `com.ritmo.app` został wycofany** jako docelowy identyfikator, ponieważ jest już używany w Google Play przez inną aplikację (ustalenie asystenta, Z). **Żaden nowy identyfikator nie jest zatwierdzony ani wprowadzony.** Nazwa „RITMO” (decyzja z 15.12.2026) nie została wycofana; wykonanie wstrzymane. Nic nie zostało zmienione w kodzie, CI ani ustawieniach.
 
-**Ustalenie (wyszukiwarka, 15.12.2026):** `com.ritmo.app` jest już identyfikatorem aplikacji w Google Play („Ritmo: Tasks & Habits”, inny deweloper). Skutki: brak możliwości publikacji pod tym identyfikatorem w Google Play; przy instalacji obok aplikacji z Google Play o tym samym identyfikatorze, ale innym podpisie, konflikt instalacji. Wymagana decyzja właściciela (**Open**) przed zmianą: potwierdzić, że publikacja w Google Play i obecność tamtej aplikacji nie są problemem, albo wybrać inny identyfikator w przestrzeni nazw, którą właściciel kontroluje (dostępności żadnego alternatywnego identyfikatora nie sprawdzono, **N**).
+**Opcje (wszystkie nierozstrzygnięte):**
+
+| Opcja | Identyfikator | Uwagi |
+| --- | --- | --- |
+| **A** (preferowany kierunek właściciela, nie zatwierdzony bezwarunkowo) | dotychczasowy (spodziewany `pl.napiwnik.napiwnik`, N), nazwa wyświetlana „RITMO” | zgodne z rekomendacją D7 A; bez migracji, aktualizacja w miejscu; wymaga potwierdzenia w Fazie A identyfikatora starego APK i zgodności certyfikatu |
+| **B** | np. `io.github.arekgrabka90.ritmo` | nowa aplikacja, pełna migracja kopią JSON; przestrzeń wynika z konta GitHub właściciela |
+| **C** | identyfikator z domeny własnej właściciela | wymaga domeny (N, nie wiadomo, czy właściciel ją ma) |
+
+Dostępności identyfikatorów alternatywnych nie sprawdzono jednoznacznie (**N**): wyszukiwarka nie znalazła aplikacji pod A ani B, ale to nie dowód. Jednoznacznie: strona `https://play.google.com/store/apps/details?id=<identyfikator>` w przeglądarce, a ostatecznie Google Play Console. Identyfikator nie może się zmienić po pierwszej publikacji w Google Play, a przed publikacją zmiana nic nie kosztuje.
 
 **Miejsca wymagające zmiany (przy wykonaniu):**
-- `.github/workflows/napiwnik-build.yml`: `flutter create --org pl.napiwnik --project-name napiwnik` wyznacza `applicationId` i pakiet Kotlin; `sed` ustawia etykietę „Napiwnik”; nazwy pliku i artefaktu APK. Sposób ustawienia identyfikatora (flagi `--org` i `--project-name` albo podmiana po wygenerowaniu) do wyboru i do sprawdzenia przez zadanie asercyjne.
-- `napiwnik/lib/main.dart`: tytuł `MaterialApp` („Napiwnik”, widoczny w przełączniku zadań). Teksty: komunikat błędu kopii (`backup.dart`), teksty udostępniania i nazwa pliku kopii `napiwnik-kopia-RRRRMMDD.json` (`export.dart`). Testy mogą zawierać te teksty (N).
-- `napiwnik/tool/make_icon.py`: ikona z literą „N” (rozróżnienie od starej aplikacji).
-- Dokumentacja: `napiwnik/README.md`, README główne, plan Androida (oczekiwany `applicationId`), errata do Architecture §10 (baza zamrożona, więc przez errata, nie edycję).
+- **Opcja A (bez zmiany identyfikatora):** tylko nazwa wyświetlana: krok `sed` ustawiający etykietę „Napiwnik” w `.github/workflows/napiwnik-build.yml`, tytuł `MaterialApp` w `napiwnik/lib/main.dart`, teksty udostępniania i komunikat błędu kopii (`export.dart`, `backup.dart`), ikona `napiwnik/tool/make_icon.py` (litera „N”, do decyzji), dokumentacja. `--org` i `--project-name` w `flutter create` bez zmian.
+- **Opcje B i C (nowy identyfikator):** dodatkowo `flutter create --org … --project-name …` (wyznacza `applicationId` i pakiet Kotlin) albo podmiana po wygenerowaniu; sposób ustawienia sprawdza zadanie asercyjne.
+- Testy mogą zawierać zmieniane teksty (N). Dokumentacja: `napiwnik/README.md`, README główne, plan Androida, errata do Architecture §10 (baza zamrożona, więc przez errata).
 - **Bez zmian (potrzebne do migracji danych):** nazwa bazy `napiwnik.db`, klucze `SharedPreferences`, marker kopii `app = napiwnik`, import JSON v1 i v2, nazwa pakietu Dart `napiwnik`.
 
-**Firebase i inne integracje (Z, `pubspec.yaml` na `m0-a1`):** brak Firebase, `google-services`, kluczy API, logowania, push i deep-linków. Zależności: `sqflite`, `path_provider`, `shared_preferences`, `fl_chart`, `share_plus`, `file_picker`, `crypto`. `share_plus` używa FileProvider z identyfikatorem pochodzącym od `applicationId`; zmienia się sam przy budowie (N: dokładna nazwa authority zależy od wersji wtyczki). Nie ma więc rejestracji do przeniesienia. Przy dodaniu usług w przyszłości trzeba rejestrować nowy identyfikator i odcisk certyfikatu.
+**Firebase i inne integracje (Z, `pubspec.yaml` na `m0-a1`):** brak Firebase, `google-services`, kluczy API, logowania, push i deep-linków. Zależności: `sqflite`, `path_provider`, `shared_preferences`, `fl_chart`, `share_plus`, `file_picker`, `crypto`. `share_plus` używa FileProvider z identyfikatorem pochodzącym od `applicationId`; zmienia się sam przy budowie (N: dokładna nazwa authority zależy od wersji wtyczki). Nie ma więc rejestracji do przeniesienia. Przy dodaniu usług w przyszłości trzeba rejestrować identyfikator i odcisk certyfikatu.
 
-**Konsekwencje Android:**
-- Nowy identyfikator to **inna aplikacja**: osobny katalog danych, osobne uprawnienia i osobna ikona. Instalacja nie zastępuje starej `pl.napiwnik.napiwnik` (spodziewany identyfikator, N do czasu odczytu z artefaktu).
+**Konsekwencje Android (opcje B i C, a także A, jeśli Faza A wykaże niezgodność):**
+- Nowy identyfikator to **inna aplikacja**: osobny katalog danych, osobne uprawnienia i osobna ikona. Instalacja nie zastępuje starej (spodziewany `pl.napiwnik.napiwnik`, N do czasu odczytu z artefaktu).
 - Dane starej aplikacji (baza i ustawienia) leżą w jej prywatnym katalogu i są niedostępne dla nowej. Kopia systemowa Androida (`allowBackup`) nie przenosi danych między różnymi identyfikatorami. Jedyna droga to kopia JSON (Architecture §10).
-- Podpis: klucz nie musi być ten sam co dla starej aplikacji, ale **od pierwszego wydania nowego identyfikatora klucz musi być stały**; utrata klucza oznacza brak możliwości aktualizacji. Kopia klucza i haseł poza GitHub (właściciel).
-- Weryfikacja certyfikatów (wymóg właściciela): (1) SHA-256 certyfikatu obecnie zainstalowanej starej aplikacji, (2) SHA-256 certyfikatu nowego APK, (3) zgodność sekretów z certyfikatem nowego APK. Pkt 1 nie wynika z nowej aplikacji: ustala się go z APK, który właściciel zainstalował (plik z uruchomienia CI, które wskaże właściciel) albo narzędziem (np. `adb pull` pliku APK zainstalowanej aplikacji i `apksigner verify --print-certs`; **N**, zależy od urządzenia). Dla migracji ma znaczenie informacyjne, bo nowa aplikacja i tak nie zaktualizuje starej.
+- Podpis: klucz musi być stały od pierwszego wydania danego identyfikatora; utrata klucza oznacza brak możliwości aktualizacji. Kopia klucza i haseł poza GitHub (właściciel).
+- Weryfikacja certyfikatów (wymóg właściciela): (1) SHA-256 certyfikatu obecnie zainstalowanej aplikacji, (2) SHA-256 certyfikatu nowego APK, (3) zgodność sekretów z certyfikatem nowego APK. Pkt 1 ustala się z APK, który właściciel zainstalował (plik z uruchomienia CI, które wskaże właściciel) albo narzędziem (np. `adb pull` pliku APK zainstalowanej aplikacji i `apksigner verify --print-certs`; **N**, zależy od urządzenia). Dla opcji A to warunek aktualizacji w miejscu; dla B i C ma znaczenie informacyjne.
 
 **Co przenosi kopia JSON (Z, `backup.dart`):** miejsca pracy, wpisy napiwków, zmiany z powiązaniami, cel i ustawienia: początek tygodnia, rodzaj okresu, początek okresu, dzień wypłaty, dni po końcu okresu, szablony zmian. **Nie przenosi (trzeba ustawić ręcznie):** motyw, tryb „Napiwki na godzinę”, ostatnio używany zakres godzin, flaga wstępnej konfiguracji i znacznik ostatniej kopii; PIN nie jest używany.
 
-**Procedura bezpiecznego przeniesienia (do zatwierdzenia przed wykonaniem):**
+**Procedura bezpiecznego przeniesienia (plan zachowany; dotyczy opcji B i C, a przy A tylko jeśli Faza A wykaże niezgodność; do zatwierdzenia przed wykonaniem):**
 1. Przygotowanie w starej aplikacji: zrzuty ekranu Ustawień (motyw, „Napiwki na godzinę”, okres, wypłata, cel) oraz Dashboardu i Statystyk (sumy netto, brutto i godzin dla okresu i dla całego zakresu), liczba miejsc pracy, wpisów i zmian.
 2. Kopia JSON: Ustawienia → „Zrób kopię zapasową”, zapis pliku `napiwnik-kopia-RRRRMMDD.json` w dwóch miejscach (telefon i dysk w chmurze lub komputer). Od tej chwili nowych wpisów nie dodajemy do starej aplikacji (albo kopię i import powtarzamy tuż przed przełączeniem).
 3. Instalacja nowej aplikacji obok starej, **bez odinstalowywania starej**. Nowa startuje pusta.
@@ -98,18 +107,21 @@ Kolejność: D → C → A → S → I → P → M → X. Każda faza zaczyna si
 - **Ryzyka:** przedwczesne odinstalowanie starej aplikacji (utrata danych), dwie aplikacje z podobną nazwą i tą samą ikoną, rozjazd danych między aplikacjami, brak ustawień spoza kopii, rozmiar i miejsce zapisu pliku JSON.
 - **Warunki akceptacji:** zgodność liczb i sum z punktu 1, zdana weryfikacja restore, pozytywny test na urządzeniu, potwierdzony stały klucz podpisu.
 
-**Proponowana kolejność wykonania (po zatwierdzeniu):** decyzja o identyfikatorze → zmiana w workflow z zadaniami asercyjnymi (osobna faza CI/A) → osobny, zatwierdzony pakiet zmian tekstów i ikony w aplikacji → APK → test obok starej aplikacji i restore → dokumentacja i errata → dopiero potem integracja `ritmo-develop` → `main`. **Rekomendacja:** identyfikator ustalić przed scaleniem PR #1 do `ritmo-develop`, żeby `main` nigdy nie zawierał dwóch identyfikatorów.
+**Przy opcji A:** przed aktualizacją aplikacji w miejscu wykonaj mimo to kopię JSON (zabezpieczenie), a po instalacji sprawdź, że dane zostały i że nie pojawiła się druga ikona.
+
+**Proponowana kolejność wykonania (po zatwierdzeniu):** weryfikacja w Fazie A (identyfikator i certyfikat) → decyzja A albo B (lub C) → zmiana w workflow z zadaniami asercyjnymi (osobna faza CI/A) → osobny, zatwierdzony pakiet zmian tekstów i ikony w aplikacji → APK → test na urządzeniu (A: aktualizacja w miejscu; B i C: obok starej aplikacji i restore) → dokumentacja i errata → dopiero potem integracja `ritmo-develop` → `main`. **Rekomendacja:** identyfikator ustalić przed scaleniem PR #1 do `ritmo-develop`, żeby `main` nigdy nie zawierał dwóch identyfikatorów.
 
 ## 5. Decyzje otwarte
 
-1. Potwierdzenie lub zmiana Application ID z uwagi na zajęcie `com.ritmo.app` w Google Play.
-2. Sposób ustawiania identyfikatora w CI (flagi `flutter create` albo podmiana po wygenerowaniu).
-3. Ikona nowej aplikacji (litera „R”) i nazwa pliku APK.
+1. **Application ID:** opcja A (preferowana, warunkowa), B czy C; ostateczna decyzja po Fazie A.
+2. Sposób ustawiania identyfikatora w CI (tylko dla B i C).
+3. Ikona aplikacji (litera „R”?) i nazwa pliku APK.
 4. Zakres pakietu zmian tekstów w kodzie (tytuł, udostępnianie, nazwa pliku kopii).
 5. Źródło oczekiwanego SHA-256 certyfikatu i dowód zgodności sekretów.
 6. Tag i ustawienia ochrony gałęzi (instrukcja zostanie przedstawiona w Fazie S).
 7. Przypięcie Fluttera (D6) po zraportowaniu wersji.
 8. Moment pakietu R-ZASTĄP względem integracji (Rekomendacja: po scaleniu PR #1).
+9. Formalne zatwierdzenie dokumentacji v1.3 przez właściciela (czeka; zamrożenie nie jest akceptacją).
 
 ## 6. Ograniczenia
 
