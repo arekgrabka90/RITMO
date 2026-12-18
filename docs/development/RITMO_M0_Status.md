@@ -1,6 +1,6 @@
 # RITMO: status M0 (dokument żywy)
 
-*Stan na 15.12.2026 · gałąź `m0-a1` (PR #1 otwarty, nie scalony) · kod aplikacji i testów M0 do commita `347b32b` · **M0 ukończone (8.12.2026)** · **Etap 1 zamknięty, Accepted (15.12.2026)** · po M0: PoC D1 (tylko test, `6c67db5`) i dokumentacja*
+*Stan na 17.12.2026 · gałąź `m0-a1` (PR #1 otwarty, nie scalony) · kod aplikacji i testów M0 do commita `347b32b` · **M0 ukończone (8.12.2026)** · **Etap 1 zamknięty, Accepted (15.12.2026)** · po M0: PoC D1 (tylko test, `6c67db5`) i dokumentacja*
 
 To dokument roboczy, który śledzi realizację pakietów M0. Nie zmienia zamrożonej bazy v1.3 (Product Specification, Architecture, Etapy 1–3). Statusy pakietów: **In code → Tests passed → Accepted**. „Tests passed” wymaga dowodu z uruchomienia GitHub Actions, a „Accepted” akceptacji właściciela na urządzeniu, nie samego zielonego CI.
 
@@ -338,12 +338,13 @@ Podział A–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejnoś
 
 **Commity dokumentacji Etapu 1 (15.12.2026):** `3291b46`, `c1a1ad9`, `148aadd`. `checks` dla `148aadd`: `success` (uruchomienie 49512777635, bez zmian w kodzie).
 
-## Decyzje właściciela z 15.12.2026 (integracja gałęzi i identyfikacja aplikacji)
+## Decyzje właściciela z 15.12.2026 i korekta z 17.12.2026 (integracja gałęzi i identyfikacja aplikacji)
 
 - **Model integracji (zatwierdzony):** strategia A: `m0-a1` → `ritmo-develop` → `main`, z merge commitami. PR #1 jest kontynuowany. `main` jest aktualizowany osobnym PR. `m0-a1` jest obecnym źródłem prawdy, `ritmo-develop` główną gałęzią rozwojową, `main` stabilną gałęzią zaakceptowanych wersji. Kolejność faz D → C → A → S → I → P → M → X, każda zatwierdzana osobno. Plan: `RITMO_Integration_Plan.md`.
 - **D19:** właściciel nie chce zachować ośmiu istniejących wersji językowych README (dotyczą poprzedniej wersji RITMO). Nie są przenoszone do nowej struktury. Ich tekst zostaje w historii Git (`d58918c`). W przyszłości powstanie nowa dokumentacja i tłumaczenia dla aktualnej aplikacji.
 - **CI i Android (kierunek zatwierdzony, wykonanie osobno):** workflow dla właściwych gałęzi i PR, testy rzeczywiście wymagane (bez `continue-on-error`), APK w odpowiednich sytuacjach, poprawne podpisywanie, weryfikacja certyfikatu i możliwości aktualizacji. Metoda weryfikacji Androida: B (przez workflow). Brak sekretów podpisu ma kończyć build błędem (bez cichego klucza debug). Analiza z ostrzeżeniami pozostaje nieblokująca na czas integracji. D6 (przypięcie Fluttera): nie przypinać, najpierw przedstawić wykrytą wersję i rekomendację.
-- **Identyfikacja aplikacji (decyzja właściciela, do omówienia w Fazie A):** docelowy Application ID **`com.ritmo.app`** i nazwa widoczna w Androidzie **„RITMO”**, obowiązujące przed pierwszym oficjalnym wydaniem. Nowy identyfikator nie jest zwykłą aktualizacją: Android traktuje go jako inną aplikację, a dane przenosi tylko kopia JSON. **Nic nie zostało zmienione w kodzie ani w CI.** Wymagany jest najpierw plan migracji i bezpiecznego przeniesienia danych. **Ustalenie asystenta (15.12.2026, wyszukiwarka):** identyfikator `com.ritmo.app` jest już używany w Google Play przez inną aplikację („Ritmo: Tasks & Habits”, inny deweloper). Wymaga potwierdzenia i decyzji właściciela przed jakąkolwiek zmianą.
+- **Identyfikacja aplikacji (Application ID nierozstrzygnięty):** 15.12.2026 właściciel zatwierdził nazwę widoczną w Androidzie „RITMO” i zaproponował `com.ritmo.app`; **17.12.2026 `com.ritmo.app` został wycofany** jako docelowy identyfikator, bo jest już używany w Google Play przez inną aplikację (ustalenie asystenta, Z). **Nowy identyfikator nie jest zatwierdzony ani wprowadzony.** Preferowany kierunek właściciela (nie zatwierdzony bezwarunkowo): opcja A, czyli zachowanie dotychczasowego Application ID i zmiana nazwy wyświetlanej na „RITMO”; w Fazie A trzeba najpierw potwierdzić rzeczywisty `applicationId` dotychczasowego APK i zgodność certyfikatu podpisu. Jeśli identyfikator lub podpis nie będą zgodne, wracamy do opcji B (nowy identyfikator) i planujemy migrację JSON (plan: `RITMO_Integration_Plan.md`, §4). Nic nie zmieniono w kodzie ani w CI.
+- **Dokumentacja v1.3:** zamrożona, ale **czeka na formalne zatwierdzenie właściciela** (zamrożenie nie jest równoznaczne z akceptacją).
 - **Ograniczenia:** bez merge, pushów poza zatwierdzonym zakresem dokumentacji, zmian CI i ustawień repozytorium, bez usuwania gałęzi, bez R-ZASTĄP i Etapu 2, bez zmiany D27 i innych decyzji Open.
 
 ## Następny etap wg roadmapy
@@ -361,4 +362,4 @@ Kolejność: Etap 1 (audyt, **Accepted 15.12.2026**) → **M0 (ukończone 8.12.2
 
 **Nie blokują Etapu 2:** D2, D10, D11, D12 (przed Etapem 3), D3, D5 (M2), D4 (M3), D6, D7, D8, D15 (Recommended; decyzja najpóźniej przed projektowaniem usuwania i anulowania w Etapie 2), D16, D17, D18 oraz zamknięte D14 i D19. D14 jest Accepted wg właściciela (30.11.2026), choć zamrożona baza v1.3 nadal pokazuje go jako Recommended (zasada: nie edytujemy bazy).
 
-**Poza sekwencją, czekają na osobne decyzje właściciela:** merge PR #1 do `ritmo-develop` (zatwierdzony model integracji, każda faza osobno), weryfikacja `allowBackup`, `applicationId` i manifestu Androida (plan: `RITMO_Android_Manifest_Verification_Plan.md`, decyzja D27, a także nowa identyfikacja aplikacji, patrz wyżej), zakres D6 (naprawa CI), kod PIN. Etap 2 nie startuje bez osobnej zgody.
+**Poza sekwencją, czekają na osobne decyzje właściciela:** merge PR #1 do `ritmo-develop` (zatwierdzony model integracji, każda faza osobno), weryfikacja `allowBackup`, `applicationId` i manifestu Androida (plan: `RITMO_Android_Manifest_Verification_Plan.md`, decyzja D27, a także identyfikacja aplikacji: Application ID nierozstrzygnięty, patrz wyżej), zakres D6 (naprawa CI), kod PIN. Etap 2 nie startuje bez osobnej zgody.
