@@ -2,17 +2,14 @@ name: Napiwnik checks
 
 # Obowiazkowe kontrole kodu aplikacji: flutter analyze i flutter test.
 # Nieudany test albo blad analizy konczy to zadanie czerwono (bez continue-on-error).
+# Wyzwalacze (Faza C): PR do ritmo-develop i main oraz pushe na te galezie, bez filtra sciezek.
+# Nazwa zadania "checks" jest stala (pod przyszly wymagany status w Fazie S).
 
 on:
-  push:
-    branches: [ritmo-develop, "m0-*"]
-    paths:
-      - "napiwnik/**"
-      - ".github/workflows/napiwnik-checks.yml"
   pull_request:
-    paths:
-      - "napiwnik/**"
-      - ".github/workflows/napiwnik-checks.yml"
+    branches: [ritmo-develop, main]
+  push:
+    branches: [ritmo-develop, main]
   workflow_dispatch:
 
 jobs:
