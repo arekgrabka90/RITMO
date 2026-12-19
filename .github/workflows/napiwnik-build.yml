@@ -1,11 +1,11 @@
 name: Napiwnik APK
 
+# Faza C: APK tylko po pushu na ritmo-develop lub main (bez zwyklych PR).
 on:
   push:
     branches:
-      - napiwnik-flutter
       - ritmo-develop
-      - 'm0-*'
+      - main
     paths:
       - "napiwnik/**"
       - ".github/workflows/napiwnik-build.yml"
@@ -19,6 +19,23 @@ jobs:
         working-directory: napiwnik
     steps:
       - uses: actions/checkout@v4
+
+      # Brak ktoregokolwiek sekretu podpisu = blad (bez fallbacku do klucza debug).
+      - name: Sprawdz sekrety podpisu
+        env:
+          NAPIWNIK_KEYSTORE_B64: ${{ secrets.NAPIWNIK_KEYSTORE_B64 }}
+          NAPIWNIK_KEYSTORE_PASSWORD: ${{ secrets.NAPIWNIK_KEYSTORE_PASSWORD }}
+          NAPIWNIK_KEY_ALIAS: ${{ secrets.NAPIWNIK_KEY_ALIAS }}
+          NAPIWNIK_KEY_PASSWORD: ${{ secrets.NAPIWNIK_KEY_PASSWORD }}
+        run: |
+          missing=0
+          for v in NAPIWNIK_KEYSTORE_B64 NAPIWNIK_KEYSTORE_PASSWORD NAPIWNIK_KEY_ALIAS NAPIWNIK_KEY_PASSWORD; do
+            if [ -z "${!v}" ]; then
+              echo "::error::Brak sekretu $v. Build APK wymaga podpisu wlasnym kluczem."
+              missing=1
+            fi
+          done
+          exit $missing
 
       - uses: actions/setup-java@v4
         with:
@@ -65,8 +82,8 @@ jobs:
       - run: flutter build apk --release --build-number=${{ github.run_number }}
 
       # Podpis własnym kluczem (z sekretów repozytorium). Ten sam klucz przy każdej wersji =
-      # instalacja nowej wersji na starą bez odinstalowywania. Bez sekretów APK zostaje podpisane
-      # tymczasowym kluczem debug, który jest inny przy każdym buildzie.
+      # instalacja nowej wersji na starą bez odinstalowywania. Sekrety są sprawdzone na początku
+      # zadania; ich brak kończy build błędem, bez podpisu kluczem debug.
       - name: Podpisz APK własnym kluczem
         env:
           KEYSTORE_B64: ${{ secrets.NAPIWNIK_KEYSTORE_B64 }}
@@ -77,11 +94,6 @@ jobs:
           set -e
           IN=build/app/outputs/flutter-apk/app-release.apk
           OUT=build/napiwnik.apk
-          if [ -z "$KEYSTORE_B64" ]; then
-            echo "::warning::Brak sekretów NAPIWNIK_KEYSTORE_*. APK podpisane kluczem debug, nie zaktualizuje wcześniej zainstalowanej wersji."
-            cp "$IN" "$OUT"
-            exit 0
-          fi
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/napiwnik.jks"
           APKSIGNER="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
           "$APKSIGNER" sign \
