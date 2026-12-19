@@ -25,6 +25,11 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
+  # Tylko testy: prawdziwa baza SQLite na komputerze (testy migracji i Store), bez wpływu na aplikację.
+  sqflite_common_ffi: ^2.3.3
+  # Tylko PoC D1 (test/poc/), bez wpływu na aplikację: strefy IANA i DST. Do `dependencies` trafi
+  # dopiero w Etapie 2, po osobnej zgodzie.
+  timezone: ">=0.9.4 <1.0.0"
 
 flutter:
   uses-material-design: true
