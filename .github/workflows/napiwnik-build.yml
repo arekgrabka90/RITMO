@@ -64,7 +64,7 @@ jobs:
 
           DOMAINS = ["root", "file", "database", "sharedpref", "external",
                      "device_root", "device_file", "device_database", "device_sharedpref"]
-          PATH_VALUE = "./"
+          PATH_VALUE = "."
           main = pathlib.Path("android/app/src/main")
           xml_dir = main / "res" / "xml"
           xml_dir.mkdir(parents=True, exist_ok=True)
@@ -166,7 +166,7 @@ jobs:
           FACTS_OUT = os.environ.get("FACTS_OUT", "facts.env")
           DOMAINS = ["root", "file", "database", "sharedpref", "external",
                      "device_root", "device_file", "device_database", "device_sharedpref"]
-          PATH_VALUE = "./"
+          PATH_VALUE = "."
           errors, facts, notes, dumps = [], {}, [], []
 
 
@@ -363,7 +363,7 @@ jobs:
                   print("--- %s (poczatek) ---" % title)
                   print("\n".join(txt.splitlines()[:40]))
               sys.exit(1)
-          print("OK: applicationId, wersja, allowBackup=false, debuggable=false, reguly XML (9 domen, path=./) poprawne")
+          print("OK: applicationId, wersja, allowBackup=false, debuggable=false, reguly XML (9 domen, path=.) poprawne")
           PYCHECK
           FACTS_OUT="$RUNNER_TEMP/facts.env" python3 "$RUNNER_TEMP/check_apk.py" \
             build/app/outputs/flutter-apk/app-release.apk "$EXPECTED_APPLICATION_ID" "eq:$RUN_NUMBER"
@@ -503,7 +503,7 @@ jobs:
           FACTS_OUT = os.environ.get("FACTS_OUT", "facts.env")
           DOMAINS = ["root", "file", "database", "sharedpref", "external",
                      "device_root", "device_file", "device_database", "device_sharedpref"]
-          PATH_VALUE = "./"
+          PATH_VALUE = "."
           errors, facts, notes, dumps = [], {}, [], []
 
 
@@ -700,7 +700,7 @@ jobs:
                   print("--- %s (poczatek) ---" % title)
                   print("\n".join(txt.splitlines()[:40]))
               sys.exit(1)
-          print("OK: applicationId, wersja, allowBackup=false, debuggable=false, reguly XML (9 domen, path=./) poprawne")
+          print("OK: applicationId, wersja, allowBackup=false, debuggable=false, reguly XML (9 domen, path=.) poprawne")
           PYCHECK
           chk=0
           FACTS_OUT="$RUNNER_TEMP/facts.env" python3 "$RUNNER_TEMP/check_apk.py" "$APK" "$EXPECTED_APPLICATION_ID" "gt:50" || chk=$?
@@ -724,7 +724,7 @@ jobs:
             echo "- apksigner verify: \`$ok\`"
             echo "- certyfikat SHA-256: \`$cert\`"
             echo "- oczekiwany SHA-256: \`$EXPECTED\`, zgodnosc (oczekiwany = APK = job sign): \`$match\`"
-            echo "- kontrola XML kopii zapasowych (9 domen, path=./, device-transfer): \`$backup_rules\`"
+            echo "- kontrola XML kopii zapasowych (9 domen, path=., device-transfer): \`$backup_rules\`"
             echo "- uprawnienia:"
             grep '^uses-permission' badging.txt | sed 's/^/  - /' || true
           } >> "$GITHUB_STEP_SUMMARY"
