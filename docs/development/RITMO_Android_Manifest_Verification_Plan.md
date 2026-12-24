@@ -1,8 +1,10 @@
 # RITMO: plan weryfikacji `allowBackup`, `applicationId` i manifestu Androida (wersja 2)
 
-*Plan z 10.12.2026 (zastępuje wersję z 8.12.2026) · gałąź `m0-a1` · **tylko plan: nic nie zostało uruchomione ani zmienione w CI***
+*Plan z 10.12.2026 (zastępuje wersję z 8.12.2026) · gałąź `m0-a1` · **plan wykonany częściowo w Fazie A (A1 i A2, 20–22.12.2026): wyniki w §10***
 
 Dokument roboczy. Dotyczy D14-K13 (prywatność plików roboczych restore), D7 (nie zmieniać identyfikatorów), D6 (CI i Flutter) i pozycji „Niezweryfikowane” w audycie E1. Oznaczenia: **Z** = zweryfikowane w repozytorium, **N** = niezweryfikowane, **Rekomendacja** = propozycja asystenta.
+
+**Aktualizacja 22.12.2026:** treść §1–§9 to plan z 10.12.2026 (stan sprzed Fazy A); m.in. zdanie o niedozwolonej zmianie `applicationId` (§5) i hipotezy w §1 i §4 są nieaktualne. W razie sprzeczności obowiązują §10 i `RITMO_Decisions_Register.md`.
 
 ## 1. Co wiemy (Z, plik `.github/workflows/napiwnik-build.yml`)
 
@@ -86,3 +88,21 @@ Wszystkie warianty F1 i F2 zmieniają CI (wymagają zgody). Obecnie wersja używ
 ## 9. Czego ten dokument nie robi
 
 Nie uruchamia workflow, nie zmienia CI, manifestu ani APK, nie wybiera wariantu i nie rozpoczyna Etapu 2.
+
+## 10. Wyniki wykonania (A1 i A2, 20–22.12.2026)
+
+Wykonano wariant metody B w postaci jednorazowej, niescalonej gałęzi `ci/android-verify` (workflow na `m0-a1` nie został zmieniony); szczegóły i dowody: `RITMO_Phase_A_Android_Report.md`. Wyniki przebiegów odczytał właściciel w GitHub Actions (asystent nie czyta logów).
+
+| Nr | Wynik | Status |
+| --- | --- | --- |
+| V1 `applicationId` | stary APK (run `47881425076`): `pl.napiwnik.napiwnik`; nowy APK (run #52): `app.ritmo.mobile` | Z |
+| V2 `allowBackup` i reguły | A1 (run #50): `allowBackup` nieustawiony; A2 (run #52): `allowBackup=false`, `dataExtractionRules` (`cloud-backup`, `device-transfer`) i `fullBackupContent` z 9 domenami i `path="."`, sprawdzone w skompilowanym APK | Z (konfiguracja); zachowanie na urządzeniu N |
+| V3 uprawnienia | wynik w podsumowaniu joba `verify`, nie przekazany asystentowi | N |
+| V4 wersje | `versionCode` 50 (run #50) i 52 (run #52); `minSdk` i `targetSdk` nie przekazane asystentowi | Z (`versionCode`); N (`minSdk`, `targetSdk`) |
+| V5 podpis | SHA-256 nowego certyfikatu `16:A7:95:D7:5B:B6:BC:99:D4:2B:F4:5F:8C:B5:0A:4B:E7:0A:D2:1E:85:22:66:D5:7D:22:6A:8E:4E:ED:52:45`; zgodny w runach #50 i #52; inny niż w runie `47881425076` | Z |
+| V6 wersja Fluttera | nie zapisana w A1 i A2; D6 bez zmian | N |
+
+- **D27 (Accepted 20.12.2026):** wariant W2 rozszerzony: `allowBackup="false"`, `dataExtractionRules`, `fullBackupContent`, dziewięć jawnych domen, `path="."`. Sekcja `device-transfer` jest potrzebna, bo według dokumentacji Androida 12 `allowBackup="false"` nie wyłącza przenoszenia między urządzeniami na urządzeniach niektórych producentów. Bez sekcji `cross-platform-transfer` (brak wersji iOS): ryzyko szczątkowe.
+- **D7 (Application ID):** `app.ritmo.mobile` zatwierdzony 20.12.2026 (odstępstwo od rekomendacji D7-A; baza v1.3 bez zmian).
+- `path="./"` odrzucił Android Lint (`lintVitalRelease`, run #51, domeny `database` i `sharedpref`); obowiązuje `path="."`.
+- **Ograniczenia:** konfiguracja zweryfikowana w APK z CI, a nie na urządzeniu (kopia w chmurze i transfer między telefonami nie były testowane); aktualizacja w miejscu nie była testowana; dostępność `app.ritmo.mobile` w Google Play i rejestracja nazwy pakietu nie zostały sprawdzone.
