@@ -1,6 +1,6 @@
 # RITMO: status M0 (dokument żywy)
 
-*Stan na 17.12.2026 · gałąź `m0-a1` (PR #1 otwarty, nie scalony) · kod aplikacji i testów M0 do commita `347b32b` · **M0 ukończone (8.12.2026)** · **Etap 1 zamknięty, Accepted (15.12.2026)** · po M0: PoC D1 (tylko test, `6c67db5`) i dokumentacja*
+*Stan na 22.12.2026 · gałąź `m0-a1` (PR #1 otwarty, nie scalony) · kod aplikacji i testów M0 do commita `347b32b` · **M0 ukończone (8.12.2026)** · **Etap 1 zamknięty, Accepted (15.12.2026)** · **Faza C: Accepted (19.12.2026); Faza A: A1 i A2 zaakceptowane (20.12.2026 i 22.12.2026)** · po M0: PoC D1 (tylko test, `6c67db5`) i dokumentacja*
 
 To dokument roboczy, który śledzi realizację pakietów M0. Nie zmienia zamrożonej bazy v1.3 (Product Specification, Architecture, Etapy 1–3). Statusy pakietów: **In code → Tests passed → Accepted**. „Tests passed” wymaga dowodu z uruchomienia GitHub Actions, a „Accepted” akceptacji właściciela na urządzeniu, nie samego zielonego CI.
 
@@ -347,6 +347,15 @@ Podział A–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejnoś
 - **Dokumentacja v1.3:** zamrożona, ale **czeka na formalne zatwierdzenie właściciela** (zamrożenie nie jest równoznaczne z akceptacją).
 - **Ograniczenia:** bez merge, pushów poza zatwierdzonym zakresem dokumentacji, zmian CI i ustawień repozytorium, bez usuwania gałęzi, bez R-ZASTĄP i Etapu 2, bez zmiany D27 i innych decyzji Open.
 
+## Decyzje właściciela z 19–22.12.2026 (CI, Android, Application ID, kopie zapasowe)
+
+- **Faza C: Accepted (19.12.2026).** PR #3 (commit `a413cfe`) scalony do `m0-a1` merge commitem `7f6c895`. Weryfikacja V1, V2, V3 i V3b zaliczona, z ograniczeniami opisanymi w `RITMO_Phase_A_Android_Report.md`.
+- **Nowy klucz podpisu (20.12.2026):** właściciel zrezygnował z kontynuacji dotychczasowego klucza. Nowy keystore wygenerował lokalnie właściciel; SHA-256 certyfikatu `16:A7:95:D7:5B:B6:BC:99:D4:2B:F4:5F:8C:B5:0A:4B:E7:0A:D2:1E:85:22:66:D5:7D:22:6A:8E:4E:ED:52:45` to pierwszy produkcyjny certyfikat RITMO. Podpisywanie wymaga ręcznego zatwierdzenia przez właściciela w środowisku `release-signing` (dozwolona tylko gałąź `ci/android-verify`). Stare sekrety `NAPIWNIK_*` nie zostały usunięte.
+- **A1: Accepted (20.12.2026)**, commit `081e862`, run #50. **A2: Accepted (22.12.2026)**, commity `711107f` (run #51: błąd Android Lint dla `path="./"`) i `dafb082`, run #52: 6 z 6 jobów success, podpis i certyfikat zgodne.
+- **D7 (Application ID): `app.ritmo.mobile`, zatwierdzony 20.12.2026** (odstępstwo od rekomendacji D7-A; baza v1.3 bez zmian). Nowa, osobna aplikacja. Test na urządzeniu (22.12.2026): instalacja jako osobna aplikacja działa; **aktualizacja w miejscu nie była testowana**. Dostępność w Google Play i rejestracja nazwy pakietu nie zostały sprawdzone.
+- **D27: Accepted (20.12.2026):** `allowBackup="false"`, `dataExtractionRules` (Android 12+), `fullBackupContent` (Android 6–11), dziewięć jawnych domen, `path="."`; jedyny oficjalny backup to ręczny eksport i import JSON; ryzyko szczątkowe: brak sekcji `cross-platform-transfer`.
+- **Stan wdrożenia:** zmiany A1 i A2 istnieją tylko na niescalonej gałęzi `ci/android-verify`; workflow na `m0-a1` bez zmian (stary identyfikator, stare sekrety). PR #1 nie jest scalony, A2b i Etap 2 nie są rozpoczęte. Szczegóły: `RITMO_Phase_A_Android_Report.md`.
+
 ## Następny etap wg roadmapy
 
 Kolejność: Etap 1 (audyt, **Accepted 15.12.2026**) → **M0 (ukończone 8.12.2026)** → integracja PR #1 (plan: `RITMO_Integration_Plan.md`) → pakiet naprawczy „Zastąp” (propozycja, przed Etapem 2) → Etap 2 (czas) → M1b → Etap 3 (rozliczenie) → test terenowy.
@@ -362,4 +371,4 @@ Kolejność: Etap 1 (audyt, **Accepted 15.12.2026**) → **M0 (ukończone 8.12.2
 
 **Nie blokują Etapu 2:** D2, D10, D11, D12 (przed Etapem 3), D3, D5 (M2), D4 (M3), D6, D7, D8, D15 (Recommended; decyzja najpóźniej przed projektowaniem usuwania i anulowania w Etapie 2), D16, D17, D18 oraz zamknięte D14 i D19. D14 jest Accepted wg właściciela (30.11.2026), choć zamrożona baza v1.3 nadal pokazuje go jako Recommended (zasada: nie edytujemy bazy).
 
-**Poza sekwencją, czekają na osobne decyzje właściciela:** merge PR #1 do `ritmo-develop` (zatwierdzony model integracji, każda faza osobno), weryfikacja `allowBackup`, `applicationId` i manifestu Androida (plan: `RITMO_Android_Manifest_Verification_Plan.md`, decyzja D27, a także identyfikacja aplikacji: Application ID nierozstrzygnięty, patrz wyżej), zakres D6 (naprawa CI), kod PIN. Etap 2 nie startuje bez osobnej zgody.
+**Poza sekwencją, czekają na osobne decyzje właściciela:** merge PR #1 do `ritmo-develop` (zatwierdzony model integracji, każda faza osobno), przeniesienie wyników Fazy A na `m0-a1` (pakiet: podział na joby, `environment: release-signing`, sekrety `RITMO_*`, identyfikator, konfiguracja kopii zapasowych), rejestracja nazwy pakietu `app.ritmo.mobile`, etykieta „RITMO” i ikona (weryfikacja `allowBackup`, `applicationId` i manifestu oraz decyzje D27 i Application ID rozstrzygnięte 20.12.2026, patrz „Decyzje właściciela z 19–22.12.2026”), zakres D6 (naprawa CI), kod PIN. Etap 2 nie startuje bez osobnej zgody.
