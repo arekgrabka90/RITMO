@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../dates.dart';
+import '../hourly.dart';
+import '../hourly_view.dart';
 import '../models.dart';
 import '../planning.dart';
 import '../store.dart';
@@ -314,8 +316,11 @@ class _ShiftTile extends StatelessWidget {
     final s = Theme.of(context).colorScheme;
     final muted = TextStyle(color: s.onSurfaceVariant, fontSize: 13);
     final tip = shift.tipId == null ? null : store.tipById(shift.tipId!);
-    final ended = shift.hasEnded(DateTime.now());
+    final now = DateTime.now();
+    final ended = shift.hasEnded(now);
     final place = store.workplaceName(shift.workplaceId);
+    // Indywidualny wynik zmiany (z czasu zmiany), niezależnie od trybu z Ustawień.
+    final rate = shiftRate(shift, tip, now);
 
     Widget status;
     if (shift.isDone) {
@@ -324,7 +329,9 @@ class _ShiftTile extends StatelessWidget {
         const SizedBox(width: 6),
         Expanded(
           child: Text(
-            tip == null ? 'Napiwki wpisane' : 'Napiwki wpisane: netto ${fmtMoney(tip.net)}',
+            tip == null
+                ? 'Napiwki wpisane'
+                : 'Napiwki wpisane: netto ${fmtMoney(tip.net)}${rate != null ? ' · ${shiftRateText(rate)}' : ''}',
             style: TextStyle(color: s.primary, fontWeight: FontWeight.w600, fontSize: 13),
           ),
         ),

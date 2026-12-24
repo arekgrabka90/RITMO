@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../dates.dart';
+import '../labels.dart';
 import '../models.dart';
-import '../percent.dart';
 import '../store.dart';
 import '../theme.dart';
 import '../util.dart';
@@ -265,7 +265,7 @@ class _EntryFormState extends State<EntryForm> {
                       Text('${fmtMoney((net / hours).round())} na godzinę',
                           style: TextStyle(color: muted, fontSize: 13)),
                     if (percent != null)
-                      Text('napiwek ok. ${fmtPercent(percent)} utargu',
+                      Text(entrySalesShareText(percent),
                           style: TextStyle(color: muted, fontSize: 13)),
                   ],
                 ),

@@ -1,0 +1,56 @@
+# RITMO: raport Faz C i A (CI, podpis, Application ID, kopie zapasowe)
+
+*Stan na 22.12.2026 · gałąź `m0-a1` · dokument żywy · nie zmienia zamrożonej bazy v1.3*
+
+Oznaczenia: **Z** = zweryfikowane (dowód w GitHub Actions lub w repozytorium), **N** = niezweryfikowane. Statusy: In code → Tests passed → Accepted. Wyniki przebiegów GitHub Actions podał właściciel (asystent nie czyta logów).
+
+## 1. Stan
+
+- Faza C: **Accepted** (właściciel, 19.12.2026). Faza A: **A1 i A2 zaakceptowane jako punkty kontrolne** (20.12.2026 i 22.12.2026); Faza A jako całość nie jest zamknięta.
+- **Zmiany A1 i A2 istnieją wyłącznie na jednorazowej gałęzi `ci/android-verify` (niescalona, bez PR).** Workflow na `m0-a1` nadal buduje z `--org pl.napiwnik --project-name napiwnik`, w jednym jobie, bez konfiguracji kopii zapasowych i ze starymi sekretami `NAPIWNIK_KEYSTORE_*`. Nowy Application ID i ochrona kopii zapasowych nie są więc jeszcze w kodzie ani w workflow linii głównej.
+
+## 2. Faza C (Accepted 19.12.2026)
+
+- Commit `a413cfe` (PR #3, scalony do `m0-a1` merge commitem `7f6c895`): wyzwalacze `checks` i `build`, błąd builda przy braku sekretów podpisu.
+- Weryfikacja: V1 i V2 PASS (sandbox); V3 PASS (PR #4 do `ritmo-develop`, run `50382132629`, zamknięty bez scalenia); V3b PASS (log checkout `refs/remotes/pull/4/merge`, weryfikacja właściciela). Po scaleniu `checks` na PR #1: success (run `50481136387`).
+- Ograniczenie: build wyzwalany pushem na `ritmo-develop` i `main` nie był jeszcze uruchomiony na tych gałęziach (N).
+
+## 3. Klucz podpisu i GitHub Environment
+
+- Nowy keystore RITMO (PKCS12, RSA 4096, ważność 10950 dni, `CN=RITMO`) wygenerował lokalnie właściciel. Wartości sekretów nie były przekazywane w rozmowie, a kopie klucza i haseł właściciel przechowuje poza repozytorium. Poprzedni klucz nie jest kontynuowany.
+- **SHA-256 certyfikatu (pierwszy produkcyjny certyfikat RITMO):** `16:A7:95:D7:5B:B6:BC:99:D4:2B:F4:5F:8C:B5:0A:4B:E7:0A:D2:1E:85:22:66:D5:7D:22:6A:8E:4E:ED:52:45`
+- Environment `release-signing`: recenzent (właściciel), bez obejścia przez administratorów, dozwolona wyłącznie gałąź `ci/android-verify`; sekrety `RITMO_KEYSTORE_B64`, `RITMO_KEYSTORE_PASSWORD`, `RITMO_KEY_ALIAS`, `RITMO_KEY_PASSWORD`. Stare sekrety repozytorium `NAPIWNIK_*` nie zostały usunięte.
+- Joby (A1): `build` (kod projektu, bez sekretów), `sign` (tylko podpis, sekrety, bez kodu projektu), `verify` i `compare-history` (bez sekretów); `permissions: {}` na poziomie pliku. Każdy `sign` zatwierdza ręcznie właściciel po sprawdzeniu SHA commita.
+
+## 4. A1 (Accepted 20.12.2026)
+
+Commit `081e8620808883be43d8991a3779a802e5c1c618`, run #50 (`50546832036`): 6 z 6 jobów success; `apksigner=true`; certyfikat zgodny; `applicationId` `pl.napiwnik.napiwnik`; `versionCode` 50; `allowBackup` nieustawiony (`not-set`).
+
+## 5. A2 (Accepted 22.12.2026)
+
+- Commity: `711107f144690b86e89d3b465d900478fdecc253` (run #51: `lintVitalRelease` odrzucił `path="./"` dla domen `database` i `sharedpref`, 6 błędów), `dafb082df408128701e61409f103a8af4a38da23` (`path="."`).
+- Run #52 (`50901113745`): 6 z 6 jobów success; brama przed podpisem przeszła na prawdziwym APK; `applicationId` `app.ritmo.mobile`, `versionCode` 52, `allowBackup=false`, reguły XML poprawne (9 domen), `debuggable=false`, certyfikat zgodny.
+- Historia (`compare-history`): 10 buildów z artefaktem, 3 różne certyfikaty, 1 zgodny z nowym (run #50). Run `47881425076` (8.12.2026): `pl.napiwnik.napiwnik`, skrót certyfikatu `b626b0c101680417`. Wniosek (Z): starsze buildy nie miały jednego klucza; run #50 i #52 mają ten sam klucz, inny niż w runie `47881425076`.
+
+## 6. Application ID (D7, część Application ID: Accepted 20.12.2026)
+
+- Docelowy: **`app.ritmo.mobile`**. Odrzucono `io.github.arekgrabka90.ritmo` (dane osobowe w identyfikatorze). Stary identyfikator `pl.napiwnik.napiwnik` potwierdzony odczytem artefaktu (Z).
+- Konsekwencje: nowa, osobna aplikacja (inny identyfikator i inny certyfikat); dane przenosi wyłącznie kopia JSON (`RITMO_Integration_Plan.md`, §4); aktualizacji starej aplikacji w miejscu nie ma.
+- **Test na urządzeniu (właściciel, 22.12.2026):** APK z `ci/android-verify` zainstalował się jako nowa, osobna aplikacja `app.ritmo.mobile`, uruchamia się i działa prawidłowo (numer runu nie został podany). **Aktualizacja w miejscu nie była testowana** (zmienił się identyfikator).
+- **Nie sprawdzono (N):** dostępność `app.ritmo.mobile` w Google Play ani rejestracja nazwy pakietu (weryfikacja deweloperów Google).
+- Nazwa widoczna „RITMO” (15.12.2026) bez zmian; wykonanie wstrzymane (etykieta w workflow nadal „Napiwnik”).
+
+## 7. Kopie zapasowe Androida (D27, Accepted 20.12.2026)
+
+- RITMO działa lokalnie: bez kopii systemowych Androida i bez automatycznego transferu danych między urządzeniami. Jedynym oficjalnym mechanizmem kopii i przywracania jest ręczny eksport i import JSON.
+- Konfiguracja (wariant W2 rozszerzony): `android:allowBackup="false"`; `android:dataExtractionRules` (Android 12+) z sekcjami `cloud-backup` i `device-transfer`; `android:fullBackupContent` (Android 6–11). W każdej sekcji jawnie wykluczone domeny: `root`, `file`, `database`, `sharedpref`, `external`, `device_root`, `device_file`, `device_database`, `device_sharedpref`, z `path="."` (27 wpisów `exclude`). Reguły i atrybuty generuje krok CI, a kontrolę (`aapt2`) wykonują brama przed podpisem i job `verify`.
+- Sekcja `device-transfer` jest potrzebna, bo według dokumentacji Androida 12 `allowBackup="false"` nie wyłącza przenoszenia danych między urządzeniami na urządzeniach niektórych producentów. Wartość `path="./"` odrzuca Android Lint.
+- Bez sekcji `cross-platform-transfer` (Android 16 QPR2): RITMO nie ma wersji iOS, bez atrap `bundleId` i `teamId`. **Ryzyko szczątkowe** do ponownej weryfikacji, gdy powstanie wersja iOS (N).
+- Konfigurację zweryfikowano w APK z CI (Z). **Zachowanie na urządzeniu (kopia w chmurze, transfer między telefonami) nie było testowane (N).**
+
+## 8. Niezweryfikowane i otwarte
+
+- Aktualizacja w miejscu kolejnymi buildami tym samym kluczem nie była testowana; wymaga drugiego builda z `app.ritmo.mobile` (A2b, poza obecnym zakresem).
+- `minSdk`, `targetSdk`, lista uprawnień i wersja Fluttera nie są tu zapisane (D6 bez zmian) (N).
+- Przed Fazą I: pakiet przeniesienia na `m0-a1` (podział na joby, `environment: release-signing`, sekrety `RITMO_*`, identyfikator i konfiguracja kopii zapasowych), rozszerzenie reguł gałęzi Environment oraz decyzja o starych sekretach `NAPIWNIK_*`.
+- Rejestracja nazwy pakietu, etykieta „RITMO” i ikona (wykonanie wstrzymane).
