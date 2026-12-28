@@ -1,6 +1,6 @@
 # RITMO: plan integracji gałęzi (dokument żywy)
 
-*Stan na 27.12.2026 · gałąź `m0-a1` · **status: plan zatwierdzony kierunkowo; Faza C Accepted (19.12.2026); Faza A w toku (A1 i A2 zaakceptowane jako punkty kontrolne); każda faza wymaga osobnej zgody właściciela***
+*Stan na 28.12.2026 · gałąź `m0-a1` · **status: plan zatwierdzony kierunkowo; Faza D Accepted (28.12.2026); Faza C Accepted (19.12.2026); Faza A w toku (A1 i A2 zaakceptowane jako punkty kontrolne); każda faza wymaga osobnej zgody właściciela***
 
 Dokument roboczy. Nie zmienia zamrożonej bazy v1.3. Oznaczenia: **Z** = zweryfikowane, **N** = niezweryfikowane, **Rekomendacja** = propozycja asystenta, **Open** = decyzja właściciela. Podstawa: audyt gałęzi z 15.12.2026 (tylko odczyt).
 
@@ -27,7 +27,8 @@ Kolejność: D → C → A → S → I → P → M → X. Każda faza zaczyna si
 - **Zakres:** wpis o zamknięciu Etapu 1 w `RITMO_M0_Status.md`; indeks `docs/README.md`; korekta statusów decyzji; wpis w rejestrze (D19, model integracji, identyfikacja aplikacji); ten dokument.
 - **Uprawnienia:** commity asystenta na `m0-a1`.
 - **Ryzyko:** pomyłka przy przepisywaniu dużego pliku. Zabezpieczenie: diff pokazuje tylko zamierzone linie.
-- **Akceptacja:** diff i lista commitów zatwierdzone przez właściciela; baza v1.3 bez zmian. Stan: warunkowo zaakceptowana 17.12.2026; po korektach (README: v1.3 czeka na formalne zatwierdzenie; Application ID wówczas nierozstrzygnięty) czeka na ostateczną decyzję.
+- **Akceptacja:** diff i lista commitów zatwierdzone przez właściciela; baza v1.3 bez zmian. Stan: warunkowo zaakceptowana 17.12.2026; po korektach (README: v1.3 czeka na formalne zatwierdzenie; Application ID wówczas nierozstrzygnięty) czekała na ostateczną decyzję.
+- **Status: Accepted (właściciel, 28.12.2026).** Nie jest to zgoda na merge PR #1.
 
 ### Faza C: CI (na `m0-a1`)
 - `checks` bez filtra ścieżek, dla PR do `ritmo-develop` i `main` oraz pushów na te gałęzie.

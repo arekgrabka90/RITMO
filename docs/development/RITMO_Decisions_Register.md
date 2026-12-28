@@ -1,6 +1,6 @@
 # RITMO: rejestr decyzji (dokument żywy)
 
-*Stan na 27.12.2026 · gałąź `m0-a1`*
+*Stan na 28.12.2026 · gałąź `m0-a1`*
 
 Rejestr zapisuje decyzje właściciela podjęte po zamrożeniu bazy v1.3. **Baza v1.3 (Product Specification, Architecture, Etapy 1–3) nie jest edytowana** (zasada zamrożenia, potwierdzona przez właściciela 10.12.2026). Zamrożenie nie jest równoznaczne z formalną akceptacją dokumentacji v1.3, która czeka na zatwierdzenie właściciela. Kolumna Status w §11 Product Specification jest nieaktualna dla pozycji oznaczonych niżej jako Accepted, aż do ewentualnej erraty (`RITMO_E1_Closure_Proposal.md`). Pliki `DECISIONS` ani `ROADMAP` nie istnieją w repozytorium: rolę decyzji pełni ten rejestr, a rolę roadmapy sekcja „Następny etap wg roadmapy” w `RITMO_M0_Status.md`.
 
@@ -100,11 +100,11 @@ Wymaganie D1-8 „uwzględnij przyszłą obsługę lokalnych formatów daty, cza
 
 Statusy w §11 Product Specification są aktualne dla pozycji niewymienionych wyżej: **D2, D3, D4, D5, D6, D8, D10, D11, D12, D15, D16, D17, D18 — Recommended lub Open wg bazy**, bez decyzji właściciela w tym rejestrze. D7 nie należy do tej listy: Application ID zatwierdzono 20.12.2026 (patrz sekcja o identyfikacji aplikacji wyżej). D6 (naprawa CI): w czasie M0 zmieniono workflow na prośbę właściciela, co nie zamyka D6; kierunek CI z 15.12.2026 opisany wyżej, przypięcie Fluttera nadal bez decyzji. Według „Etapy 1–3” i §11 przed Etapem 3 są potrzebne D2, D10, D11, D12.
 
-## Co jest wymagane przed Etapem 2 (stan 27.12.2026)
+## Co jest wymagane przed Etapem 2 (stan 28.12.2026)
 
 - **D1, D9, D13:** Accepted (8.12.2026).
 - **Etap 1:** Accepted (15.12.2026), z otwartymi pozycjami w `RITMO_E1_Audit_Report.md` §7.
-- **Integracja gałęzi:** model A zatwierdzony kierunkowo; fazy D → C → A → S → I → P → M → X, każda wymaga osobnej zgody (`RITMO_Integration_Plan.md`). PR #1 nadal nie jest scalony. Faza C: Accepted (19.12.2026); Faza A: A1 i A2 zaakceptowane jako punkty kontrolne (20.12.2026 i 22.12.2026), Faza A jako całość nie jest zamknięta.
+- **Integracja gałęzi:** model A zatwierdzony kierunkowo; fazy D → C → A → S → I → P → M → X, każda wymaga osobnej zgody (`RITMO_Integration_Plan.md`). PR #1 nadal nie jest scalony. Faza D: Accepted (28.12.2026); Faza C: Accepted (19.12.2026); Faza A: A1 i A2 zaakceptowane jako punkty kontrolne (20.12.2026 i 22.12.2026), Faza A jako całość nie jest zamknięta.
 - **Pakiet naprawczy „Zastąp” (R-ZASTĄP):** wskazany przez właściciela do wykonania **przed Etapem 2**; propozycja w `RITMO_Zastap_Fix_Proposal.md`, czeka na zgodę właściciela na start.
 - **Identyfikacja aplikacji:** Application ID **zatwierdzony 20.12.2026: `app.ritmo.mobile`** (dostępność w Google Play i rejestracja nazwy pakietu nie sprawdzone; ustawiony tylko na gałęzi `ci/android-verify`, do przeniesienia na `m0-a1` przed Fazą I). Nazwa „RITMO” zatwierdzona 15.12.2026, wykonanie wstrzymane. Obowiązuje przed pierwszym oficjalnym wydaniem.
 - **PoC D1:** wykonany, asercje przechodzą w CI, ocena końcowa w `RITMO_D1_Timezone_PoC.md` (punkt 6), czeka na Twoją akceptację.
