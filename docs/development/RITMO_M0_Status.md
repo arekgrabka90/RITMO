@@ -1,6 +1,6 @@
 # RITMO: status M0 (dokument żywy)
 
-*Stan na 27.12.2026 · gałąź `m0-a1` (PR #1 otwarty, nie scalony) · kod aplikacji i testów M0 do commita `347b32b` · **M0 ukończone (8.12.2026)** · **Etap 1 zamknięty, Accepted (15.12.2026)** · **Faza C: Accepted (19.12.2026); Faza A: A1 i A2 zaakceptowane (20.12.2026 i 22.12.2026), cała faza niezamknięta** · po M0: PoC D1 (tylko test, `6c67db5`) i dokumentacja*
+*Stan na 28.12.2026 · gałąź `m0-a1` (PR #1 otwarty, nie scalony) · kod aplikacji i testów M0 do commita `347b32b` · **M0 ukończone (8.12.2026)** · **Etap 1 zamknięty, Accepted (15.12.2026)** · **Faza D: Accepted (28.12.2026); Faza C: Accepted (19.12.2026); Faza A: A1 i A2 zaakceptowane (20.12.2026 i 22.12.2026), cała faza niezamknięta** · po M0: PoC D1 (tylko test, `6c67db5`) i dokumentacja*
 
 To dokument roboczy, który śledzi realizację pakietów M0. Nie zmienia zamrożonej bazy v1.3 (Product Specification, Architecture, Etapy 1–3). Statusy pakietów: **In code → Tests passed → Accepted**. „Tests passed” wymaga dowodu z uruchomienia GitHub Actions, a „Accepted” akceptacji właściciela na urządzeniu, nie samego zielonego CI.
 
