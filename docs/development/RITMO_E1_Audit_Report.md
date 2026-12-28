@@ -3,6 +3,8 @@
 > **Status: Etap 1 ZAMKNIĘTY (Accepted), 15.12.2026, decyzją właściciela (O4).** Patrz §5 i §7. M0 pozostaje w całości Accepted.
 >
 > Dokumentacja stanu zastanego (kod f39ac37, HEAD 50dcc2a). Treść §1–§4 jest stanem z czasu audytu i nie była przepisywana; aktualny stan opisują §5–§8.
+>
+> **Dopisek 27.12.2026:** wpisy o Application ID i torze Android w §6 i §7 (pkt 2 i 5) to stan z 15–17.12.2026. Później zaakceptowano D7 (Application ID `app.ritmo.mobile`, 20.12.2026) i D27 (20.12.2026). Pakiet A2 istnieje na razie tylko na `ci/android-verify`. Aktualne statusy: `RITMO_Decisions_Register.md` i `RITMO_Phase_A_Android_Report.md`.
 > Rekomendacje NIE są zatwierdzeniem implementacji.
 > Zapis raportu NIE oznacza: zatwierdzenia M0-A ani innych pakietów M0, zgody na zmiany schematu bazy, akceptacji elementów Niezweryfikowanych ani rozpoczęcia Etapu 2.
 > Oznaczenia: Zweryfikowane / Niezweryfikowane / Rekomendacja.

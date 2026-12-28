@@ -1,6 +1,6 @@
 # RITMO: plan integracji gałęzi (dokument żywy)
 
-*Stan na 22.12.2026 · gałąź `m0-a1` · **status: plan zatwierdzony kierunkowo; Faza C Accepted (19.12.2026); Faza A w toku (A1 i A2 zaakceptowane jako punkty kontrolne); każda faza wymaga osobnej zgody właściciela***
+*Stan na 27.12.2026 · gałąź `m0-a1` · **status: plan zatwierdzony kierunkowo; Faza C Accepted (19.12.2026); Faza A w toku (A1 i A2 zaakceptowane jako punkty kontrolne); każda faza wymaga osobnej zgody właściciela***
 
 Dokument roboczy. Nie zmienia zamrożonej bazy v1.3. Oznaczenia: **Z** = zweryfikowane, **N** = niezweryfikowane, **Rekomendacja** = propozycja asystenta, **Open** = decyzja właściciela. Podstawa: audyt gałęzi z 15.12.2026 (tylko odczyt).
 
@@ -27,7 +27,7 @@ Kolejność: D → C → A → S → I → P → M → X. Każda faza zaczyna si
 - **Zakres:** wpis o zamknięciu Etapu 1 w `RITMO_M0_Status.md`; indeks `docs/README.md`; korekta statusów decyzji; wpis w rejestrze (D19, model integracji, identyfikacja aplikacji); ten dokument.
 - **Uprawnienia:** commity asystenta na `m0-a1`.
 - **Ryzyko:** pomyłka przy przepisywaniu dużego pliku. Zabezpieczenie: diff pokazuje tylko zamierzone linie.
-- **Akceptacja:** diff i lista commitów zatwierdzone przez właściciela; baza v1.3 bez zmian. Stan: warunkowo zaakceptowana 17.12.2026; po korektach (README: v1.3 czeka na formalne zatwierdzenie; Application ID nierozstrzygnięty) czeka na ostateczną decyzję.
+- **Akceptacja:** diff i lista commitów zatwierdzone przez właściciela; baza v1.3 bez zmian. Stan: warunkowo zaakceptowana 17.12.2026; po korektach (README: v1.3 czeka na formalne zatwierdzenie; Application ID wówczas nierozstrzygnięty) czeka na ostateczną decyzję.
 
 ### Faza C: CI (na `m0-a1`)
 - `checks` bez filtra ścieżek, dla PR do `ritmo-develop` i `main` oraz pushów na te gałęzie.
@@ -40,10 +40,11 @@ Kolejność: D → C → A → S → I → P → M → X. Każda faza zaczyna si
 - **Status: Accepted (właściciel, 19.12.2026).** PR #3 (commit `a413cfe`) scalony do `m0-a1` merge commitem `7f6c895`; weryfikacja V1–V3b i ograniczenia: `RITMO_Phase_A_Android_Report.md`.
 
 ### Faza A: Android i podpis (metoda B, weryfikacja przez workflow)
-- **Stan (22.12.2026):** A1 (`081e862`, run #50) i A2 (`dafb082`, run #52) zaakceptowane jako punkty kontrolne; Faza A jako całość nie jest zamknięta. Metoda B zrealizowana jako jednorazowa, niescalona gałąź `ci/android-verify` (nie jako zmiana workflow na `m0-a1`). Do zrobienia przed Fazą I: pakiet przeniesienia na `m0-a1` (podział na joby, `environment: release-signing`, sekrety `RITMO_*`, identyfikator i konfiguracja kopii zapasowych) oraz rozszerzenie reguł gałęzi Environment.
+- **Stan (27.12.2026):** A1 (`081e862`, run #50) i A2 (`dafb082`, run #52) zaakceptowane jako punkty kontrolne; Faza A jako całość nie jest zamknięta. Metoda B zrealizowana jako jednorazowa, niescalona gałąź `ci/android-verify` (nie jako zmiana workflow na `m0-a1`). Do zrobienia przed Fazą I (przed scaleniem PR #1 i przed implementacją): pakiet przeniesienia na `m0-a1` (podział na joby, `environment: release-signing`, sekrety `RITMO_*`, identyfikator i konfiguracja kopii zapasowych) oraz rozszerzenie reguł gałęzi Environment.
+- **Różnica stanów:** na `ci/android-verify` (`dafb082`): `app.ritmo.mobile`, `allowBackup=false` z regułami XML, osobne joby, `release-signing`, sekrety `RITMO_*`. Na `m0-a1`: `pl.napiwnik.napiwnik`, jeden job, bez konfiguracji kopii zapasowych, sekrety `NAPIWNIK_*`.
 - Weryfikacja read-only w workflow budowy: `applicationId`, `allowBackup` i uprawnienia, wersje SDK, odcisk SHA-256 certyfikatu, wersja Fluttera. Zadania asercyjne osobno, żeby wynik był widoczny dla asystenta.
 - **Wynik (Z):** stary `applicationId` to `pl.napiwnik.napiwnik` (artefakt runu `47881425076`); certyfikat nowego APK jest inny (nowy klucz, 20.12.2026; wśród 10 historycznych buildów 3 różne certyfikaty). Opcja A nie ma zastosowania; właściciel zatwierdził nowy identyfikator `app.ritmo.mobile` (20.12.2026). Historia warunku (17.12.2026): najpierw potwierdzić `applicationId` starego APK i zgodność certyfikatu; zgodne → opcja A, niezgodne → opcja B z migracją JSON.
-- Test na urządzeniu: wykonany 22.12.2026 jako instalacja nowej, osobnej aplikacji `app.ritmo.mobile` (uruchamia się i działa); **aktualizacja w miejscu nie była testowana** (zmienił się identyfikator). Procedura kopii JSON pozostaje obowiązująca przy przenoszeniu danych.
+- Test na urządzeniu: wykonany 22.12.2026 jako instalacja nowej, osobnej aplikacji `app.ritmo.mobile` (uruchamia się i działa); **aktualizacja w miejscu nie była testowana** (zmienił się identyfikator), a **import kopii JSON do nowej aplikacji nie był testowany (N)**. Procedura kopii JSON pozostaje obowiązująca przy przenoszeniu danych.
 - D6: wersja Fluttera tylko zraportowana, bez przypinania.
 - **Uprawnienia:** zmiana workflow (asystent), podgląd podsumowań przebiegów i instalacja APK (właściciel), sekrety (właściciel, same nazwy).
 - **Akceptacja:** zadania asercyjne zielone, certyfikat potwierdzony dowodem, test na urządzeniu zatwierdzony.
@@ -54,6 +55,7 @@ Kolejność: D → C → A → S → I → P → M → X. Każda faza zaczyna si
 
 ### Faza I: scalenie PR #1
 - Warunki: fazy D, C, A zaakceptowane, `checks` zielone na finalnym HEAD, tag, wyraźna zgoda.
+- **Warunek blokujący (pakiet A2):** zatwierdzony pakiet A2 (stan `dafb082`, obejmujący A1) musi być przeniesiony na `m0-a1` **przed scaleniem PR #1 i przed rozpoczęciem implementacji** (w tym R-ZASTĄP i Etapu 2). Akceptacja A1 i A2 jako punktów kontrolnych na `ci/android-verify` sama nie spełnia tego warunku. Zakres przeniesienia wymaga osobnego zatwierdzenia. Nie jest to kopia pliku: workflow z `dafb082` ma inne wyzwalacze niż zaakceptowane w Fazie C. Potrzebne jest też rozszerzenie reguł gałęzi Environment `release-signing`.
 - Merge commit, gałęzi nie usuwamy. Cofnięcie: PR z revertem (nie force-push).
 - **Akceptacja:** `ritmo-develop` zawiera wszystkie commity PR #1, zielone `checks` i `build` na nowym HEAD.
 
@@ -64,11 +66,13 @@ Kolejność: D → C → A → S → I → P → M → X. Każda faza zaczyna si
 - Osobny PR z merge commitem. Konflikty: brak (`main` bez zmian od bazy); zniknie 7 tłumaczeń README (D19). Po scaleniu przebiegi na `main`, ochrona `main`, tag. Akceptacja: Twoja zgoda na stan stabilny.
 
 ### Faza X: sprzątanie (później)
-- Usunięcie `chore/ritmo-pkcs12-signing` i `m0-a1` (właściciel), usunięcie wyzwalacza `m0-*`. Nic nie jest usuwane bez osobnej zgody.
+- **Wykonane (Faza C, `a413cfe`):** usunięcie wyzwalaczy `m0-*` i `napiwnik-flutter` z workflow na `m0-a1` (na `ritmo-develop` zmiana trafi w Fazie I).
+- **Do zrobienia:** usunięcie gałęzi `chore/ritmo-pkcs12-signing` i `m0-a1` (właściciel). Nic nie jest usuwane bez osobnej zgody.
+- **Open:** los gałęzi `ci/android-verify` i `ci/phase-c-workflows`. Rekomendacja: `ci/android-verify` zachować co najmniej do przeniesienia pakietu A2.
 
 ## 4. Identyfikacja aplikacji: Application ID **zatwierdzony 20.12.2026** (`app.ritmo.mobile`)
 
-**Decyzja i stan (22.12.2026):** właściciel zatwierdził docelowy Application ID `app.ritmo.mobile` (20.12.2026), odrzucając `io.github.arekgrabka90.ritmo` (dane osobowe w identyfikatorze). Stary identyfikator `pl.napiwnik.napiwnik` potwierdzony odczytem artefaktu, a certyfikat nowego APK jest inny, więc opcja A nie ma zastosowania; obowiązuje migracja kopią JSON (procedura niżej). Test na urządzeniu (22.12.2026): instalacja jako osobna aplikacja działa; aktualizacja w miejscu nie była testowana. **Nie sprawdzono (N):** dostępność w Google Play i rejestracja nazwy pakietu. Identyfikator jest ustawiony tylko na gałęzi `ci/android-verify`; workflow na `m0-a1` buduje nadal `pl.napiwnik.napiwnik` ze starymi sekretami (przeniesienie przed Fazą I). **Poniższa treść do końca tego rozdziału to stan z 17.12.2026 (opcje A–C), zachowany jako uzasadnienie i procedura migracji; w razie sprzeczności obowiązują ta decyzja i `RITMO_Decisions_Register.md`.**
+**Decyzja i stan (27.12.2026):** właściciel zatwierdził docelowy Application ID `app.ritmo.mobile` (20.12.2026), odrzucając `io.github.arekgrabka90.ritmo` (dane osobowe w identyfikatorze). Stary identyfikator `pl.napiwnik.napiwnik` potwierdzony odczytem artefaktu, a certyfikat nowego APK jest inny, więc opcja A nie ma zastosowania; obowiązuje migracja kopią JSON (procedura niżej). Test na urządzeniu (22.12.2026): instalacja jako osobna aplikacja działa; aktualizacja w miejscu nie była testowana, a import kopii JSON do nowej aplikacji nie był testowany (N). **Nie sprawdzono (N):** dostępność w Google Play i rejestracja nazwy pakietu. Identyfikator jest ustawiony tylko na gałęzi `ci/android-verify`; workflow na `m0-a1` buduje nadal `pl.napiwnik.napiwnik` ze starymi sekretami (przeniesienie przed Fazą I). **Poniższa treść do końca tego rozdziału to stan z 17.12.2026 (opcje A–C), zachowany jako uzasadnienie i procedura migracji; w razie sprzeczności obowiązują ta decyzja i `RITMO_Decisions_Register.md`.**
 
 **Historia decyzji:** 15.12.2026 właściciel zaproponował `com.ritmo.app` i nazwę widoczną w Androidzie „RITMO”. **17.12.2026 `com.ritmo.app` został wycofany** jako docelowy identyfikator, ponieważ jest już używany w Google Play przez inną aplikację (ustalenie asystenta, Z). **Żaden nowy identyfikator nie jest zatwierdzony ani wprowadzony.** Nazwa „RITMO” (decyzja z 15.12.2026) nie została wycofana; wykonanie wstrzymane. Nic nie zostało zmienione w kodzie, CI ani ustawieniach.
 
@@ -91,7 +95,7 @@ Dostępności identyfikatorów alternatywnych nie sprawdzono jednoznacznie (**N*
 **Firebase i inne integracje (Z, `pubspec.yaml` na `m0-a1`):** brak Firebase, `google-services`, kluczy API, logowania, push i deep-linków. Zależności: `sqflite`, `path_provider`, `shared_preferences`, `fl_chart`, `share_plus`, `file_picker`, `crypto`. `share_plus` używa FileProvider z identyfikatorem pochodzącym od `applicationId`; zmienia się sam przy budowie (N: dokładna nazwa authority zależy od wersji wtyczki). Nie ma więc rejestracji do przeniesienia. Przy dodaniu usług w przyszłości trzeba rejestrować identyfikator i odcisk certyfikatu.
 
 **Konsekwencje Android (opcje B i C, a także A, jeśli Faza A wykaże niezgodność):**
-- Nowy identyfikator to **inna aplikacja**: osobny katalog danych, osobne uprawnienia i osobna ikona. Instalacja nie zastępuje starej (spodziewany `pl.napiwnik.napiwnik`, N do czasu odczytu z artefaktu APK).
+- Nowy identyfikator to **inna aplikacja**: osobny katalog danych, osobne uprawnienia i osobna ikona. Instalacja nie zastępuje starej (spodziewany `pl.napiwnik.napiwnik`, N do czasu odczytu z artefaktu).
 - Dane starej aplikacji (baza i ustawienia) leżą w jej prywatnym katalogu i są niedostępne dla nowej. Kopia systemowa Androida (`allowBackup`) nie przenosi danych między różnymi identyfikatorami. Jedyna droga to kopia JSON (Architecture §10).
 - Podpis: klucz musi być stały od pierwszego wydania danego identyfikatora; utrata klucza oznacza brak możliwości aktualizacji. Kopia klucza i haseł poza GitHub (właściciel).
 - Weryfikacja certyfikatów (wymóg właściciela): (1) SHA-256 certyfikatu obecnie zainstalowanej aplikacji, (2) SHA-256 certyfikatu nowego APK, (3) zgodność sekretów z certyfikatem nowego APK. Pkt 1 ustala się z APK, który właściciel zainstalował (plik z uruchomienia CI, które wskaże właściciel) albo narzędziem (np. `adb pull` pliku APK zainstalowanej aplikacji i `apksigner verify --print-certs`; **N**, zależy od urządzenia). Dla opcji A to warunek aktualizacji w miejscu; dla B i C ma znaczenie informacyjne.
@@ -124,11 +128,12 @@ Dostępności identyfikatorów alternatywnych nie sprawdzono jednoznacznie (**N*
 7. Przypięcie Fluttera (D6) po zraportowaniu wersji.
 8. Moment pakietu R-ZASTĄP względem integracji (Rekomendacja: po scaleniu PR #1).
 9. Formalne zatwierdzenie dokumentacji v1.3 przez właściciela (czeka; zamrożenie nie jest akceptacją).
-10. Pakiet przeniesienia na `m0-a1` (podział na joby, `environment: release-signing`, sekrety `RITMO_*`, identyfikator, konfiguracja kopii zapasowych) przed Fazą I.
+10. Pakiet przeniesienia na `m0-a1` (podział na joby, `environment: release-signing`, sekrety `RITMO_*`, identyfikator, konfiguracja kopii zapasowych) przed Fazą I: zakres do zatwierdzenia (warunek blokujący, §3).
 11. Reguły gałęzi Environment `release-signing` (dziś tylko `ci/android-verify`) i los starych sekretów `NAPIWNIK_*` (nie usunięte).
 12. Rejestracja nazwy pakietu `app.ritmo.mobile` i sprawdzenie dostępności w Google Play.
 13. Etykieta „RITMO” i ikona (wykonanie wstrzymane).
+14. Czy test PoC D1 i zależność `timezone` w `dev_dependencies` zostają przed scaleniem PR #1 (`RITMO_D1_Timezone_PoC.md`).
 
 ## 6. Ograniczenia
 
-Do czasu zgody na daną fazę: bez merge, bez pushów poza zatwierdzonym zakresem dokumentacji, bez zmian CI i ustawień repozytorium, bez usuwania gałęzi, bez aktualizacji `main`, bez R-ZASTĄP, bez Etapu 2, bez zmiany D27 i innych decyzji Open.
+Do czasu zgody na daną fazę: bez merge, bez pushów poza zatwierdzonym zakresem dokumentacji, bez zmian CI i ustawień repozytorium, bez usuwania gałęzi, bez aktualizacji `main`, bez R-ZASTĄP, bez Etapu 2, bez zmiany przyjętych decyzji (w tym D27, Accepted) i bez rozstrzygania decyzji Open.

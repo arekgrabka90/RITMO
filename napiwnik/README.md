@@ -14,8 +14,9 @@ utarg jest tylko opcjonalną informacją.
 - **Statystyki**: 7 dni, wybrany okres rozliczeniowy, rok, całość; wykresy, średnie, gotówka vs karta,
   podział na miejsca.
 - **Ustawienia**: miejsca pracy ze stawką godzinową, okres rozliczeniowy (tydzień / 2 tygodnie /
-  miesiąc kalendarzowy) i jego początek, cel napiwków na okres, pierwszy dzień tygodnia, dzień wypłaty,
-  motyw, CSV, kopia zapasowa i przywracanie (razem z ustawieniami).
+  miesiąc kalendarzowy) i jego początek, cel napiwków na okres, pierwszy dzień tygodnia, dzień wypłaty
+  (okres miesięczny) albo dni po końcu okresu (tydzień i 2 tygodnie), tryb „napiwki na godzinę”,
+  motyw, CSV, kopia zapasowa i przywracanie.
 
 ## Zasady interfejsu
 
@@ -30,10 +31,14 @@ utarg jest tylko opcjonalną informacją.
 ## Budowanie
 
 APK buduje GitHub Actions (`.github/workflows/napiwnik-build.yml`): generuje `android/`, uruchamia
-`flutter analyze` i `flutter build apk`, a potem podpisuje własnym kluczem z sekretów repozytorium
-(`NAPIWNIK_KEYSTORE_B64`, `NAPIWNIK_KEYSTORE_PASSWORD`, `NAPIWNIK_KEY_ALIAS`, `NAPIWNIK_KEY_PASSWORD`).
-Ten sam klucz przy każdej wersji pozwala aktualizować aplikację bez odinstalowywania. Plik klucza
-przechowuj poza repozytorium.
+`flutter analyze`, `flutter test` i `flutter build apk`, a potem podpisuje kluczem z sekretów
+repozytorium (`NAPIWNIK_KEYSTORE_B64`, `NAPIWNIK_KEYSTORE_PASSWORD`, `NAPIWNIK_KEY_ALIAS`,
+`NAPIWNIK_KEY_PASSWORD`). Brak sekretów podpisu kończy build błędem.
+
+To opis workflow na `m0-a1`, który buduje `pl.napiwnik.napiwnik`. Nowa aplikacja `app.ritmo.mobile`
+i nowy klucz są na razie tylko na gałęzi `ci/android-verify`
+(`docs/development/RITMO_Phase_A_Android_Report.md`). Aktualizacja w miejscu wymaga tego samego
+identyfikatora i klucza; nie była testowana. Plik klucza przechowuj poza repozytorium.
 
 Lokalnie:
 
@@ -50,10 +55,14 @@ Jeśli `flutter create` nadpisze `lib/main.dart` lub `pubspec.yaml`, skopiuj je 
 - Kwoty w groszach (int). Zmiana schematu bazy: podnieś `version` w `lib/db.dart` i dopisz migrację
   w `onUpgrade` (obecnie wersja 4: grafik, stawka godzinowa, utarg).
 - Kopia zapasowa (JSON, wersja 2) zawiera wpisy, zmiany, miejsca pracy, cel i ustawienia okresu, tygodnia
-  i wypłaty. Starsze kopie nadal się wczytują.
+  i wypłaty oraz szablony zmian. Nie zawiera motywu, trybu „napiwki na godzinę”, ostatnio używanych
+  godzin, znacznika wstępnej konfiguracji ani daty ostatniej kopii. Starsze kopie nadal się wczytują.
+- Workflow na `m0-a1` nie wyłącza systemowej kopii zapasowej Androida. Konfigurację wyłączającą ma
+  na razie tylko `ci/android-verify`; jej działania na urządzeniu nie testowano.
 - CSV: separator `;`, przecinek dziesiętny, działa w polskim Excelu.
 
 ## Testy
 
-Testy jednostkowe są w `test/` (daty, okresy, kopia zapasowa, podsumowania, formatowanie). Workflow je
-pomija, więc uruchamiaj lokalnie: `flutter test`.
+Testy są w `test/` (m.in. daty, okresy, kopia zapasowa i restore, baza i migracje, ekrany). Workflow
+`napiwnik-checks` i `napiwnik-build` uruchamiają je, a nieudany test przerywa przebieg. Lokalnie:
+`flutter test`.

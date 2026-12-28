@@ -116,6 +116,7 @@ Implementacje produkcyjne opierają się na `AppDb`, `SharedPreferences` i `dart
 - Pliki robocze (`restore-source`, `pre-restore`, `pre-restore-settings`) to **niezaszyfrowany JSON** z pełnymi danymi (w tym notatkami) w katalogu dokumentów aplikacji. Chroni je piaskownica aplikacji, tak jak bazę, ale nie szyfrowanie.
 - Retencja: pliki ostatniej operacji zostają do kolejnego udanego restore albo do ręcznego usunięcia, czyli **dane mogą leżeć na telefonie dłużej niż sama operacja**.
 - **Niezweryfikowane (N):** ustawienie `allowBackup` i reguły kopii systemowej Androida. Katalog `android/` powstaje w CI (`flutter create`), więc nie ma go w repozytorium. Plików nie można więc uznać za wyłączone z kopii systemowej i transferu urządzenia, dopóki manifest z CI nie zostanie sprawdzony. Kontrola manifestu jest częścią kryteriów poniżej. **Stan na 6.12.2026: nadal niezweryfikowane.**
+- **Dopisek 27.12.2026:** A1 (`081e862`, run #50) wykazał, że `allowBackup` nie był ustawiony. Workflow na `m0-a1` nadal go nie ustawia, więc plików roboczych w buildach z tej linii nie należy uznawać za wyłączone z kopii systemowej. A2 (`dafb082`, tylko `ci/android-verify`) ma `allowBackup=false` i reguły wykluczające, zweryfikowane w APK z CI; zachowania na urządzeniu nie testowano (N).
 
 ## Zależności
 

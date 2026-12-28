@@ -1,6 +1,6 @@
 # RITMO: raport Faz C i A (CI, podpis, Application ID, kopie zapasowe)
 
-*Stan na 22.12.2026 · gałąź `m0-a1` · dokument żywy · nie zmienia zamrożonej bazy v1.3*
+*Stan na 27.12.2026 · gałąź `m0-a1` · dokument żywy · nie zmienia zamrożonej bazy v1.3*
 
 Oznaczenia: **Z** = zweryfikowane (dowód w GitHub Actions lub w repozytorium), **N** = niezweryfikowane. Statusy: In code → Tests passed → Accepted. Wyniki przebiegów GitHub Actions podał właściciel (asystent nie czyta logów).
 
@@ -30,13 +30,14 @@ Commit `081e8620808883be43d8991a3779a802e5c1c618`, run #50 (`50546832036`): 6 z 
 
 - Commity: `711107f144690b86e89d3b465d900478fdecc253` (run #51: `lintVitalRelease` odrzucił `path="./"` dla domen `database` i `sharedpref`, 6 błędów), `dafb082df408128701e61409f103a8af4a38da23` (`path="."`).
 - Run #52 (`50901113745`): 6 z 6 jobów success; brama przed podpisem przeszła na prawdziwym APK; `applicationId` `app.ritmo.mobile`, `versionCode` 52, `allowBackup=false`, reguły XML poprawne (9 domen), `debuggable=false`, certyfikat zgodny.
-- Historia (`compare-history`): 10 buildów z artefaktem, 3 różne certyfikaty, 1 zgodny z nowym (run #50). Run `47881425076` (8.12.2026): `pl.napiwnik.napiwnik`, skrót certyfikatu `b626b0c101680417`. Wniosek (Z): starsze buildy nie miały jednego klucza; run #50 i #52 mają ten sam klucz, inny niż w runie `47881425076`.
+- Historia (`compare-history`; zakres: udane przebiegi od 5.12.2026, najwyżej 30): 10 buildów z artefaktem, 3 różne certyfikaty, 1 zgodny z nowym (run #50). Run `47881425076` (8.12.2026): `pl.napiwnik.napiwnik`, skrót certyfikatu `b626b0c101680417`. Wniosek (Z): starsze buildy nie miały jednego klucza; run #50 i #52 mają ten sam klucz, inny niż w runie `47881425076`.
 
 ## 6. Application ID (D7, część Application ID: Accepted 20.12.2026)
 
 - Docelowy: **`app.ritmo.mobile`**. Odrzucono `io.github.arekgrabka90.ritmo` (dane osobowe w identyfikatorze). Stary identyfikator `pl.napiwnik.napiwnik` potwierdzony odczytem artefaktu (Z).
 - Konsekwencje: nowa, osobna aplikacja (inny identyfikator i inny certyfikat); dane przenosi wyłącznie kopia JSON (`RITMO_Integration_Plan.md`, §4); aktualizacji starej aplikacji w miejscu nie ma.
 - **Test na urządzeniu (właściciel, 22.12.2026):** APK z `ci/android-verify` zainstalował się jako nowa, osobna aplikacja `app.ritmo.mobile`, uruchamia się i działa prawidłowo (numer runu nie został podany). **Aktualizacja w miejscu nie była testowana** (zmienił się identyfikator).
+- **Import kopii JSON do nowej aplikacji nie był testowany (N).** Pozytywny test instalacji nie potwierdza przeniesienia danych.
 - **Nie sprawdzono (N):** dostępność `app.ritmo.mobile` w Google Play ani rejestracja nazwy pakietu (weryfikacja deweloperów Google).
 - Nazwa widoczna „RITMO” (15.12.2026) bez zmian; wykonanie wstrzymane (etykieta w workflow nadal „Napiwnik”).
 
@@ -52,5 +53,6 @@ Commit `081e8620808883be43d8991a3779a802e5c1c618`, run #50 (`50546832036`): 6 z 
 
 - Aktualizacja w miejscu kolejnymi buildami tym samym kluczem nie była testowana; wymaga drugiego builda z `app.ritmo.mobile` (A2b, poza obecnym zakresem).
 - `minSdk`, `targetSdk`, lista uprawnień i wersja Fluttera nie są tu zapisane (D6 bez zmian) (N).
-- Przed Fazą I: pakiet przeniesienia na `m0-a1` (podział na joby, `environment: release-signing`, sekrety `RITMO_*`, identyfikator i konfiguracja kopii zapasowych), rozszerzenie reguł gałęzi Environment oraz decyzja o starych sekretach `NAPIWNIK_*`.
+- Import kopii JSON do `app.ritmo.mobile` nie był testowany (N).
+- Przed Fazą I, czyli przed scaleniem PR #1 i przed implementacją: pakiet przeniesienia na `m0-a1` (podział na joby, `environment: release-signing`, sekrety `RITMO_*`, identyfikator i konfiguracja kopii zapasowych), rozszerzenie reguł gałęzi Environment oraz decyzja o starych sekretach `NAPIWNIK_*`.
 - Rejestracja nazwy pakietu, etykieta „RITMO” i ikona (wykonanie wstrzymane).

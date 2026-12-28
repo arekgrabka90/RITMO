@@ -1,6 +1,6 @@
 # RITMO: status M0 (dokument żywy)
 
-*Stan na 22.12.2026 · gałąź `m0-a1` (PR #1 otwarty, nie scalony) · kod aplikacji i testów M0 do commita `347b32b` · **M0 ukończone (8.12.2026)** · **Etap 1 zamknięty, Accepted (15.12.2026)** · **Faza C: Accepted (19.12.2026); Faza A: A1 i A2 zaakceptowane (20.12.2026 i 22.12.2026)** · po M0: PoC D1 (tylko test, `6c67db5`) i dokumentacja*
+*Stan na 27.12.2026 · gałąź `m0-a1` (PR #1 otwarty, nie scalony) · kod aplikacji i testów M0 do commita `347b32b` · **M0 ukończone (8.12.2026)** · **Etap 1 zamknięty, Accepted (15.12.2026)** · **Faza C: Accepted (19.12.2026); Faza A: A1 i A2 zaakceptowane (20.12.2026 i 22.12.2026), cała faza niezamknięta** · po M0: PoC D1 (tylko test, `6c67db5`) i dokumentacja*
 
 To dokument roboczy, który śledzi realizację pakietów M0. Nie zmienia zamrożonej bazy v1.3 (Product Specification, Architecture, Etapy 1–3). Statusy pakietów: **In code → Tests passed → Accepted**. „Tests passed” wymaga dowodu z uruchomienia GitHub Actions, a „Accepted” akceptacji właściciela na urządzeniu, nie samego zielonego CI.
 
@@ -160,7 +160,7 @@ Podział A–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejnoś
 **Testy:**
 
 - `settings_save_test` (nowy): udany zapis (stan i wartości w SharedPreferences), `false` i brak zmiany stanu przy błędzie dla wszystkich setterów poza `setTemplates`, wyjątek przy dostępie do pamięci, brak powiadomień przy błędzie, wartości spoza zakresu, `setTemplates` zwraca `false` i wysyła dwa powiadomienia (zmiana i cofnięcie).
-- **CI dla `835eee8`:** `checks` [`47795048145`](https://github.com/arekgrabka90/RITMO/actions/runs/47795048145/job/146546577308) i [`47795035065`](https://github.com/arekgrabka90/RITMO/actions/runs/47795035070/job/146546532054) oraz `build` (analiza, testy, APK) [`47795035070`](https://github.com/arekgrabka90/RITMO/actions/runs/47795035070/job/146546532054), wszystkie `success`. Logi nie były czytane, więc liczba testów i ostrzeżeń analizy jest nieznana. Kod i testy były pisane bez uruchamiania kompilatora lokalnie, a pierwszy przebieg CI był zielony.
+- **CI dla `835eee8`:** `checks` [`47795048145`](https://github.com/arekgrabka90/RITMO/actions/runs/47795048145/job/146546577308) i [`47795035065`](https://github.com/arekgrabka90/RITMO/actions/runs/47795035065) oraz `build` (analiza, testy, APK) [`47795035070`](https://github.com/arekgrabka90/RITMO/actions/runs/47795035070/job/146546532054), wszystkie `success`. Logi nie były czytane, więc liczba testów i ostrzeżeń analizy jest nieznana. Kod i testy były pisane bez uruchamiania kompilatora lokalnie, a pierwszy przebieg CI był zielony.
 - **Test na urządzeniu:** najnowsze APK z CI zainstalowane i sprawdzone przez właściciela, potwierdzenie 7.12.2026: wszystko działa poprawnie. Szczegółów sprawdzonych scenariuszy właściciel nie podał.
 
 **Ograniczenia (nie przedstawiać jako przetestowanych):**
@@ -358,7 +358,7 @@ Podział A–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejnoś
 
 ## Następny etap wg roadmapy
 
-Kolejność: Etap 1 (audyt, **Accepted 15.12.2026**) → **M0 (ukończone 8.12.2026)** → integracja PR #1 (plan: `RITMO_Integration_Plan.md`) → pakiet naprawczy „Zastąp” (propozycja, przed Etapem 2) → Etap 2 (czas) → M1b → Etap 3 (rozliczenie) → test terenowy.
+Kolejność: Etap 1 (audyt, **Accepted 15.12.2026**) → **M0 (ukończone 8.12.2026)** → przeniesienie pakietu A2 na `m0-a1` → integracja PR #1 (plan: `RITMO_Integration_Plan.md`) → pakiet naprawczy „Zastąp” (propozycja, przed Etapem 2) → Etap 2 (czas) → M1b → Etap 3 (rozliczenie) → test terenowy.
 
 **Przed startem Etapu 2 (wg „Etapy 1–3”, Product Specification §11 i decyzji z 8.12.2026 i 15.12.2026):**
 
@@ -368,7 +368,8 @@ Kolejność: Etap 1 (audyt, **Accepted 15.12.2026**) → **M0 (ukończone 8.12.2
 4. **Decyzje powiązane z D1 (Propozycja, Open):** co najmniej D25 (strefa odniesienia i dane sprzed D1) i D26 (godzina niejednoznaczna i nieistniejąca) przed implementacją stref; D20–D24 mogą być osobnymi pakietami.
 5. **Pakiet naprawczy „Zastąp” (R-ZASTĄP):** wskazany przez właściciela do wykonania przed Etapem 2 (kierunek: wariant C). Propozycja: `RITMO_Zastap_Fix_Proposal.md`, bez zgody na start.
 6. **Osobna, wyraźna zgoda właściciela na start Etapu 2.**
+7. **Przeniesienie zatwierdzonego pakietu A2 na `m0-a1`** (warunek blokujący scalenie PR #1 i implementację; `RITMO_Integration_Plan.md`, §3, Faza I).
 
-**Nie blokują Etapu 2:** D2, D10, D11, D12 (przed Etapem 3), D3, D5 (M2), D4 (M3), D6, D7, D8, D15 (Recommended; decyzja najpóźniej przed projektowaniem usuwania i anulowania w Etapie 2), D16, D17, D18 oraz zamknięte D14 i D19. D14 jest Accepted wg właściciela (30.11.2026), choć zamrożona baza v1.3 nadal pokazuje go jako Recommended (zasada: nie edytujemy bazy).
+**Nie blokują Etapu 2:** D2, D10, D11, D12 (przed Etapem 3), D3, D5 (M2), D4 (M3), D6, D8, D15 (Recommended; decyzja najpóźniej przed projektowaniem usuwania i anulowania w Etapie 2), D16, D17, D18 oraz zamknięte D7 (Application ID, 20.12.2026), D14 i D19. D14 jest Accepted wg właściciela (30.11.2026), choć zamrożona baza v1.3 nadal pokazuje go jako Recommended (zasada: nie edytujemy bazy).
 
-**Poza sekwencją, czekają na osobne decyzje właściciela:** merge PR #1 do `ritmo-develop` (zatwierdzony model integracji, każda faza osobno), przeniesienie wyników Fazy A na `m0-a1` (pakiet: podział na joby, `environment: release-signing`, sekrety `RITMO_*`, identyfikator, konfiguracja kopii zapasowych), rejestracja nazwy pakietu `app.ritmo.mobile`, etykieta „RITMO” i ikona (weryfikacja `allowBackup`, `applicationId` i manifestu oraz decyzje D27 i Application ID rozstrzygnięte 20.12.2026, patrz „Decyzje właściciela z 19–22.12.2026”), zakres D6 (naprawa CI), kod PIN. Etap 2 nie startuje bez osobnej zgody.
+**Czekają na osobne decyzje właściciela:** w sekwencji: zakres przeniesienia pakietu A2 na `m0-a1` (podział na joby, `environment: release-signing`, sekrety `RITMO_*`, identyfikator, konfiguracja kopii zapasowych) i merge PR #1 do `ritmo-develop` (zatwierdzony model integracji, każda faza osobno). Poza sekwencją: rejestracja nazwy pakietu `app.ritmo.mobile`, etykieta „RITMO” i ikona (weryfikacja `allowBackup`, `applicationId` i manifestu oraz decyzje D27 i Application ID rozstrzygnięte 20.12.2026, patrz „Decyzje właściciela z 19–22.12.2026”), zakres D6 (naprawa CI), kod PIN. Etap 2 nie startuje bez osobnej zgody.

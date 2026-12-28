@@ -2,7 +2,7 @@
 
 Osobisty planer pracy i zarobków dla pracownika zmianowego (pierwszy profil: gastronomia). Aplikacja działa lokalnie, bez konta i bez chmury.
 
-**Gałąź rozwoju:** `ritmo-develop`
+**Gałąź rozwoju:** `ritmo-develop`. Do czasu scalenia PR #1 źródłem prawdy jest `m0-a1`.
 
 ## Aplikacja
 
@@ -20,7 +20,7 @@ Opis ekranów i sposobu użycia: [`napiwnik/README.md`](napiwnik/README.md).
 
 ## Budowanie
 
-APK buduje workflow GitHub Actions [`napiwnik-build.yml`](.github/workflows/napiwnik-build.yml) (uruchamiany ręcznie albo po pushu na gałąź `napiwnik-flutter`). Szczegóły i znane ograniczenia CI są w dokumentacji architektury.
+APK buduje workflow GitHub Actions [`napiwnik-build.yml`](.github/workflows/napiwnik-build.yml): ręcznie albo po pushu na `ritmo-develop` lub `main` ze zmianami w `napiwnik/` lub w samym workflow (stan na `m0-a1`; na `ritmo-develop` zacznie obowiązywać po scaleniu PR #1). Analizę i testy uruchamia [`napiwnik-checks.yml`](.github/workflows/napiwnik-checks.yml). Aktualny stan CI i podpisu: [`docs/development/RITMO_Phase_A_Android_Report.md`](docs/development/RITMO_Phase_A_Android_Report.md).
 
 ## Dokumentacja
 
@@ -35,4 +35,4 @@ Poprzedni opis projektu (koncepcja 0.0.1: Kotlin, Jetpack Compose, Room, bez obl
 
 ## Następny krok
 
-Dokończenie audytu Etapu 1, a potem pakiet M0-A „Jedno źródło godzin i etykiety” (szczegóły w sekcji „NEXT STEP” dokumentu Etapy 1–3).
+M0 i Etap 1 są zaakceptowane. Następnie: przeniesienie zatwierdzonego pakietu A2 na `m0-a1`, potem scalenie PR #1 ([plan integracji](docs/development/RITMO_Integration_Plan.md)). Każdy krok wymaga osobnej zgody. Etap 2 nie jest rozpoczęty.
