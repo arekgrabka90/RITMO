@@ -20,7 +20,7 @@ Opis ekranów i sposobu użycia: [`napiwnik/README.md`](napiwnik/README.md).
 
 ## Budowanie
 
-APK buduje workflow GitHub Actions [`napiwnik-build.yml`](.github/workflows/napiwnik-build.yml): ręcznie albo po pushu na `ritmo-develop` lub `main` ze zmianami w `napiwnik/` lub w samym workflow (stan na `m0-a1`; na `ritmo-develop` zacznie obowiązywać po scaleniu PR #1). Analizę i testy uruchamia [`napiwnik-checks.yml`](.github/workflows/napiwnik-checks.yml). Aktualny stan CI i podpisu: [`docs/development/RITMO_Phase_A_Android_Report.md`](docs/development/RITMO_Phase_A_Android_Report.md).
+APK buduje workflow GitHub Actions [`napiwnik-build.yml`](.github/workflows/napiwnik-build.yml) po pushu na `ritmo-develop`, `main` lub (tymczasowo) `m0-a1` ze zmianami w `napiwnik/` lub w samym workflow (stan na `m0-a1`; na `ritmo-develop` zacznie obowiązywać po scaleniu PR #1). Ręczne uruchomienie będzie możliwe, gdy workflow trafi na `main`. Podpis odbywa się w środowisku `release-signing` z wymaganym recenzentem. Analizę i testy uruchamia [`napiwnik-checks.yml`](.github/workflows/napiwnik-checks.yml). Aktualny stan CI i podpisu: [`docs/development/RITMO_Phase_A_Android_Report.md`](docs/development/RITMO_Phase_A_Android_Report.md).
 
 ## Dokumentacja
 
@@ -35,4 +35,4 @@ Poprzedni opis projektu (koncepcja 0.0.1: Kotlin, Jetpack Compose, Room, bez obl
 
 ## Następny krok
 
-M0 i Etap 1 są zaakceptowane. Następnie: przeniesienie zatwierdzonego pakietu A2 na `m0-a1`, potem scalenie PR #1 ([plan integracji](docs/development/RITMO_Integration_Plan.md)). Każdy krok wymaga osobnej zgody. Etap 2 nie jest rozpoczęty.
+M0, Etap 1 oraz fazy D, C i A są zaakceptowane. Następnie: tag zabezpieczający i scalenie PR #1 ([plan integracji](docs/development/RITMO_Integration_Plan.md)). Każdy krok wymaga osobnej zgody. Etap 2 nie jest rozpoczęty.

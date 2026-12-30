@@ -31,19 +31,18 @@ utarg jest tylko opcjonalną informacją.
 ## Budowanie
 
 APK buduje GitHub Actions (`.github/workflows/napiwnik-build.yml`): generuje `android/`, uruchamia
-`flutter analyze`, `flutter test` i `flutter build apk`, a potem podpisuje kluczem z sekretów
-repozytorium (`NAPIWNIK_KEYSTORE_B64`, `NAPIWNIK_KEYSTORE_PASSWORD`, `NAPIWNIK_KEY_ALIAS`,
-`NAPIWNIK_KEY_PASSWORD`). Brak sekretów podpisu kończy build błędem.
+`flutter analyze`, `flutter test` i `flutter build apk`, a potem w osobnym jobie podpisuje APK
+kluczem z sekretów środowiska `release-signing` (`RITMO_KEYSTORE_B64`, `RITMO_KEYSTORE_PASSWORD`,
+`RITMO_KEY_ALIAS`, `RITMO_KEY_PASSWORD`). Brak sekretów podpisu kończy build błędem.
 
-To opis workflow na `m0-a1`, który buduje `pl.napiwnik.napiwnik`. Nowa aplikacja `app.ritmo.mobile`
-i nowy klucz są na razie tylko na gałęzi `ci/android-verify`
+To opis workflow na `m0-a1`, który buduje `app.ritmo.mobile`
 (`docs/development/RITMO_Phase_A_Android_Report.md`). Aktualizacja w miejscu wymaga tego samego
 identyfikatora i klucza; nie była testowana. Plik klucza przechowuj poza repozytorium.
 
 Lokalnie:
 
 ```bash
-flutter create --org pl.napiwnik --project-name napiwnik --platforms=android .
+flutter create --org app.ritmo --project-name mobile --platforms=android .
 flutter pub get
 flutter run
 ```
@@ -57,8 +56,8 @@ Jeśli `flutter create` nadpisze `lib/main.dart` lub `pubspec.yaml`, skopiuj je 
 - Kopia zapasowa (JSON, wersja 2) zawiera wpisy, zmiany, miejsca pracy, cel i ustawienia okresu, tygodnia
   i wypłaty oraz szablony zmian. Nie zawiera motywu, trybu „napiwki na godzinę”, ostatnio używanych
   godzin, znacznika wstępnej konfiguracji ani daty ostatniej kopii. Starsze kopie nadal się wczytują.
-- Workflow na `m0-a1` nie wyłącza systemowej kopii zapasowej Androida. Konfigurację wyłączającą ma
-  na razie tylko `ci/android-verify`; jej działania na urządzeniu nie testowano.
+- Workflow na `m0-a1` wyłącza systemową kopię zapasową Androida i transfer między urządzeniami.
+  Działania tej konfiguracji na urządzeniu nie testowano.
 - CSV: separator `;`, przecinek dziesiętny, działa w polskim Excelu.
 
 ## Testy

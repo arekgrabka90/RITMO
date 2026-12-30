@@ -1,6 +1,6 @@
 # RITMO: rejestr decyzji (dokument żywy)
 
-*Stan na 28.12.2026 · gałąź `m0-a1`*
+*Stan na 29.12.2026 · gałąź `m0-a1`*
 
 Rejestr zapisuje decyzje właściciela podjęte po zamrożeniu bazy v1.3. **Baza v1.3 (Product Specification, Architecture, Etapy 1–3) nie jest edytowana** (zasada zamrożenia, potwierdzona przez właściciela 10.12.2026). Zamrożenie nie jest równoznaczne z formalną akceptacją dokumentacji v1.3, która czeka na zatwierdzenie właściciela. Kolumna Status w §11 Product Specification jest nieaktualna dla pozycji oznaczonych niżej jako Accepted, aż do ewentualnej erraty (`RITMO_E1_Closure_Proposal.md`). Pliki `DECISIONS` ani `ROADMAP` nie istnieją w repozytorium: rolę decyzji pełni ten rejestr, a rolę roadmapy sekcja „Następny etap wg roadmapy” w `RITMO_M0_Status.md`.
 
@@ -15,7 +15,7 @@ Oznaczenia: **Accepted** = decyzja właściciela z datą, **Recommended** = reko
 | **D13** | **A: jedna aktywna zmiana w całej aplikacji**, bez równoległych aktywnych zmian w różnych miejscach pracy | **8.12.2026** | ten rejestr |
 | **D14** | **A: bezpieczny restore wg Architecture §6a** z warunkami właściciela i stanem awaryjnym (1.12.2026) | 30.11.2026 | `RITMO_D14_Safe_Restore.md` |
 | **D19** | **Tłumaczenia README:** właściciel nie chce zachować ośmiu istniejących wersji językowych README (dotyczą poprzedniej wersji RITMO). Nie są przenoszone do nowej struktury projektu. Ich tekst zostaje w historii Git (`d58918c`). W przyszłości powstanie nowa dokumentacja i tłumaczenia dla aktualnej aplikacji. Zakres decyzji: tylko postępowanie z istniejącymi tłumaczeniami | **15.12.2026** | ten rejestr, `RITMO_Integration_Plan.md` |
-| **D7 (Application ID)** | **Docelowy Application ID: `app.ritmo.mobile`** (odstępstwo od rekomendacji D7-A z bazy v1.3; baza nie jest edytowana). Odrzucono identyfikator z danymi osobowymi. Nazwa widoczna „RITMO” (15.12.2026) bez zmian. Dostępność w Google Play i rejestracja nazwy pakietu **nie zostały sprawdzone (N)**. Ustawiony tylko na gałęzi weryfikacyjnej `ci/android-verify` | **20.12.2026** | `RITMO_Phase_A_Android_Report.md` |
+| **D7 (Application ID)** | **Docelowy Application ID: `app.ritmo.mobile`** (odstępstwo od rekomendacji D7-A z bazy v1.3; baza nie jest edytowana). Odrzucono identyfikator z danymi osobowymi. Nazwa widoczna „RITMO” (15.12.2026) bez zmian. Dostępność w Google Play i rejestracja nazwy pakietu **nie zostały sprawdzone (N)**. Ustawiony na `ci/android-verify` i od 29.12.2026 na `m0-a1` | **20.12.2026** | `RITMO_Phase_A_Android_Report.md` |
 | **D27** | **W2 rozszerzone:** `android:allowBackup="false"`, `android:dataExtractionRules` (sekcje `cloud-backup` i `device-transfer`, Android 12+), `android:fullBackupContent` (Android 6–11), dziewięć domen wykluczonych z backupu, `path="."`; jedyny oficjalny mechanizm kopii to ręczny eksport i import JSON; bez sekcji `cross-platform-transfer` (ryzyko szczątkowe do ponownej weryfikacji, gdy powstanie wersja iOS) | **20.12.2026** | `RITMO_Phase_A_Android_Report.md` |
 
 ### Decyzje M0 spoza numeracji D (dla kompletności)
@@ -43,8 +43,8 @@ Szczegółowy plan i statusy faz: `RITMO_Integration_Plan.md`. Każda faza wymag
 - **Strategia A:** `m0-a1` → `ritmo-develop` → `main`, z merge commitami (bez squash i rebase, bo dokumenty cytują SHA commitów). PR #1 jest kontynuowany. `main` jest aktualizowany osobnym PR.
 - **Role gałęzi:** `m0-a1` = obecne źródło prawdy, `ritmo-develop` = główna gałąź rozwojowa, `main` = stabilna gałąź zaakceptowanych wersji.
 - **CI:** Faza C **Accepted 19.12.2026** (PR #3 scalony do `m0-a1`, merge commit `7f6c895`): `checks` bez filtra ścieżek, dla PR do `ritmo-develop` i `main` oraz pushów na te gałęzie; wyzwalacz `napiwnik-flutter` usunięty; APK po pushach na `ritmo-develop` i `main`, bez APK dla zwykłych PR; analiza z ostrzeżeniami nieblokująca na czas integracji; brak sekretów podpisu kończy build błędem (bez cichego klucza debug). Szczegóły i wyniki: `RITMO_Phase_A_Android_Report.md`.
-- **Android:** Faza A w toku. **A1 (`081e862`) i A2 (`dafb082`) zaakceptowane jako punkty kontrolne (20.12.2026 i 22.12.2026)** na jednorazowej, niescalonej gałęzi `ci/android-verify`; Faza A jako całość nie jest zamknięta. Podpis nowym kluczem w środowisku `release-signing`; `applicationId`, podpis i `allowBackup` zweryfikowane w APK z CI. Szczegóły: `RITMO_Phase_A_Android_Report.md`.
-- **Warunek blokujący:** zatwierdzony pakiet A2 trafia na `m0-a1` przed scaleniem PR #1 i przed rozpoczęciem implementacji. Na `m0-a1` jeszcze go nie ma.
+- **Android:** **Faza A: Accepted (29.12.2026).** A1 (`081e862`) i A2 (`dafb082`) były punktami kontrolnymi (20.12.2026 i 22.12.2026); A2 przeniesiono na `m0-a1` (`193da53`, run #53). A2b i test aktualizacji in-place nie zostały wykonane. Szczegóły: `RITMO_Phase_A_Android_Report.md`.
+- **Warunek blokujący (spełniony 29.12.2026):** zatwierdzony pakiet A2 trafia na `m0-a1` przed scaleniem PR #1 i przed rozpoczęciem implementacji.
 - **Tag zabezpieczający (propozycja nazwy właściciela):** `pre-integration-e1-2026-12-15`, na dokładnym HEAD `m0-a1` po przygotowaniu dokumentacji i CI, przed scaleniem PR #1.
 - **Ochrona gałęzi:** ustawienia nie są zmieniane; instrukcja i rekomendowane ustawienia do zatwierdzenia w Fazie S.
 - **D6:** wersja Fluttera nie jest przypinana; najpierw raport wykrytej wersji i rekomendacja. Pozostałe decyzje Open bez zmian (D27 zaakceptowane 20.12.2026).
@@ -59,7 +59,7 @@ D7 w Product Specification §11 to „nazwa i `applicationId`” (rekomendacja A
 - **Warunki opcji A (Z, Faza A):** stary identyfikator to `pl.napiwnik.napiwnik` (odczyt artefaktu runu `47881425076`), certyfikat nowego APK jest inny (nowy klucz podpisu), więc opcja A nie ma zastosowania.
 - **Konsekwencje:** nowa, osobna aplikacja; dane przenosi wyłącznie kopia JSON (`RITMO_Integration_Plan.md`, §4); aktualizacja starej aplikacji w miejscu nie jest możliwa. Test na urządzeniu (22.12.2026): APK zainstalował się jako osobna aplikacja, uruchamia się i działa; **aktualizacja w miejscu nie była testowana**, a **import kopii JSON do nowej aplikacji nie był testowany (N)**.
 - **Nie sprawdzono (N):** dostępność `app.ritmo.mobile` w Google Play i rejestracja nazwy pakietu.
-- **Stan wdrożenia:** identyfikator jest ustawiony tylko na gałęzi weryfikacyjnej `ci/android-verify`. Workflow na `m0-a1` nadal buduje `pl.napiwnik.napiwnik` ze starymi sekretami; przeniesienie przed Fazą I (`RITMO_Integration_Plan.md`).
+- **Stan wdrożenia (29.12.2026):** workflow na `m0-a1` buduje `app.ritmo.mobile` (`193da53`). Na `ritmo-develop` i `main` jeszcze go nie ma.
 - **Konsekwencje zmiany identyfikatora (dotyczą opcji B i C):** nowy identyfikator to inna aplikacja, nie aktualizacja starej; dane przenosi tylko kopia JSON (Architecture §10). Plan migracji i procedura: `RITMO_Integration_Plan.md`, §4.
 - **Poza zakresem tej decyzji (bez zmian do czasu osobnej decyzji):** nazwa bazy `napiwnik.db`, klucze `SharedPreferences`, marker kopii `app = napiwnik` i kompatybilność importu JSON v1 i v2.
 
@@ -100,13 +100,13 @@ Wymaganie D1-8 „uwzględnij przyszłą obsługę lokalnych formatów daty, cza
 
 Statusy w §11 Product Specification są aktualne dla pozycji niewymienionych wyżej: **D2, D3, D4, D5, D6, D8, D10, D11, D12, D15, D16, D17, D18 — Recommended lub Open wg bazy**, bez decyzji właściciela w tym rejestrze. D7 nie należy do tej listy: Application ID zatwierdzono 20.12.2026 (patrz sekcja o identyfikacji aplikacji wyżej). D6 (naprawa CI): w czasie M0 zmieniono workflow na prośbę właściciela, co nie zamyka D6; kierunek CI z 15.12.2026 opisany wyżej, przypięcie Fluttera nadal bez decyzji. Według „Etapy 1–3” i §11 przed Etapem 3 są potrzebne D2, D10, D11, D12.
 
-## Co jest wymagane przed Etapem 2 (stan 28.12.2026)
+## Co jest wymagane przed Etapem 2 (stan 29.12.2026)
 
 - **D1, D9, D13:** Accepted (8.12.2026).
 - **Etap 1:** Accepted (15.12.2026), z otwartymi pozycjami w `RITMO_E1_Audit_Report.md` §7.
-- **Integracja gałęzi:** model A zatwierdzony kierunkowo; fazy D → C → A → S → I → P → M → X, każda wymaga osobnej zgody (`RITMO_Integration_Plan.md`). PR #1 nadal nie jest scalony. Faza D: Accepted (28.12.2026); Faza C: Accepted (19.12.2026); Faza A: A1 i A2 zaakceptowane jako punkty kontrolne (20.12.2026 i 22.12.2026), Faza A jako całość nie jest zamknięta.
+- **Integracja gałęzi:** model A zatwierdzony kierunkowo; fazy D → C → A → S → I → P → M → X, każda wymaga osobnej zgody (`RITMO_Integration_Plan.md`). PR #1 nadal nie jest scalony. Faza D: Accepted (28.12.2026); Faza C: Accepted (19.12.2026); Faza A: Accepted (29.12.2026).
 - **Pakiet naprawczy „Zastąp” (R-ZASTĄP):** wskazany przez właściciela do wykonania **przed Etapem 2**; propozycja w `RITMO_Zastap_Fix_Proposal.md`, czeka na zgodę właściciela na start.
-- **Identyfikacja aplikacji:** Application ID **zatwierdzony 20.12.2026: `app.ritmo.mobile`** (dostępność w Google Play i rejestracja nazwy pakietu nie sprawdzone; ustawiony tylko na gałęzi `ci/android-verify`, do przeniesienia na `m0-a1` przed Fazą I). Nazwa „RITMO” zatwierdzona 15.12.2026, wykonanie wstrzymane. Obowiązuje przed pierwszym oficjalnym wydaniem.
+- **Identyfikacja aplikacji:** Application ID **zatwierdzony 20.12.2026: `app.ritmo.mobile`** (dostępność w Google Play i rejestracja nazwy pakietu nie sprawdzone; na `m0-a1` od 29.12.2026). Nazwa „RITMO” zatwierdzona 15.12.2026, wykonanie wstrzymane. Obowiązuje przed pierwszym oficjalnym wydaniem.
 - **PoC D1:** wykonany, asercje przechodzą w CI, ocena końcowa w `RITMO_D1_Timezone_PoC.md` (punkt 6), czeka na Twoją akceptację.
 - **Decyzje D20–D27:** nie wszystkie blokują start Etapu 2. Do rozstrzygnięcia przed implementacją stref są co najmniej D25 i D26; D22 przed zmianą schematu pieniędzy; D20, D21, D23, D24 mogą być osobnymi pakietami. To Rekomendacja, decyzja należy do właściciela.
 - **D15:** decyzja najpóźniej przed projektowaniem usuwania i anulowania w Etapie 2 (Rekomendacja).

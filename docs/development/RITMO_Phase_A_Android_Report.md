@@ -1,13 +1,14 @@
 # RITMO: raport Faz C i A (CI, podpis, Application ID, kopie zapasowe)
 
-*Stan na 27.12.2026 · gałąź `m0-a1` · dokument żywy · nie zmienia zamrożonej bazy v1.3*
+*Stan na 29.12.2026 · gałąź `m0-a1` · dokument żywy · nie zmienia zamrożonej bazy v1.3*
 
 Oznaczenia: **Z** = zweryfikowane (dowód w GitHub Actions lub w repozytorium), **N** = niezweryfikowane. Statusy: In code → Tests passed → Accepted. Wyniki przebiegów GitHub Actions podał właściciel (asystent nie czyta logów).
 
 ## 1. Stan
 
-- Faza C: **Accepted** (właściciel, 19.12.2026). Faza A: **A1 i A2 zaakceptowane jako punkty kontrolne** (20.12.2026 i 22.12.2026); Faza A jako całość nie jest zamknięta.
-- **Zmiany A1 i A2 istnieją wyłącznie na jednorazowej gałęzi `ci/android-verify` (niescalona, bez PR).** Workflow na `m0-a1` nadal buduje z `--org pl.napiwnik --project-name napiwnik`, w jednym jobie, bez konfiguracji kopii zapasowych i ze starymi sekretami `NAPIWNIK_KEYSTORE_*`. Nowy Application ID i ochrona kopii zapasowych nie są więc jeszcze w kodzie ani w workflow linii głównej.
+- Faza C: **Accepted** (właściciel, 19.12.2026). **Faza A: Accepted (właściciel, 29.12.2026).** Wcześniej A1 i A2 były punktami kontrolnymi (20.12.2026 i 22.12.2026).
+- **A2 przeniesiono na `m0-a1` 29.12.2026** (commit `193da53`). `ritmo-develop` i `main` nie mają jeszcze tego workflow.
+- **Nie wykonano A2b ani testu aktualizacji in-place.**
 
 ## 2. Faza C (Accepted 19.12.2026)
 
@@ -19,7 +20,7 @@ Oznaczenia: **Z** = zweryfikowane (dowód w GitHub Actions lub w repozytorium), 
 
 - Nowy keystore RITMO (PKCS12, RSA 4096, ważność 10950 dni, `CN=RITMO`) wygenerował lokalnie właściciel. Wartości sekretów nie były przekazywane w rozmowie, a kopie klucza i haseł właściciel przechowuje poza repozytorium. Poprzedni klucz nie jest kontynuowany.
 - **SHA-256 certyfikatu (pierwszy produkcyjny certyfikat RITMO):** `16:A7:95:D7:5B:B6:BC:99:D4:2B:F4:5F:8C:B5:0A:4B:E7:0A:D2:1E:85:22:66:D5:7D:22:6A:8E:4E:ED:52:45`
-- Environment `release-signing`: recenzent (właściciel), bez obejścia przez administratorów, dozwolona wyłącznie gałąź `ci/android-verify`; sekrety `RITMO_KEYSTORE_B64`, `RITMO_KEYSTORE_PASSWORD`, `RITMO_KEY_ALIAS`, `RITMO_KEY_PASSWORD`. Stare sekrety repozytorium `NAPIWNIK_*` nie zostały usunięte.
+- Environment `release-signing` (potwierdzenie właściciela, 29.12.2026): „Required reviewers” włączone, recenzent `arekgrabka90`; „Prevent self-review” wyłączone; obejście przez administratora wyłączone; dozwolone gałęzie `ci/android-verify` i `m0-a1`; sekrety `RITMO_KEYSTORE_B64`, `RITMO_KEYSTORE_PASSWORD`, `RITMO_KEY_ALIAS`, `RITMO_KEY_PASSWORD`. Stare sekrety repozytorium `NAPIWNIK_*` nie zostały usunięte.
 - Joby (A1): `build` (kod projektu, bez sekretów), `sign` (tylko podpis, sekrety, bez kodu projektu), `verify` i `compare-history` (bez sekretów); `permissions: {}` na poziomie pliku. Każdy `sign` zatwierdza ręcznie właściciel po sprawdzeniu SHA commita.
 
 ## 4. A1 (Accepted 20.12.2026)
@@ -31,6 +32,21 @@ Commit `081e8620808883be43d8991a3779a802e5c1c618`, run #50 (`50546832036`): 6 z 
 - Commity: `711107f144690b86e89d3b465d900478fdecc253` (run #51: `lintVitalRelease` odrzucił `path="./"` dla domen `database` i `sharedpref`, 6 błędów), `dafb082df408128701e61409f103a8af4a38da23` (`path="."`).
 - Run #52 (`50901113745`): 6 z 6 jobów success; brama przed podpisem przeszła na prawdziwym APK; `applicationId` `app.ritmo.mobile`, `versionCode` 52, `allowBackup=false`, reguły XML poprawne (9 domen), `debuggable=false`, certyfikat zgodny.
 - Historia (`compare-history`; zakres: udane przebiegi od 5.12.2026, najwyżej 30): 10 buildów z artefaktem, 3 różne certyfikaty, 1 zgodny z nowym (run #50). Run `47881425076` (8.12.2026): `pl.napiwnik.napiwnik`, skrót certyfikatu `b626b0c101680417`. Wniosek (Z): starsze buildy nie miały jednego klucza; run #50 i #52 mają ten sam klucz, inny niż w runie `47881425076`.
+
+## 5a. Przeniesienie A2 i build kontrolny (29.12.2026)
+
+- Workflow na `m0-a1` (commit `193da53`) odpowiada `dafb082` z trzema zmianami: wyzwalacze Fazy C (`ritmo-develop`, `main`, `workflow_dispatch`) i tymczasowo `m0-a1`; bez `compare-history` i `report-history`; `versionCode` w `verify` równy numerowi runu. Zmienił się też komentarz nagłówkowy.
+- Run #53 (`52489988305`): `build`, `sign`, `verify` i `report-new` success; `applicationId` `app.ritmo.mobile`, `versionCode` 53, certyfikat zgodny, `allowBackup=false`, reguły XML poprawne, `debuggable=false`. `checks` dla `193da53`: success.
+- Kto i kiedy zatwierdził job `sign` w runie #53: **niezweryfikowane przez asystenta (N)**.
+- APK z runu #53 **nie był testowany na urządzeniu**.
+
+### Kryteria odbioru Fazy A
+
+- Zadania asercyjne zielone: run #53.
+- Certyfikat potwierdzony dowodem: run #53.
+- Test na urządzeniu zatwierdzony: 22.12.2026, APK z `ci/android-verify` (instalacja nowej aplikacji).
+- Warunek właściciela (przeniesienie A2 i udany podpisany build kontrolny): `193da53`, run #53.
+- Nie zapisano `minSdk`, `targetSdk`, uprawnień ani wersji Fluttera (N); sprawa zostaje przy D6.
 
 ## 6. Application ID (D7, część Application ID: Accepted 20.12.2026)
 
@@ -54,5 +70,7 @@ Commit `081e8620808883be43d8991a3779a802e5c1c618`, run #50 (`50546832036`): 6 z 
 - Aktualizacja w miejscu kolejnymi buildami tym samym kluczem nie była testowana; wymaga drugiego builda z `app.ritmo.mobile` (A2b, poza obecnym zakresem).
 - `minSdk`, `targetSdk`, lista uprawnień i wersja Fluttera nie są tu zapisane (D6 bez zmian) (N).
 - Import kopii JSON do `app.ritmo.mobile` nie był testowany (N).
-- Przed Fazą I, czyli przed scaleniem PR #1 i przed implementacją: pakiet przeniesienia na `m0-a1` (podział na joby, `environment: release-signing`, sekrety `RITMO_*`, identyfikator i konfiguracja kopii zapasowych), rozszerzenie reguł gałęzi Environment oraz decyzja o starych sekretach `NAPIWNIK_*`.
+- Przeniesienie A2 na `m0-a1` wykonane 29.12.2026 (§5a).
+- Przed scaleniem PR #1: dopuszczenie `ritmo-develop` w Environment, tag z Fazy S i osobna zgoda. Przed Fazą M: dopuszczenie `main`.
+- Open: los starych sekretów `NAPIWNIK_*`; usunięcie tymczasowego wyzwalacza `m0-a1` (Faza X).
 - Rejestracja nazwy pakietu, etykieta „RITMO” i ikona (wykonanie wstrzymane).

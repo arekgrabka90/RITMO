@@ -1,6 +1,6 @@
 # RITMO: status M0 (dokument żywy)
 
-*Stan na 28.12.2026 · gałąź `m0-a1` (PR #1 otwarty, nie scalony) · kod aplikacji i testów M0 do commita `347b32b` · **M0 ukończone (8.12.2026)** · **Etap 1 zamknięty, Accepted (15.12.2026)** · **Faza D: Accepted (28.12.2026); Faza C: Accepted (19.12.2026); Faza A: A1 i A2 zaakceptowane (20.12.2026 i 22.12.2026), cała faza niezamknięta** · po M0: PoC D1 (tylko test, `6c67db5`) i dokumentacja*
+*Stan na 29.12.2026 · gałąź `m0-a1` (PR #1 otwarty, nie scalony) · kod aplikacji i testów M0 do commita `347b32b` · **M0 ukończone (8.12.2026)** · **Etap 1 zamknięty, Accepted (15.12.2026)** · **Faza D: Accepted (28.12.2026); Faza C: Accepted (19.12.2026); Faza A: Accepted (29.12.2026)** · po M0: PoC D1 (tylko test, `6c67db5`) i dokumentacja*
 
 To dokument roboczy, który śledzi realizację pakietów M0. Nie zmienia zamrożonej bazy v1.3 (Product Specification, Architecture, Etapy 1–3). Statusy pakietów: **In code → Tests passed → Accepted**. „Tests passed” wymaga dowodu z uruchomienia GitHub Actions, a „Accepted” akceptacji właściciela na urządzeniu, nie samego zielonego CI.
 
@@ -355,10 +355,11 @@ Podział A–E pochodzi z propozycji w raporcie E1-AUDIT. Zatwierdzono kolejnoś
 - **D7 (Application ID): `app.ritmo.mobile`, zatwierdzony 20.12.2026** (odstępstwo od rekomendacji D7-A; baza v1.3 bez zmian). Nowa, osobna aplikacja. Test na urządzeniu (22.12.2026): instalacja jako osobna aplikacja działa; **aktualizacja w miejscu nie była testowana**. Dostępność w Google Play i rejestracja nazwy pakietu nie zostały sprawdzone.
 - **D27: Accepted (20.12.2026):** `allowBackup="false"`, `dataExtractionRules` (Android 12+), `fullBackupContent` (Android 6–11), dziewięć jawnych domen, `path="."`; jedyny oficjalny backup to ręczny eksport i import JSON; ryzyko szczątkowe: brak sekcji `cross-platform-transfer`.
 - **Stan wdrożenia:** zmiany A1 i A2 istnieją tylko na niescalonej gałęzi `ci/android-verify`; workflow na `m0-a1` bez zmian (stary identyfikator, stare sekrety). PR #1 nie jest scalony, A2b i Etap 2 nie są rozpoczęte. Szczegóły: `RITMO_Phase_A_Android_Report.md`.
+- **Aktualizacja 29.12.2026:** A2 jest na `m0-a1` (`193da53`, run #53), Faza A: Accepted. Punkt wyżej opisuje stan z 22.12.2026.
 
 ## Następny etap wg roadmapy
 
-Kolejność: Etap 1 (audyt, **Accepted 15.12.2026**) → **M0 (ukończone 8.12.2026)** → przeniesienie pakietu A2 na `m0-a1` → integracja PR #1 (plan: `RITMO_Integration_Plan.md`) → pakiet naprawczy „Zastąp” (propozycja, przed Etapem 2) → Etap 2 (czas) → M1b → Etap 3 (rozliczenie) → test terenowy.
+Kolejność: Etap 1 (audyt, **Accepted 15.12.2026**) → **M0 (ukończone 8.12.2026)** → przeniesienie pakietu A2 na `m0-a1` (**wykonane 29.12.2026**) → integracja PR #1 (plan: `RITMO_Integration_Plan.md`) → pakiet naprawczy „Zastąp” (propozycja, przed Etapem 2) → Etap 2 (czas) → M1b → Etap 3 (rozliczenie) → test terenowy.
 
 **Przed startem Etapu 2 (wg „Etapy 1–3”, Product Specification §11 i decyzji z 8.12.2026 i 15.12.2026):**
 
@@ -368,8 +369,8 @@ Kolejność: Etap 1 (audyt, **Accepted 15.12.2026**) → **M0 (ukończone 8.12.2
 4. **Decyzje powiązane z D1 (Propozycja, Open):** co najmniej D25 (strefa odniesienia i dane sprzed D1) i D26 (godzina niejednoznaczna i nieistniejąca) przed implementacją stref; D20–D24 mogą być osobnymi pakietami.
 5. **Pakiet naprawczy „Zastąp” (R-ZASTĄP):** wskazany przez właściciela do wykonania przed Etapem 2 (kierunek: wariant C). Propozycja: `RITMO_Zastap_Fix_Proposal.md`, bez zgody na start.
 6. **Osobna, wyraźna zgoda właściciela na start Etapu 2.**
-7. **Przeniesienie zatwierdzonego pakietu A2 na `m0-a1`** (warunek blokujący scalenie PR #1 i implementację; `RITMO_Integration_Plan.md`, §3, Faza I).
+7. **Przeniesienie zatwierdzonego pakietu A2 na `m0-a1`: wykonane 29.12.2026** (`193da53`, run #53; `RITMO_Integration_Plan.md`, §3, Faza I).
 
 **Nie blokują Etapu 2:** D2, D10, D11, D12 (przed Etapem 3), D3, D5 (M2), D4 (M3), D6, D8, D15 (Recommended; decyzja najpóźniej przed projektowaniem usuwania i anulowania w Etapie 2), D16, D17, D18 oraz zamknięte D7 (Application ID, 20.12.2026), D14 i D19. D14 jest Accepted wg właściciela (30.11.2026), choć zamrożona baza v1.3 nadal pokazuje go jako Recommended (zasada: nie edytujemy bazy).
 
-**Czekają na osobne decyzje właściciela:** w sekwencji: zakres przeniesienia pakietu A2 na `m0-a1` (podział na joby, `environment: release-signing`, sekrety `RITMO_*`, identyfikator, konfiguracja kopii zapasowych) i merge PR #1 do `ritmo-develop` (zatwierdzony model integracji, każda faza osobno). Poza sekwencją: rejestracja nazwy pakietu `app.ritmo.mobile`, etykieta „RITMO” i ikona (weryfikacja `allowBackup`, `applicationId` i manifestu oraz decyzje D27 i Application ID rozstrzygnięte 20.12.2026, patrz „Decyzje właściciela z 19–22.12.2026”), zakres D6 (naprawa CI), kod PIN. Etap 2 nie startuje bez osobnej zgody.
+**Czekają na osobne decyzje właściciela:** w sekwencji: tag (Faza S) i merge PR #1 do `ritmo-develop` (zatwierdzony model integracji, każda faza osobno). Poza sekwencją: rejestracja nazwy pakietu `app.ritmo.mobile`, etykieta „RITMO” i ikona (weryfikacja `allowBackup`, `applicationId` i manifestu oraz decyzje D27 i Application ID rozstrzygnięte 20.12.2026, patrz „Decyzje właściciela z 19–22.12.2026”), zakres D6 (naprawa CI), kod PIN. Etap 2 nie startuje bez osobnej zgody.

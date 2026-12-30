@@ -1,8 +1,8 @@
 # RITMO: indeks dokumentacji
 
-**RITMO v1.3 Documentation Baseline: Frozen** · 27.11.2026 · baza v1.3 z gałęzi `ritmo-develop`, HEAD `f39ac37` · indeks zaktualizowany 28.12.2026 (gałąź `m0-a1`)
+**RITMO v1.3 Documentation Baseline: Frozen** · 27.11.2026 · baza v1.3 z gałęzi `ritmo-develop`, HEAD `f39ac37` · indeks zaktualizowany 29.12.2026 (gałąź `m0-a1`)
 
-GitHub jest jedynym źródłem prawdy. Dokumentacja v1.3 (Product Specification, Architecture, Etapy 1–3) jest zamrożona i nie jest edytowana. **Dokumentacja v1.3 czeka na formalne zatwierdzenie użytkownika; zamrożenie nie jest równoznaczne z jej formalną akceptacją.** Statusy decyzji w Product Specification §11 pochodzą z bazy i są nieaktualne dla decyzji podjętych później: aktualne statusy zapisuje [`development/RITMO_Decisions_Register.md`](development/RITMO_Decisions_Register.md). Na 28.12.2026 **Accepted** są D1, D7 (wyłącznie Application ID), D9, D13, D14, D19 (w zakresie opisanym w rejestrze) i D27; pozostałe z D1–D19 nie mają decyzji właściciela (Open albo Recommended, w tym D15). **M0 ma status Accepted (8.12.2026), Etap 1 ma status Accepted (15.12.2026).** Faza D (28.12.2026) i Faza C są Accepted; w Fazie A zaakceptowane są punkty kontrolne A1 i A2 (na `ci/android-verify`), a cała Faza A nie jest zamknięta. Etap 2 nie jest rozpoczęty.
+GitHub jest jedynym źródłem prawdy. Dokumentacja v1.3 (Product Specification, Architecture, Etapy 1–3) jest zamrożona i nie jest edytowana. **Dokumentacja v1.3 czeka na formalne zatwierdzenie użytkownika; zamrożenie nie jest równoznaczne z jej formalną akceptacją.** Statusy decyzji w Product Specification §11 pochodzą z bazy i są nieaktualne dla decyzji podjętych później: aktualne statusy zapisuje [`development/RITMO_Decisions_Register.md`](development/RITMO_Decisions_Register.md). Na 29.12.2026 **Accepted** są D1, D7 (wyłącznie Application ID), D9, D13, D14, D19 (w zakresie opisanym w rejestrze) i D27; pozostałe z D1–D19 nie mają decyzji właściciela (Open albo Recommended, w tym D15). **M0 ma status Accepted (8.12.2026), Etap 1 ma status Accepted (15.12.2026).** Fazy D (28.12.2026), C (19.12.2026) i A (29.12.2026) są Accepted (A2b i test aktualizacji in-place nie zostały wykonane). Etap 2 nie jest rozpoczęty.
 
 ## Które dokumenty obowiązują
 
@@ -41,10 +41,10 @@ GitHub jest jedynym źródłem prawdy. Dokumentacja v1.3 (Product Specification,
 
 Aplikacja znajduje się w katalogu `napiwnik/` (Flutter, sqflite). Jej nazwa wyświetlana, nazwa bazy (`napiwnik.db`), marker kopii i klucze ustawień pozostają bez zmian (patrz Architecture §10 i §12).
 
-Zatwierdzony 20.12.2026 Application ID `app.ritmo.mobile` (D7) jest odstępstwem od rekomendacji w Architecture §10; zamrożona baza pozostaje bez zmian. Identyfikator jest na razie ustawiony tylko na gałęzi `ci/android-verify`.
+Zatwierdzony 20.12.2026 Application ID `app.ritmo.mobile` (D7) jest odstępstwem od rekomendacji w Architecture §10; zamrożona baza pozostaje bez zmian. Identyfikator jest ustawiony na `m0-a1` (od 29.12.2026); na `ritmo-develop` i `main` jeszcze nie.
 
 Wersje językowe README z pierwotnego stanu `main` (commit `d58918c`) nie są przenoszone do nowej struktury (decyzja właściciela D19, 15.12.2026). Ich tekst pozostaje w historii Git. Nową dokumentację i tłumaczenia dla aktualnej aplikacji przygotujemy osobno.
 
 ## Następny krok
 
-Bieżący stan implementacji, zamknięcie Etapu 1 i następny krok opisuje [`development/RITMO_M0_Status.md`](development/RITMO_M0_Status.md), a statusy decyzji [`development/RITMO_Decisions_Register.md`](development/RITMO_Decisions_Register.md). Integrację gałęzi (PR #1, `ritmo-develop`, `main`) opisuje [`development/RITMO_Integration_Plan.md`](development/RITMO_Integration_Plan.md). Przed scaleniem PR #1 i przed implementacją zatwierdzony pakiet A2 musi trafić na `m0-a1`. Sekcja „NEXT STEP: START DEVELOPMENT” w dokumencie Etapy 1–3 opisuje start rozwoju i pozostaje bez zmian (zamrożona baza). Etap 2 wymaga osobnej, wyraźnej zgody właściciela.
+Bieżący stan implementacji, zamknięcie Etapu 1 i następny krok opisuje [`development/RITMO_M0_Status.md`](development/RITMO_M0_Status.md), a statusy decyzji [`development/RITMO_Decisions_Register.md`](development/RITMO_Decisions_Register.md). Integrację gałęzi (PR #1, `ritmo-develop`, `main`) opisuje [`development/RITMO_Integration_Plan.md`](development/RITMO_Integration_Plan.md). Sekcja „NEXT STEP: START DEVELOPMENT” w dokumencie Etapy 1–3 opisuje start rozwoju i pozostaje bez zmian (zamrożona baza). Etap 2 wymaga osobnej, wyraźnej zgody właściciela.

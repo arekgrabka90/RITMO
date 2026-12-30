@@ -6,6 +6,8 @@
 >
 > **Dopisek 27.12.2026:** wpisy o Application ID i torze Android w §6 i §7 (pkt 2 i 5) to stan z 15–17.12.2026. Później zaakceptowano D7 (Application ID `app.ritmo.mobile`, 20.12.2026) i D27 (20.12.2026). Pakiet A2 istnieje na razie tylko na `ci/android-verify`. Aktualne statusy: `RITMO_Decisions_Register.md` i `RITMO_Phase_A_Android_Report.md`.
 >
+> **Dopisek 29.12.2026:** A2 przeniesiono na `m0-a1` (`193da53`, run #53), a Faza A ma status Accepted. A2b i testu aktualizacji in-place nie wykonano.
+>
 > Rekomendacje NIE są zatwierdzeniem implementacji.
 > Zapis raportu NIE oznacza: zatwierdzenia M0-A ani innych pakietów M0, zgody na zmiany schematu bazy, akceptacji elementów Niezweryfikowanych ani rozpoczęcia Etapu 2.
 > Oznaczenia: Zweryfikowane / Niezweryfikowane / Rekomendacja.
