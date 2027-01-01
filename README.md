@@ -2,7 +2,7 @@
 
 Osobisty planer pracy i zarobków dla pracownika zmianowego (pierwszy profil: gastronomia). Aplikacja działa lokalnie, bez konta i bez chmury.
 
-**Gałąź rozwoju:** `ritmo-develop`. Do czasu scalenia PR #1 źródłem prawdy jest `m0-a1`.
+**Gałąź rozwoju:** `ritmo-develop`. PR #1 został scalony 1.01.2027. Gałąź `m0-a1` zachowano jako historyczną gałąź źródłową.
 
 ## Aplikacja
 
@@ -20,7 +20,7 @@ Opis ekranów i sposobu użycia: [`napiwnik/README.md`](napiwnik/README.md).
 
 ## Budowanie
 
-APK buduje workflow GitHub Actions [`napiwnik-build.yml`](.github/workflows/napiwnik-build.yml) po pushu na `ritmo-develop`, `main` lub (tymczasowo) `m0-a1` ze zmianami w `napiwnik/` lub w samym workflow (stan na `m0-a1`; na `ritmo-develop` zacznie obowiązywać po scaleniu PR #1). Ręczne uruchomienie będzie możliwe, gdy workflow trafi na `main`. Podpis odbywa się w środowisku `release-signing` z wymaganym recenzentem. Analizę i testy uruchamia [`napiwnik-checks.yml`](.github/workflows/napiwnik-checks.yml). Aktualny stan CI i podpisu: [`docs/development/RITMO_Phase_A_Android_Report.md`](docs/development/RITMO_Phase_A_Android_Report.md).
+APK buduje workflow GitHub Actions [`napiwnik-build.yml`](.github/workflows/napiwnik-build.yml) po pushu na `ritmo-develop`, `main` lub (tymczasowo) `m0-a1`, przy zmianach w `napiwnik/` albo w samym pliku workflow. Workflow udostępnia również ręczne uruchomienie przez `workflow_dispatch`. Run #55 potwierdził udany build po integracji na `ritmo-develop`; nie stanowi to potwierdzenia wszystkich możliwych scenariuszy uruchomienia. Podpis APK jest realizowany w środowisku GitHub Actions `release-signing`, korzystającym z chronionych sekretów. Szczegóły konfiguracji zatwierdzania deploymentu nie są w tym dokumencie traktowane jako niezależnie zweryfikowane. Analizę i testy uruchamia [`napiwnik-checks.yml`](.github/workflows/napiwnik-checks.yml). Aktualny stan CI i podpisu: [`docs/development/RITMO_Phase_A_Android_Report.md`](docs/development/RITMO_Phase_A_Android_Report.md).
 
 ## Dokumentacja
 
@@ -35,4 +35,4 @@ Poprzedni opis projektu (koncepcja 0.0.1: Kotlin, Jetpack Compose, Room, bez obl
 
 ## Następny krok
 
-M0, Etap 1 oraz fazy D, C i A są zaakceptowane. Następnie: tag zabezpieczający i scalenie PR #1 ([plan integracji](docs/development/RITMO_Integration_Plan.md)). Każdy krok wymaga osobnej zgody. Etap 2 nie jest rozpoczęty.
+M0, Etap 1 oraz fazy D, C i A zostały zaakceptowane. PR #1 scalono do `ritmo-develop` 1.01.2027. Integracja została wykonana; formalny odbiór Fazy I pozostaje osobną decyzją właściciela. Etap 2 nie jest rozpoczęty.

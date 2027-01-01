@@ -373,4 +373,25 @@ Kolejność: Etap 1 (audyt, **Accepted 15.12.2026**) → **M0 (ukończone 8.12.2
 
 **Nie blokują Etapu 2:** D2, D10, D11, D12 (przed Etapem 3), D3, D5 (M2), D4 (M3), D6, D8, D15 (Recommended; decyzja najpóźniej przed projektowaniem usuwania i anulowania w Etapie 2), D16, D17, D18 oraz zamknięte D7 (Application ID, 20.12.2026), D14 i D19. D14 jest Accepted wg właściciela (30.11.2026), choć zamrożona baza v1.3 nadal pokazuje go jako Recommended (zasada: nie edytujemy bazy).
 
-**Czekają na osobne decyzje właściciela:** w sekwencji: tag (Faza S) i merge PR #1 do `ritmo-develop` (zatwierdzony model integracji, każda faza osobno). Poza sekwencją: rejestracja nazwy pakietu `app.ritmo.mobile`, etykieta „RITMO” i ikona (weryfikacja `allowBackup`, `applicationId` i manifestu oraz decyzje D27 i Application ID rozstrzygnięte 20.12.2026, patrz „Decyzje właściciela z 19–22.12.2026”), zakres D6 (naprawa CI), kod PIN. Etap 2 nie startuje bez osobnej zgody.
+**Zapis historyczny sprzed integracji PR #1:** w sekwencji oczekiwały wówczas osobnych decyzji właściciela: tag (Faza S) i merge PR #1 do `ritmo-develop` (zatwierdzony model integracji, każda faza osobno). Poza sekwencją: rejestracja nazwy pakietu `app.ritmo.mobile`, etykieta „RITMO” i ikona (weryfikacja `allowBackup`, `applicationId` i manifestu oraz decyzje D27 i Application ID rozstrzygnięte 20.12.2026, patrz „Decyzje właściciela z 19–22.12.2026”), zakres D6 (naprawa CI), kod PIN. Etap 2 nie startuje bez osobnej zgody.
+
+## Stan po integracji PR #1 (1.01.2027)
+
+- PR #1 został scalony do `ritmo-develop` merge commitem.
+- Aktualny HEAD po integracji: `3f32d6b611b0e2da1fac3f21fe895f9d3a9f8511`.
+- Gałąź źródłowa `m0-a1` została zachowana.
+- Tag `pre-integration-e1-2026-12-15` pozostaje punktem zabezpieczającym.
+- Kontrole CI po integracji zakończyły się powodzeniem.
+- Build APK po integracji: run #55, `versionCode=55`.
+- Etap 2 pozostaje nierozpoczęty. Nie udzielono zgody na jego implementację.
+- A2b, import JSON do nowej aplikacji i test zachowania kopii systemowych na urządzeniu pozostają niezweryfikowane.
+- Nie zmieniono zamrożonej bazy v1.3.
+
+## Doprecyzowanie statusu Fazy I po integracji
+
+- Integracja PR #1 do `ritmo-develop` została wykonana.
+- Build po integracji #55 zakończył się powodzeniem.
+- Zielone kontrole CI potwierdzają powodzenie opisanego procesu build i testów.
+- Wykonanie integracji i powodzenie CI nie zastępują formalnej decyzji właściciela o odbiorze Fazy I.
+- Formalny status odbioru Fazy I wymaga osobnego potwierdzenia właściciela.
+- Nie oznacza to rozpoczęcia Etapu 2 ani zgody na A2b.

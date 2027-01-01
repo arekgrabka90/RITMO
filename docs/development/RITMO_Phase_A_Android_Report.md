@@ -74,3 +74,37 @@ Commit `081e8620808883be43d8991a3779a802e5c1c618`, run #50 (`50546832036`): 6 z 
 - Przed scaleniem PR #1: dopuszczenie `ritmo-develop` w Environment, tag z Fazy S i osobna zgoda. Przed Fazą M: dopuszczenie `main`.
 - Open: los starych sekretów `NAPIWNIK_*`; usunięcie tymczasowego wyzwalacza `m0-a1` (Faza X).
 - Rejestracja nazwy pakietu, etykieta „RITMO” i ikona (wykonanie wstrzymane).
+
+## 5b. Build po integracji PR #1 — run #55 (1.01.2027)
+
+- Run GitHub Actions: #55.
+- Run ID: `53179835804`.
+- Build po integracji na `ritmo-develop`.
+- `applicationId`: `app.ritmo.mobile`.
+- `versionCode`: 55.
+- Flutter użyty przez CI: `3.50.4`.
+- Testy jednostkowe: 300 passed.
+- Build i weryfikacja APK zakończone powodzeniem.
+- Weryfikacja podpisu: certyfikat zgodny z ustalonym SHA-256.
+- Konfiguracja kopii: `allowBackup=false`, reguły XML poprawne.
+- `debuggable=false`.
+
+### Uwagi z logów
+
+- Analiza statyczna zgłosiła trzy ostrzeżenia: jedno w `dashboard.dart` i dwa nieużywane importy w `settings_save_test.dart`.
+- Workflow zgłosił ostrzeżenie o przyszłej zgodności wtyczki `share_plus` z Kotlin Gradle Plugin.
+- Nie jest to dowód testu aktualizacji in-place.
+- APK z runu #55 nie jest uznawany za przetestowany na urządzeniu, dopóki właściciel nie potwierdzi takiego testu.
+- Nie potwierdzono importu kopii JSON do nowej aplikacji ani zachowania kopii systemowych Androida na urządzeniu.
+
+### Zakres potwierdzenia po run #55
+
+Potwierdzono powodzenie builda i kontroli CI w run #55.
+
+Nie należy utożsamiać tego wyniku z:
+- testem aktualizacji istniejącej instalacji (update-in-place),
+- testem importu i odtworzenia ręcznego backupu JSON,
+- testem zachowania kopii systemowych Androida na urządzeniu,
+- testem instalacji APK #55 na urządzeniu.
+
+Powyższe scenariusze pozostają niezweryfikowane.

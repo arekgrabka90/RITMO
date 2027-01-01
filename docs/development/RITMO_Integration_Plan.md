@@ -143,3 +143,16 @@ Dostępności identyfikatorów alternatywnych nie sprawdzono jednoznacznie (**N*
 ## 6. Ograniczenia
 
 Do czasu zgody na daną fazę: bez merge, bez pushów poza zatwierdzonym zakresem dokumentacji, bez zmian CI i ustawień repozytorium, bez usuwania gałęzi, bez aktualizacji `main`, bez R-ZASTĄP, bez Etapu 2, bez zmiany przyjętych decyzji (w tym D27, Accepted) i bez rozstrzygania decyzji Open.
+
+## Aktualizacja po scaleniu PR #1 (1.01.2027)
+
+- PR #1: scalony do `ritmo-develop` merge commitem.
+- Nowy HEAD: `3f32d6b611b0e2da1fac3f21fe895f9d3a9f8511`.
+- Gałąź `m0-a1` zachowana.
+- Tag zabezpieczający `pre-integration-e1-2026-12-15` zachowany.
+- Po integracji przeprowadzono build APK #55.
+- Build #55 zakończył się powodzeniem, a kontrole CI po integracji były zielone.
+- Formalny odbiór Fazy I pozostaje osobną decyzją właściciela.
+- Test urządzenia, A2b i testy importu/odtworzenia JSON pozostają poza potwierdzonym zakresem.
+- Faza P pozostaje osobnym krokiem: weryfikacja na urządzeniu i propozycja ochrony gałęzi.
+- Faza M (integracja do `main`) i Faza X (sprzątanie) nie są wykonywane w tym pakiecie.
