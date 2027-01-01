@@ -137,7 +137,7 @@ void main() {
           now: now,
         );
 
-    test('procent liczy się tylko z wpisów z utargiem', () {
+    test('procent liczy się tylko z wpisów z utargiem (od napiwków brutto)', () {
       final s = stats([
         Tip(date: DateTime(2026, 11, 3), cash: 1000, sales: 10000),
         Tip(date: DateTime(2026, 11, 4), cash: 500), // bez utargu, nie psuje średniej
@@ -147,7 +147,7 @@ void main() {
       expect(s.salesTipsGross, 1200);
       expect(s.tipsPercent, 8.0);
       expect(s.tipsNet, 1700);
-      expect(salesLine(s), 'utarg 150,00 zł · 8% napiwków');
+      expect(salesLine(s), 'utarg 150,00 zł · 8% napiwków brutto');
     });
 
     test('bez utargu brak linijki', () {

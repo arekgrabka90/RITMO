@@ -96,13 +96,13 @@ void main() {
         'Napiwnik, okres 1.11–30.11',
         'Napiwki netto: 148,00 zł',
         'Godziny: 42 h 30 min',
-        'Napiwki na godzinę: 3,48 zł',
+        'Napiwki na godzinę (netto): 3,48 zł',
         'Wypłata (stawka × godziny): 320,00 zł',
         'Razem: 468,00 zł',
       ].join('\n'));
     });
 
-    test('bez stawek, z utargiem', () {
+    test('bez stawek, z utargiem (procent z napiwków brutto)', () {
       const st = PeriodStats(
         tipsNet: 400,
         tipsGross: 400,
@@ -116,7 +116,7 @@ void main() {
         salesTipsGross: 400,
       );
       final text = periodReportText(period: period, stats: st);
-      expect(text.contains('Utarg 50,00 zł · 8% napiwków'), isTrue);
+      expect(text.contains('Utarg 50,00 zł · 8% napiwków brutto'), isTrue);
       expect(text.contains('Razem'), isFalse);
       expect(text.contains('Napiwki na godzinę'), isFalse);
     });
