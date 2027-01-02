@@ -231,7 +231,7 @@ class _TodayCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final today = dateOnly(now);
-    final dateText = toBeginningOfSentenceCase(DateFormat('EEEE, d MMMM', 'pl').format(now))!;
+    final dateText = toBeginningOfSentenceCase(DateFormat('EEEE, d MMMM', 'pl').format(now));
     final s = shift;
 
     String label = dateText;

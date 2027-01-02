@@ -1,0 +1,14 @@
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    target-branch: "ritmo-develop"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 3
+  - package-ecosystem: "pub"
+    directory: "/napiwnik"
+    target-branch: "ritmo-develop"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 3
