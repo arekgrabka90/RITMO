@@ -66,3 +66,13 @@ i `timezone` pub nie zgłosił nowszej wersji.
 
 **P1 gotowy do przeglądu, niescalony.** Cały audyt pozostaje otwarty: nie sprawdzono
 zgodności nowszych wersji ani znanych luk bezpieczeństwa. Wyniki CI są widoczne w PR.
+
+## P2 (gałąź `tooling/p2`, do przeglądu)
+
+- Kontrola APK w jednym pliku `napiwnik/tool/check_apk.py`; job `verify` ma `contents: read`.
+- Akcje przypięte do SHA; wersje z Node.js 24. `upload-artifact` i `download-artifact`
+  zweryfikuje dopiero build po scaleniu.
+- Usunięty wyzwalacz `m0-a1`; ostrzeżenia analizy blokują, informacje nie.
+- Dependabot zacznie działać po przeniesieniu konfiguracji na `main`.
+- Poza P2: przestarzałe API (`material.dart`, lokalizacje, `value`, `withOpacity`)
+  oraz ostrzeżenie Kotlin Gradle Plugin w `share_plus` (P3).

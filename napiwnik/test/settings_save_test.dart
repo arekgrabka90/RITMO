@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:napiwnik/dates.dart';
-import 'package:napiwnik/models.dart';
 import 'package:napiwnik/period.dart';
 import 'package:napiwnik/planning.dart';
 import 'package:napiwnik/store.dart';
-import 'package:napiwnik/util.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // Zapis ustawień w Store (M0-B, część `await` w setterach): wynik zapisu, brak zmiany stanu przy błędzie,
