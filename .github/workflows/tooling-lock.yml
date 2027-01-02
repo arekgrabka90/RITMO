@@ -30,35 +30,37 @@ jobs:
 
       - name: Odtworz kroki checks i zapisz raport
         run: |
+          set +e  # blad pub get nie moze przerwac diagnozy
           R=/tmp/lock-diag.txt
-          { flutter --version; env | grep -E '^PUB_' ; } > $R 2>&1
+          { flutter --version; env | grep -E '^PUB_'; } > $R 2>&1
+          hash() { echo "== $1" >> $R; sha256sum pubspec.lock >> $R 2>&1; }
+          diff_repo() { diff -u /tmp/lock_repo pubspec.lock >> $R 2>&1; echo "diff exit=$?" >> $R; }
           cp pubspec.lock /tmp/lock_repo
-          echo "== lock z repo" >> $R; sha256sum pubspec.lock >> $R
+          hash "lock z repo"
           cp -r lib /tmp/lib_bak
           cp -r test /tmp/test_bak
           cp pubspec.yaml /tmp/pubspec_bak.yaml
           flutter create --no-pub --org app.ritmo --project-name mobile --platforms=android . > /dev/null
+          echo "create exit=$?" >> $R
           rm -rf lib test
           cp -r /tmp/lib_bak lib
           cp -r /tmp/test_bak test
           cp /tmp/pubspec_bak.yaml pubspec.yaml
-          echo "== lock po flutter create" >> $R; ls -l pubspec.lock >> $R 2>&1; sha256sum pubspec.lock >> $R 2>&1
+          hash "po flutter create"; diff_repo
           echo "== A: enforce po flutter create" >> $R
           flutter pub get --enforce-lockfile >> $R 2>&1; echo "exit=$?" >> $R
+          hash "po A"
           cp /tmp/lock_repo pubspec.lock
           echo "== B: enforce po przywroceniu locka z repo" >> $R
           flutter pub get --enforce-lockfile >> $R 2>&1; echo "exit=$?" >> $R
-          cp /tmp/lock_repo pubspec.lock
-          flutter pub get > /dev/null 2>&1; echo "== C: pub get exit=$?" >> $R
-          echo "== diff repo -> odtworzony" >> $R
-          diff -u /tmp/lock_repo pubspec.lock >> $R; echo "diff exit=$?" >> $R
+          hash "po B"; diff_repo
           cp $R lock-diag.txt
 
-      - name: Commit raportu i lockfile
+      - name: Commit raportu
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f lock-diag.txt pubspec.lock
+          git add -f lock-diag.txt
           git commit -m "tooling(P1): raport diagnozy lockfile"
           git pull --rebase --autostash
           git push
