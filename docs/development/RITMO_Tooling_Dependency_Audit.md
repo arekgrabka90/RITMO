@@ -1,105 +1,68 @@
-# RITMO — przegląd wersjonowania Fluttera i zależności
+# RITMO — audyt zależności i narzędzi
 
-*Raport diagnostyczny, przygotowany lokalnie: 2027-01-01.*
+*Aktualizacja: 2027-01-02, pakiet P1 (PR #5, gałąź `tooling/p1`, niescalony).*
 
-## 1. Flutter w środowisku lokalnym
+## 1. Stan przed P1 (`ritmo-develop`, 6d49fe6)
 
-```text
-Flutter nie jest dostepny w Termuxie.
-```
+- Flutter z ruchomego kanału `stable` (build #55: 3.50.4 wg raportu Fazy A).
+- Brak `pubspec.lock`, `intl: any`.
+- Na PR tylko analiza i testy; build Androida dopiero po scaleniu.
+- Folder `android/` generowany w CI przez `flutter create`.
 
-Wynik lokalny może różnić się od środowiska GitHub Actions.
+## 2. Zmiany P1
 
-## 2. Flutter w CI
+| Obszar | Zmiana | Stan w PR #5 |
+|---|---|---|
+| Flutter | `environment.flutter: "3.50.4"`, czytany przez oba workflow | wdrożone |
+| intl | `0.20.3` | wdrożone |
+| Lockfile | `napiwnik/pubspec.lock`, `--enforce-lockfile` w obu workflow | wdrożone |
+| `flutter create` | `--no-pub`, lockfile zapisywany i przywracany | wdrożone |
+| Build na PR | `flutter build apk --release` w `checks` | wdrożone |
 
-Ostatni potwierdzony build #55 używał Fluttera 3.50.4.
-Workflow korzysta z kanału `stable`, bez jawnego przypięcia wersji.
+`napiwnik-build.yml` nie uruchamia się na PR: jego zmiany zweryfikuje dopiero build po scaleniu.
 
-**Rekomendacja:** rozważyć przypięcie wersji Fluttera w osobnym, zatwierdzonym pakiecie D6.
-Nie zmieniać wersji automatycznie w ramach tego raportu.
+Próbny build w `checks` używa klucza debug i szablonu Androida bez konfiguracji kopii,
+etykiety i ikony. Nie zastępuje kontroli APK w `napiwnik-build.yml`.
 
-## 3. pubspec.yaml
+## 3. Diagnoza błędu lockfile (CI #127)
 
-```yaml
-name: napiwnik
-description: Lokalny dziennik napiwków (bez konta, bez chmury).
-publish_to: "none"
-version: 0.1.0+1
+- Objaw: `flutter pub get --enforce-lockfile` kończył się kodem 65 („Would change 86 dependencies”).
+- Przyczyna: `flutter create`, mimo `--no-pub`, nadpisywał `pubspec.lock` krótkim plikiem
+  z kilkoma pakietami SDK (format JSON); hash przed i po był różny.
+- Test: bez przywrócenia pliku kod 65; po przywróceniu lockfile z repo kod 0, hash bez zmian.
+- Poprawka: kopia `pubspec.lock` przed `flutter create` i przywrócenie po nim.
 
-environment:
-  sdk: ">=3.3.0 <4.0.0"
+Lockfile wygenerował tymczasowy workflow na Flutterze 3.50.4. Tymczasowe workflow
+i raport diagnozy usunięto z gałęzi.
 
-dependencies:
-  flutter:
-    sdk: flutter
-  flutter_localizations:
-    sdk: flutter
-  intl: any
-  sqflite: ^2.3.3
-  path: ^1.9.0
-  path_provider: ^2.1.3
-  shared_preferences: ^2.2.3
-  fl_chart: ^0.68.0
-  share_plus: ^9.0.0
-  file_picker: ^8.0.0
-  crypto: ^3.0.3
+## 4. Pakiety bezpośrednie
 
-dev_dependencies:
-  flutter_test:
-    sdk: flutter
-  flutter_lints: ^4.0.0
-  # Tylko testy: prawdziwa baza SQLite na komputerze (testy migracji i Store), bez wpływu na aplikację.
-  sqflite_common_ffi: ^2.3.3
-  # Tylko PoC D1 (test/poc/), bez wpływu na aplikację: strefy IANA i DST. Do `dependencies` trafi
-  # dopiero w Etapie 2, po osobnej zgodzie.
-  timezone: ">=0.9.4 <1.0.0"
+Wersje nowsze wg komunikatów `pub get` z diagnozy (2.01.2027).
 
-flutter:
-  uses-material-design: true
+| Pakiet | W lockfile | Nowsza dostępna |
+|---|---|---|
+| share_plus | 9.0.0 | 13.3.1 |
+| file_picker | 8.0.7 | 13.6.3 |
+| fl_chart | 0.68.0 | 1.3.2 |
+| flutter_lints (dev) | 4.0.0 | 6.0.0 |
+| sqflite_common_ffi (dev) | 2.3.5 | 2.4.8 |
+| flutter_plugin_android_lifecycle (override) | 2.0.24 | 2.0.35 |
 
-dependency_overrides:
-  flutter_plugin_android_lifecycle: 2.0.24
-```
+Dla `sqflite`, `path`, `path_provider`, `shared_preferences`, `crypto`, `intl`
+i `timezone` pub nie zgłosił nowszej wersji.
 
-## 4. pubspec.lock
+- `dependency_overrides` dla `flutter_plugin_android_lifecycle` dodano w 074522a zamiast kroku
+  z `compileSdk`. Hipoteza: po aktualizacji `file_picker` da się go usunąć.
+- Build #55 ostrzegał, że `share_plus` stosuje Kotlin Gradle Plugin.
 
-Status: brak w repozytorium.
+## 5. Dalsze kroki (każdy za osobną zgodą)
 
-Brak lockfile w aplikacji może powodować różnice w rozwiązaniu zależności
-pomiędzy kolejnymi buildami. Przed decyzją należy sprawdzić, czy plik jest
-celowo ignorowany oraz ustalić politykę wersjonowania zależności.
+1. P2: skrypt kontroli APK w jednym pliku, przypięcie akcji do SHA, `permissions`,
+   usunięcie wyzwalacza `m0-a1`, ostrzeżenia analizy jako błędy, Dependabot.
+2. P3: `share_plus`, `file_picker`, `fl_chart` — osobne PR i test na telefonie.
+3. Później: folder `android/` w repozytorium.
 
-## 5. Wynik flutter pub outdated
+## Status
 
-```text
-Nie wykonano flutter pub outdated.
-```
-
-## 6. Zalecenia do osobnej decyzji
-
-1. Ustalić konkretną wersję Flutter SDK dla CI.
-2. Zweryfikować politykę `pubspec.lock`.
-3. Przejrzeć pakiety z dostępnymi aktualizacjami.
-4. Aktualizować zależności pojedynczymi, testowalnymi zmianami.
-5. Nie wykonywać `flutter pub upgrade` bez przeglądu diffu i testów.
-6. Zweryfikować kompatybilność `share_plus` z przyszłymi wersjami Fluttera
-   i Kotlin Gradle Plugin.
-
-**Ten raport nie aktualizuje żadnej zależności ani wersji SDK.**
-
-## Status audytu
-
-**Status: NIEUKOŃCZONY — raport diagnostyczny.**
-
-Ograniczenia:
-- Flutter nie był dostępny lokalnie w Termuxie.
-- `flutter pub outdated` nie został wykonany.
-- Nie uzyskano lokalnej listy dostępnych aktualizacji zależności.
-- Brak `pubspec.lock` został zaobserwowany, ale nie rozstrzygnięto,
-  czy jest to zamierzona polityka repozytorium.
-
-Nie należy na podstawie tego raportu twierdzić, że przeprowadzono
-pełny audyt aktualności lub kompatybilności pakietów.
-
-Do zamknięcia audytu potrzebne jest środowisko z odpowiednią wersją
-Flutter SDK i wykonanie kontroli zależności bez ich automatycznej aktualizacji.
+**P1 gotowy do przeglądu, niescalony.** Cały audyt pozostaje otwarty: nie sprawdzono
+zgodności nowszych wersji ani znanych luk bezpieczeństwa. Wyniki CI są widoczne w PR.
